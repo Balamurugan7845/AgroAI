@@ -1,0 +1,181 @@
+"use client";
+
+import React, { useEffect } from "react";
+import { Header } from "./Header";
+import { Sidebar } from "./Sidebar";
+import { Footer } from "./Footer";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  LayoutDashboard,
+  Landmark,
+  BotMessageSquare,
+  Sprout,
+  BrainCircuit,
+  ShieldAlert,
+  CloudSun
+} from "lucide-react";
+import { useI18n } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth-context";
+
+interface DashboardLayoutProps {
+  children: React.ReactNode;
+  requireAuth?: boolean;
+}
+
+export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
+  children,
+  requireAuth = true
+}) => {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { t } = useI18n();
+  const { user, isLoading } = useAuth();
+  const mainRef = React.useRef<HTMLElement>(null);
+
+  // Scroll main container to top smoothly on navigation
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+  }, [pathname]);
+
+  useEffect(() => {
+    if (requireAuth && !isLoading && !user) {
+      router.push("/login");
+    }
+  }, [user, isLoading, router, requireAuth]);
+
+  const userRoleLower = (user?.role || "").toLowerCase().replace(/[\s-]/g, "_");
+  const isAdmin = Boolean(
+    user && ["super_admin", "superadmin", "admin", "expert", "content_manager", "support_staff"].includes(userRoleLower)
+  );
+
+  const mobileNav = user
+    ? [
+        { name: "Home", href: "/dashboard", icon: LayoutDashboard },
+        { name: "Schemes", href: "/schemes", icon: Landmark },
+        { name: "Voice AI", href: "/assistant", icon: BotMessageSquare, isCenter: true },
+        { name: "Predictions", href: "/predictions", icon: BrainCircuit },
+        isAdmin
+          ? { name: "Admin", href: "/admin/dashboard", icon: ShieldAlert }
+          : { name: "Planning", href: "/planning", icon: Sprout },
+      ]
+    : [
+        { name: "Home", href: "/", icon: LayoutDashboard },
+        { name: "Schemes", href: "/schemes", icon: Landmark },
+        { name: "Voice AI", href: "/assistant", icon: BotMessageSquare, isCenter: true },
+        { name: "Weather", href: "/weather", icon: CloudSun },
+        { name: "About", href: "/about", icon: Sprout },
+      ];
+
+  if (requireAuth && isLoading) {
+    return (
+      <div className="min-h-screen bg-[var(--background)] flex flex-col items-center justify-center font-sans p-4 animate-fade-in">
+        <div className="relative flex items-center justify-center mb-5">
+          <div className="w-16 h-16 rounded-full border-2 border-[#168653]/20 border-t-[#168653] dark:border-t-[#00F5A0] animate-spin" />
+          <div
+            className="absolute w-12 h-12 rounded-full border-2 border-[#D9F99D]/30 border-b-[#168653] animate-spin"
+            style={{ animationDirection: "reverse", animationDuration: "1.4s" }}
+          />
+          <div className="absolute w-9 h-9 rounded-2xl bg-[#168653]/15 dark:bg-[#10B981]/20 flex items-center justify-center animate-subtle-float">
+            <Sprout className="w-5 h-5 text-[#168653] dark:text-[#00F5A0] animate-pulse" />
+          </div>
+        </div>
+        <div className="flex flex-col items-center gap-1.5 text-center">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-black text-[var(--text-primary)]">AgroAI</span>
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#168653]/15 text-[#168653] dark:text-[#34D399] border border-[#168653]/30">
+              Session Verification
+            </span>
+          </div>
+          <p className="text-xs text-[var(--text-secondary)] animate-pulse font-medium">
+            Verifying agricultural credentials & secure telemetry...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (requireAuth && !user) {
+    return null;
+  }
+
+  return (
+    <div className="h-[100dvh] bg-[var(--background)] flex flex-col font-sans text-[var(--text-primary)] overflow-hidden">
+      {/* Top Global Navigation Bar */}
+      <Header />
+
+      {/* Main Content Area with Desktop Sidebar */}
+      <div className="flex-1 flex w-full max-w-[1600px] mx-auto overflow-hidden min-h-0">
+        <Sidebar />
+        <main ref={mainRef} className="flex-1 p-3 sm:p-5 lg:p-6 pb-24 md:pb-6 overflow-y-auto overflow-x-hidden flex flex-col scrollbar-thin">
+          <div className="flex-1 animate-page-enter">
+            {children}
+          </div>
+          <div className="mt-10 -mx-3 sm:-mx-5 lg:-mx-6 -mb-3 sm:-mb-5 lg:-mb-6">
+            <Footer />
+          </div>
+        </main>
+      </div>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md z-40 flex items-center justify-around pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] px-2 shadow-lg"
+      >
+        {mobileNav.map((item) => {
+          const isActive = pathname === item.href || (item.href !== "/dashboard" && item.href !== "/" && pathname.startsWith(item.href));
+
+          if (item.isCenter) {
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                prefetch={true}
+                onClick={(e) => {
+                  if (pathname === item.href) e.preventDefault();
+                }}
+                className="flex flex-col items-center -mt-5 group shrink-0"
+              >
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-transform group-hover:scale-105 active:scale-95 ${
+                  isActive
+                    ? "bg-[#168653] text-white ring-4 ring-[#168653]/30"
+                    : "bg-[#123B2A] text-white shadow-[#123B2A]/30"
+                }`}>
+                  <item.icon className="w-5 h-5" />
+                </div>
+                <span className={`text-[10px] mt-1 font-bold ${
+                  isActive ? "text-[#168653] font-extrabold" : "text-[var(--text-secondary)]"
+                }`}>
+                  {item.name}
+                </span>
+              </Link>
+            );
+          }
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              prefetch={true}
+              onClick={(e) => {
+                if (pathname === item.href) e.preventDefault();
+              }}
+              className={`flex flex-col items-center py-1 px-3 rounded-lg transition-colors group shrink-0 ${
+                isActive ? "text-[#168653]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <item.icon className={`w-5 h-5 transition-transform group-hover:scale-110 ${
+                isActive ? "text-[#168653]" : "text-[var(--text-secondary)]"
+              }`} />
+              <span className={`text-[10px] mt-1 ${isActive ? "font-bold text-[#168653]" : "font-medium"}`}>
+                {item.name}
+              </span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+};

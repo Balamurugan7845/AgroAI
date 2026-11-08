@@ -1,0 +1,742 @@
+// AgroAI Master Prisma Schema
+// Target Database: PostgreSQL / Supabase PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleEnum {
+  SUPER_ADMIN
+  ADMIN
+  EXPERT
+  CONTENT_MANAGER
+  FARMER
+  SUPPORT_STAFF
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum ActivityStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum PriorityLevel {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+// 1. User Account (Connected with Supabase Auth ID)
+model User {
+  id                String            @id @default(uuid())
+  supabaseAuthId    String?           @unique
+  email             String            @unique
+  passwordHash      String?
+  fullName          String
+  phoneNumber       String?
+  avatarUrl         String?
+  preferredLanguage String            @default("en") // 'en' or 'ta'
+  role              RoleEnum          @default(FARMER)
+  isActive          Boolean           @default(true)
+  isEmailVerified   Boolean           @default(false)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  userRoles         UserRole[]
+  farmerProfile     FarmerProfile?
+  expertProfile     ExpertProfile?
+  userPreference    UserPreference?
+  farms             Farm[]
+  documents         FarmerDocument[]
+  accessLogs        DocumentAccessLog[]
+  notifications     Notification[]
+  consultations     Consultation[]
+  communityPosts    CommunityPost[]
+  aiConversations   AIConversation[]
+  auditLogs         AuditLog[]
+
+  @@index([email])
+  @@index([role])
+}
+
+// 2. Roles & Permissions (RBAC)
+model Role {
+  id          String       @id @default(uuid())
+  name        RoleEnum     @unique
+  description String?
+  permissions Permission[]
+  userRoles   UserRole[]
+  createdAt   DateTime     @default(now())
+}
+
+model Permission {
+  id          String   @id @default(uuid())
+  action      String   // e.g. "crop:create", "expert:verify", "scheme:manage"
+  description String?
+  roleId      String
+  role        Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, action])
+}
+
+model UserRole {
+  id        String   @id @default(uuid())
+  userId    String
+  roleId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+}
+
+// 3. User Preference
+model UserPreference {
+  id                    String   @id @default(uuid())
+  userId                String   @unique
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme                 String   @default("light") // light, dark, system
+  accentColor           String   @default("forest") // forest, emerald, blue, teal, orange, violet
+  layoutDensity         String   @default("comfortable") // comfortable, compact
+  sidebarState          String   @default("expanded")
+  enableAnimations      Boolean  @default(true)
+  language              String   @default("en")
+  dateFormat            String   @default("DD/MM/YYYY")
+  timezone              String   @default("Asia/Kolkata")
+  currency              String   @default("INR")
+  landUnit              String   @default("acre")
+  notifyWeather         Boolean  @default(true)
+  notifyCropHealth      Boolean  @default(true)
+  notifyIrrigation      Boolean  @default(true)
+  notifyHarvest         Boolean  @default(true)
+  notifyMarketPrice     Boolean  @default(true)
+  notifyGovSchemes      Boolean  @default(true)
+  notifyDocExpiry       Boolean  @default(true)
+  notifyAiAdvice        Boolean  @default(true)
+  aiResponseDetail      String   @default("detailed")
+  aiVoiceEnabled        Boolean  @default(false)
+  dashboardWidgetOrder  Json?
+  defaultFarmId         String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+// 4. Farmer Profile
+model FarmerProfile {
+  id                      String   @id @default(uuid())
+  userId                  String   @unique
+  user                    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  aadhaarNumberMasked     String?
+  farmerIdCardNumber      String?
+  primaryState            String   @default("Tamil Nadu")
+  primaryDistrict         String
+  primaryTaluk            String?
+  primaryVillage          String?
+  totalLandAreaAcre       Float    @default(0.0)
+  primarySoilType         String?
+  primaryWaterSource      String?
+  primaryIrrigationMethod String?
+  pmKisanRegistered       Boolean  @default(false)
+  onboardingCompleted     Boolean  @default(false)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  schemeEligibilities     SchemeEligibility[]
+}
+
+// 5. Agricultural Expert Profile
+model ExpertProfile {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  specialization      String
+  qualification       String
+  organization        String?
+  licenseNumber       String?
+  isVerified          Boolean  @default(false)
+  rating              Float    @default(5.0)
+  consultationFeeInr  Float    @default(0.0)
+  availableLanguages  String[]
+  bio                 String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  consultations       Consultation[]
+}
+
+// 6. Farm Model
+model Farm {
+  id                 String             @id @default(uuid())
+  userId             String
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name               String
+  surveyNumber       String?
+  pattaNumber        String?
+  state              String             @default("Tamil Nadu")
+  district           String
+  taluk              String?
+  village            String?
+  latitude           Float?
+  longitude          Float?
+  totalArea          Float
+  areaUnit           String             @default("acre")
+  soilType           String
+  waterSource        String
+  irrigationType     String
+  organicCertified   Boolean            @default(false)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  plots              FarmPlot[]
+  soilTests          SoilTest[]
+  weatherRecords     WeatherRecord[]
+  cropRecommendations CropRecommendation[]
+  yieldPredictions   YieldPrediction[]
+  soilAnalyses       SoilAnalysis[]
+  diseaseDetections  DiseaseDetection[]
+  irrigationRecords  IrrigationRecord[]
+  fertilizerRecords  FertilizerRecord[]
+  farmActivities     FarmActivity[]
+  expenses           Expense[]
+  inventoryItems     InventoryItem[]
+  cropCalendars      CropCalendar[]
+  harvestRecords     HarvestRecord[]
+
+  @@index([userId])
+  @@index([district])
+  @@index([userId, state, district])
+}
+
+// 7. Farm Plot Model
+model FarmPlot {
+  id                  String         @id @default(uuid())
+  farmId              String
+  farm                Farm           @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  name                String
+  areaAcre            Float
+  soilType            String
+  currentCropId       String?
+  currentCropVariety  String?
+  sowingDate          DateTime?
+  expectedHarvestDate DateTime?
+  status              String         @default("active")
+  polygonCoordinates  Json?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  soilTests           SoilTest[]
+  farmActivities      FarmActivity[]
+
+  @@index([farmId])
+}
+
+// 8. Crop & Variety
+model Crop {
+  id                      String        @id @default(uuid())
+  nameEn                  String        @unique
+  nameTa                  String
+  botanicalName           String?
+  category                String
+  minDurationDays         Int
+  maxDurationDays         Int
+  optimalTemperatureMin  Float
+  optimalTemperatureMax  Float
+  optimalRainfallMinMm    Float
+  optimalRainfallMaxMm    Float
+  optimalSoilPhMin        Float
+  optimalSoilPhMax        Float
+  suitableSoilTypes       String[]
+  waterRequirementMm      Float
+  averageYieldPerAcreKg   Float
+  imageUrl                String?
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+
+  varieties               CropVariety[]
+}
+
+model CropVariety {
+  id           String   @id @default(uuid())
+  cropId       String
+  crop         Crop     @relation(fields: [cropId], references: [id], onDelete: Cascade)
+  name         String
+  durationDays Int
+  yieldKgPerAcre Float
+  specialFeatures String?
+  createdAt    DateTime @default(now())
+
+  @@index([cropId])
+}
+
+// 9. Soil Test & Analysis
+model SoilTest {
+  id                        String        @id @default(uuid())
+  farmId                    String
+  farm                      Farm          @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  plotId                    String?
+  plot                      FarmPlot?     @relation(fields: [plotId], references: [id], onDelete: SetNull)
+  testedAt                  DateTime      @default(now())
+  sampleDepthCm             Float?
+  ph                        Float
+  nitrogenKgPerHa           Float
+  phosphorusKgPerHa         Float
+  potassiumKgPerHa          Float
+  organicCarbonPercent      Float
+  electricalConductivityDsM Float
+  soilMoisturePercent       Float?
+  soilType                  String
+  deficiencies              String[]
+  recommendedTreatments     String[]
+  labName                   String?
+  createdAt                 DateTime      @default(now())
+
+  soilAnalyses              SoilAnalysis[]
+
+  @@index([farmId])
+}
+
+model SoilAnalysis {
+  id                    String   @id @default(uuid())
+  farmId                String
+  farm                  Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  soilTestId            String?
+  soilTest              SoilTest? @relation(fields: [soilTestId], references: [id], onDelete: SetNull)
+  conditionStatus       String   // optimal, moderate, poor
+  nutrientScore         Float
+  summaryExplanation    String
+  deficiencyList        String[]
+  fertilizerCorrection  String[]
+  organicAmendments     String[]
+  createdAt             DateTime @default(now())
+
+  @@index([farmId])
+}
+
+// 10. Weather Record
+model WeatherRecord {
+  id               String   @id @default(uuid())
+  farmId           String
+  farm             Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  recordedDate     DateTime @default(now())
+  temperatureC     Float
+  humidityPercent  Float
+  rainfallMm       Float
+  windSpeedKmh     Float
+  weatherCondition String
+  source           String   @default("Agrometeorology Provider")
+
+  @@index([farmId])
+}
+
+// 11. AI Crop Recommendation
+model CropRecommendation {
+  id               String   @id @default(uuid())
+  farmId           String
+  farm             Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  nitrogen         Float
+  phosphorus       Float
+  potassium        Float
+  ph               Float
+  temperature      Float
+  humidity         Float
+  rainfall         Float
+  locationDistrict String
+  recommendedCrops Json     // Ranked array of crop objects with scores & explanations
+  algorithmUsed    String   @default("Random Forest + XGBoost")
+  modelVersion     String   @default("v2.4")
+  createdAt        DateTime @default(now())
+
+  @@index([farmId])
+}
+
+// 12. AI Yield Prediction
+model YieldPrediction {
+  id                 String   @id @default(uuid())
+  farmId             String
+  farm               Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  cropName           String
+  district           String
+  season             String
+  areaAcre           Float
+  predictedYieldKg   Float
+  lowerBoundKg       Float
+  upperBoundKg       Float
+  productionQuintals Float
+  keyInfluencingFactors Json
+  confidenceScore    Float
+  modelVersion       String   @default("XGBoost-Yield-TN-v1.8")
+  createdAt          DateTime @default(now())
+
+  @@index([farmId])
+}
+
+// 13. Plant Disease Detection
+model DiseaseDetection {
+  id                          String   @id @default(uuid())
+  farmId                      String
+  farm                        Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  imageUrl                    String
+  detectedDisease             String
+  detectedDiseaseTa           String
+  crop                        String
+  confidence                  Float
+  severity                    String   // mild, moderate, severe
+  symptoms                    String[]
+  preventiveGuidance          String[]
+  recommendedChemicalTreatment String[]
+  recommendedOrganicTreatment String[]
+  requiresExpertConsultation  Boolean  @default(false)
+  expertReviewed              Boolean  @default(false)
+  expertNotes                 String?
+  createdAt                   DateTime @default(now())
+
+  @@index([farmId])
+}
+
+// 14. Irrigation & Fertilizer Records
+model IrrigationRecord {
+  id              String   @id @default(uuid())
+  farmId          String
+  farm            Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  irrigationDate  DateTime @default(now())
+  waterVolumeLitres Float
+  durationHours   Float
+  method          String
+  soilMoistureBefore Float?
+  soilMoistureAfter  Float?
+  notes           String?
+
+  @@index([farmId])
+}
+
+model FertilizerRecord {
+  id             String   @id @default(uuid())
+  farmId         String
+  farm           Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  appliedDate    DateTime @default(now())
+  fertilizerName String
+  quantityKg     Float
+  targetCrop     String
+  costInr        Float    @default(0.0)
+  notes          String?
+
+  @@index([farmId])
+}
+
+// 15. Farm Activity Diary
+model FarmActivity {
+  id           String         @id @default(uuid())
+  farmId       String
+  farm         Farm           @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  plotId       String?
+  plot         FarmPlot?      @relation(fields: [plotId], references: [id], onDelete: SetNull)
+  activityDate DateTime       @default(now())
+  activityType String         // sowing, irrigation, fertilizer, pesticide, weeding, harvest
+  title        String
+  description  String?
+  labourHours  Float?
+  costInr      Float?
+  status       ActivityStatus @default(PENDING)
+  completedAt  DateTime?
+  images       String[]
+  createdAt    DateTime       @default(now())
+
+  @@index([farmId])
+}
+
+// 16. Expense & Inventory Management
+model Expense {
+  id           String   @id @default(uuid())
+  farmId       String
+  farm         Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  expenseDate  DateTime @default(now())
+  category     String   // seeds, fertilizers, pesticides, labour, machinery, transport, water
+  amountInr    Float
+  paymentMode  String   @default("cash")
+  vendorName   String?
+  notes        String?
+  createdAt    DateTime @default(now())
+
+  @@index([farmId])
+}
+
+model InventoryItem {
+  id               String   @id @default(uuid())
+  farmId           String
+  farm             Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  name             String
+  category         String   // seeds, fertilizer, pesticide, equipment, fuel
+  quantity         Float
+  unit             String
+  reorderThreshold Float
+  costPerUnitInr   Float
+  purchaseDate     DateTime?
+  expiryDate       DateTime?
+  notes            String?
+  updatedAt        DateTime @updatedAt
+
+  @@index([farmId])
+}
+
+// 17. Crop Calendar & Harvest
+model CropCalendar {
+  id               String   @id @default(uuid())
+  farmId           String
+  farm             Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  cropName         String
+  sowingWindow     String
+  irrigationSchedule Json
+  fertilizerSchedule Json
+  harvestExpected  DateTime
+  notes            String?
+  createdAt        DateTime @default(now())
+
+  @@index([farmId])
+}
+
+model HarvestRecord {
+  id              String   @id @default(uuid())
+  farmId          String
+  farm            Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  harvestDate     DateTime @default(now())
+  cropName        String
+  yieldKg         Float
+  marketPricePerKg Float?
+  totalRevenueInr Float?
+  qualityGrade    String?
+  buyerName       String?
+  createdAt       DateTime @default(now())
+
+  @@index([farmId])
+}
+
+// 18. Market Prices (AGMARKNET / Mandi)
+model MarketPrice {
+  id                 String   @id @default(uuid())
+  commodity          String
+  commodityTa        String?
+  variety            String
+  market             String
+  district           String
+  state              String   @default("Tamil Nadu")
+  minPricePerQuintal Float
+  maxPricePerQuintal Float
+  modalPricePerQuintal Float
+  arrivalTons        Float
+  marketDate         DateTime
+  priceTrend         String   @default("stable") // up, down, stable
+  source             String   @default("AGMARKNET")
+  lastUpdated        DateTime @default(now())
+
+  @@index([commodity, district])
+  @@index([marketDate])
+}
+
+// 19. Government Scheme & Eligibility
+model GovernmentScheme {
+  id                     String              @id @default(uuid())
+  code                   String              @unique
+  nameEn                 String
+  nameTa                 String
+  department             String
+  category               String
+  descriptionEn          String
+  descriptionTa          String
+  financialBenefitMaxInr Float
+  benefitSummary         String
+  eligibilitySummary     String
+  requiredDocuments      String[]
+  officialPortalUrl      String
+  applicationDeadline    DateTime?
+  isActive               Boolean             @default(true)
+  verificationSource     String
+  lastVerifiedDate       DateTime            @default(now())
+  createdAt              DateTime            @default(now())
+
+  eligibilities          SchemeEligibility[]
+
+  @@index([category])
+  @@index([department])
+}
+
+model SchemeEligibility {
+  id             String           @id @default(uuid())
+  farmerId       String
+  farmer         FarmerProfile    @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  schemeId       String
+  scheme         GovernmentScheme @relation(fields: [schemeId], references: [id], onDelete: Cascade)
+  isEligible     Boolean          @default(false)
+  matchScore     Float
+  missingCriteria String[]
+  assessedAt     DateTime         @default(now())
+
+  @@unique([farmerId, schemeId])
+}
+
+// 20. Farmer Document Vault
+model FarmerDocument {
+  id                 String              @id @default(uuid())
+  userId             String
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title              String
+  category           String              // aadhaar, patta_chitta, adangal, bank_passbook, soil_health_card
+  fileKey            String
+  fileUrl            String?
+  mimeType           String
+  fileSizeBytes      Int
+  isVerified         Boolean             @default(false)
+  verifiedAt         DateTime?
+  expiryDate         DateTime?
+  ocrExtractedData   Json?
+  createdAt          DateTime            @default(now())
+
+  accessLogs         DocumentAccessLog[]
+
+  @@index([userId])
+}
+
+model DocumentAccessLog {
+  id         String         @id @default(uuid())
+  documentId String
+  document   FarmerDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  accessedBy String
+  user       User           @relation(fields: [accessedBy], references: [id], onDelete: Cascade)
+  action     String         // view, download, verify
+  ipAddress  String?
+  timestamp  DateTime       @default(now())
+
+  @@index([documentId])
+}
+
+// 21. Notification
+model Notification {
+  id        String        @id @default(uuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String        // weather_risk, irrigation_reminder, disease_alert, scheme_deadline
+  title     String
+  message   String
+  priority  PriorityLevel @default(MEDIUM)
+  isRead    Boolean       @default(false)
+  linkUrl   String?
+  createdAt DateTime      @default(now())
+
+  @@index([userId])
+  @@index([userId, isRead])
+  @@index([createdAt])
+}
+
+// 22. Expert Consultation & Farmer Community
+model Consultation {
+  id              String         @id @default(uuid())
+  farmerId        String
+  farmer          User           @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  expertId        String
+  expert          ExpertProfile  @relation(fields: [expertId], references: [id], onDelete: Cascade)
+  topic           String
+  queryText       String
+  status          String         @default("pending") // pending, answered, closed
+  responseAdvice  String?
+  scheduledTime   DateTime?
+  rating          Int?
+  feedback        String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([farmerId])
+  @@index([expertId])
+  @@index([status])
+}
+
+model CommunityPost {
+  id         String   @id @default(uuid())
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  title      String
+  content    String
+  cropTag    String?
+  districtTag String?
+  upvotes    Int      @default(0)
+  answersCount Int    @default(0)
+  isResolved Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([authorId])
+}
+
+// 23. AI Assistant Conversation & Knowledge Documents
+model AIConversation {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String   @default("Agricultural Query")
+  messages   Json     // [{ role: 'user' | 'assistant', content: string, timestamp: string, citations?: string[] }]
+  language   String   @default("en") // 'en' or 'ta'
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model KnowledgeDocument {
+  id               String   @id @default(uuid())
+  title            String
+  category         String   // tnauspecs, pestmanagement, soilscience, schemes
+  sourceInstitution String  // TNAU, ICAR, KVK
+  content          String
+  language         String   @default("en")
+  embeddingId      String?
+  verified         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+}
+
+// 24. ML Model Registry & Audit Logs
+model MLModelVersion {
+  id           String   @id @default(uuid())
+  name         String
+  modelType    String   // classifier, regressor, cv_cnn
+  version      String
+  accuracyScore Float
+  f1Score      Float?
+  mae          Float?
+  datasetName  String
+  deployedAt   DateTime @default(now())
+  isActive     Boolean  @default(true)
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action       String
+  targetEntity String
+  targetId     String?
+  details      Json?
+  ipAddress    String?
+  timestamp    DateTime @default(now())
+
+  @@index([timestamp])
+  @@index([userId])
+  @@index([action])
+  @@index([targetEntity])
+}
+
+model SystemSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

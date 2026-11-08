@@ -1,0 +1,3572 @@
+{
+  "user": [
+    {
+      "id": "cdd4cd16-790a-4284-b098-91dbdc088cde",
+      "supabaseAuthId": null,
+      "email": "newfarmer@agroai.org",
+      "passwordHash": "farmerpassword",
+      "fullName": "Murugan Farmer",
+      "phoneNumber": "+91 94433 22110",
+      "avatarUrl": null,
+      "preferredLanguage": "en",
+      "role": "FARMER",
+      "isActive": true,
+      "isEmailVerified": false,
+      "createdAt": "2026-11-07T07:00:18.774Z",
+      "updatedAt": "2026-11-07T07:00:18.774Z"
+    },
+    {
+      "id": "57ed3f3e-cca2-40fc-8954-64949905f67f",
+      "supabaseAuthId": null,
+      "email": "balatest@agroai.org",
+      "passwordHash": "securepass123",
+      "fullName": "Balamurugan Test Farmer",
+      "phoneNumber": "+91 98765 12345",
+      "avatarUrl": null,
+      "preferredLanguage": "en",
+      "role": "FARMER",
+      "isActive": true,
+      "isEmailVerified": false,
+      "createdAt": "2026-11-07T07:02:00.591Z",
+      "updatedAt": "2026-11-07T07:02:00.591Z"
+    },
+    {
+      "id": "e2578466-0f8e-4cbc-a8c9-b9f1f7fb886b",
+      "supabaseAuthId": null,
+      "email": "livefarmer_1794035306281@agroai.org",
+      "passwordHash": "mypassword123",
+      "fullName": "Live Test Farmer",
+      "phoneNumber": null,
+      "avatarUrl": null,
+      "preferredLanguage": "en",
+      "role": "FARMER",
+      "isActive": true,
+      "isEmailVerified": false,
+      "createdAt": "2026-11-07T07:08:27.396Z",
+      "updatedAt": "2026-11-07T07:08:27.396Z"
+    },
+    {
+      "id": "24ed3232-bc2f-4958-87b0-ca0a1ed01769",
+      "supabaseAuthId": null,
+      "email": "auto_farmer_68035@agroai.org",
+      "passwordHash": "testpassword123",
+      "fullName": "Auto Verification Farmer",
+      "phoneNumber": null,
+      "avatarUrl": null,
+      "preferredLanguage": "en",
+      "role": "FARMER",
+      "isActive": true,
+      "isEmailVerified": false,
+      "createdAt": "2026-11-07T07:12:08.753Z",
+      "updatedAt": "2026-11-07T07:12:08.753Z"
+    },
+    {
+      "id": "0614d504-bf36-417f-83b8-d96f84bffbb2",
+      "supabaseAuthId": null,
+      "email": "direct_test_1794036218717@agroai.org",
+      "passwordHash": "password123",
+      "fullName": "Bala Direct",
+      "phoneNumber": null,
+      "avatarUrl": null,
+      "preferredLanguage": "en",
+      "role": "FARMER",
+      "isActive": true,
+      "isEmailVerified": false,
+      "createdAt": "2026-11-07T07:23:39.862Z",
+      "updatedAt": "2026-11-07T07:23:39.862Z"
+    },
+    {
+      "id": "c3d200b8-d61b-4e68-a54a-a70bb27cddd2",
+      "supabaseAuthId": null,
+      "email": "testfarmer1@agroai.org",
+      "passwordHash": "password123",
+      "fullName": "Balamurugan Test",
+      "phoneNumber": "9876543210",
+      "avatarUrl": null,
+      "preferredLanguage": "en",
+      "role": "FARMER",
+      "isActive": true,
+      "isEmailVerified": false,
+      "createdAt": "2026-11-07T07:36:02.431Z",
+      "updatedAt": "2026-11-07T07:36:02.431Z"
+    },
+    {
+      "id": "bc2d4fae-77e5-4a2e-9b2b-b09ed0cba9a1",
+      "supabaseAuthId": null,
+      "email": "farmer_1794037370575@agroai.org",
+      "passwordHash": "password123",
+      "fullName": "Gounder Farmer",
+      "phoneNumber": "9876543210",
+      "avatarUrl": null,
+      "preferredLanguage": "ta",
+      "role": "FARMER",
+      "isActive": true,
+      "isEmailVerified": false,
+      "createdAt": "2026-11-07T07:42:51.802Z",
+      "updatedAt": "2026-11-07T07:42:51.802Z"
+    },
+    {
+      "id": "bea13a1d-dda0-49c6-81b3-a4469cfa9a48",
+      "supabaseAuthId": null,
+      "email": "superadmin@agroai.org",
+      "passwordHash": "scrypt$de112ba208d1361c237fd580f3049e69$88738fe6c64e8a9dd565f5a364a013cbba68f419d41932607a2b077bc6477a111ea8d2d26c2b4f24785f1a3849c7cc9f0b8f0b835f71ad887077b846099113cb",
+      "fullName": "AgroAI Root Super Administrator",
+      "phoneNumber": "+91 98401 00000",
+      "avatarUrl": null,
+      "preferredLanguage": "en",
+      "role": "SUPER_ADMIN",
+      "isActive": true,
+      "isEmailVerified": true,
+      "createdAt": "2026-11-07T10:16:47.686Z",
+      "updatedAt": "2026-11-07T12:41:15.324Z"
+    },
+    {
+      "id": "f438039d-f6e2-4e07-9596-45aaa4b82224",
+      "supabaseAuthId": null,
+      "email": "expert@agroai.org",
+      "passwordHash": "scrypt$de112ba208d1361c237fd580f3049e69$88738fe6c64e8a9dd565f5a364a013cbba68f419d41932607a2b077bc6477a111ea8d2d26c2b4f24785f1a3849c7cc9f0b8f0b835f71ad887077b846099113cb",
+      "fullName": "Dr. S. Meenakshi Sundaram",
+      "phoneNumber": "+91 98401 00002",
+      "avatarUrl": null,
+      "preferredLanguage": "ta",
+      "role": "EXPERT",
+      "isActive": true,
+      "isEmailVerified": true,
+      "createdAt": "2026-11-06T15:13:37.027Z",
+      "updatedAt": "2026-11-07T12:41:15.555Z"
+    },
+    {
+      "id": "027fddac-3e56-42e1-b915-8a663f9a2d59",
+      "supabaseAuthId": null,
+      "email": "content@agroai.org",
+      "passwordHash": "scrypt$de112ba208d1361c237fd580f3049e69$88738fe6c64e8a9dd565f5a364a013cbba68f419d41932607a2b077bc6477a111ea8d2d26c2b4f24785f1a3849c7cc9f0b8f0b835f71ad887077b846099113cb",
+      "fullName": "R. Kausalya (Editorial)",
+      "phoneNumber": "+91 98401 00003",
+      "avatarUrl": null,
+      "preferredLanguage": "en",
+      "role": "CONTENT_MANAGER",
+      "isActive": true,
+      "isEmailVerified": true,
+      "createdAt": "2026-11-07T10:16:56.220Z",
+      "updatedAt": "2026-11-07T12:41:15.789Z"
+    },
+    {
+      "id": "00def1f8-c47b-44db-8bdf-361ec0f91ae9",
+      "supabaseAuthId": null,
+      "email": "support@agroai.org",
+      "passwordHash": "scrypt$de112ba208d1361c237fd580f3049e69$88738fe6c64e8a9dd565f5a364a013cbba68f419d41932607a2b077bc6477a111ea8d2d26c2b4f24785f1a3849c7cc9f0b8f0b835f71ad887077b846099113cb",
+      "fullName": "K. Senthil Kumar",
+      "phoneNumber": "+91 98401 00004",
+      "avatarUrl": null,
+      "preferredLanguage": "ta",
+      "role": "SUPPORT_STAFF",
+      "isActive": true,
+      "isEmailVerified": true,
+      "createdAt": "2026-11-07T10:16:56.339Z",
+      "updatedAt": "2026-11-07T12:41:16.023Z"
+    },
+    {
+      "id": "b71ee9df-e567-4387-b398-d58cd200b627",
+      "supabaseAuthId": null,
+      "email": "testfarmer_1794047241088@test.org",
+      "passwordHash": "scrypt$7d30c99d9149d1bcebb5c4e405fa65a0$3cb3695b2f64bd7d7700e01da23e2f1a53860ab2e0a8a96ec8c6093a548030efaf069c2656f6d22e0ae8995762ec708792496fb6aca9d10ed4eac0cca9a2783d",
+      "fullName": "Test Farmer",
+      "phoneNumber": "+91 9999999999",
+      "avatarUrl": null,
+      "preferredLanguage": "en",
+      "role": "FARMER",
+      "isActive": true,
+      "isEmailVerified": false,
+      "createdAt": "2026-11-07T10:27:21.280Z",
+      "updatedAt": "2026-11-07T10:27:21.280Z"
+    },
+    {
+      "id": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "supabaseAuthId": null,
+      "email": "farmer@agroai.org",
+      "passwordHash": "scrypt$de112ba208d1361c237fd580f3049e69$88738fe6c64e8a9dd565f5a364a013cbba68f419d41932607a2b077bc6477a111ea8d2d26c2b4f24785f1a3849c7cc9f0b8f0b835f71ad887077b846099113cb",
+      "fullName": "Balamurugan Ramanathan",
+      "phoneNumber": "+91 98401 23456",
+      "avatarUrl": null,
+      "preferredLanguage": "ta",
+      "role": "FARMER",
+      "isActive": true,
+      "isEmailVerified": true,
+      "createdAt": "2026-11-06T15:13:35.393Z",
+      "updatedAt": "2026-11-07T12:41:14.567Z"
+    },
+    {
+      "id": "296125cc-39f7-44af-9312-42054724e889",
+      "supabaseAuthId": null,
+      "email": "admin@agroai.org",
+      "passwordHash": "scrypt$de112ba208d1361c237fd580f3049e69$88738fe6c64e8a9dd565f5a364a013cbba68f419d41932607a2b077bc6477a111ea8d2d26c2b4f24785f1a3849c7cc9f0b8f0b835f71ad887077b846099113cb",
+      "fullName": "AgroAI Senior Administrator",
+      "phoneNumber": "+91 98401 00001",
+      "avatarUrl": null,
+      "preferredLanguage": "en",
+      "role": "ADMIN",
+      "isActive": true,
+      "isEmailVerified": true,
+      "createdAt": "2026-11-06T15:13:36.334Z",
+      "updatedAt": "2026-11-07T12:41:15.089Z"
+    }
+  ],
+  "role": [
+    {
+      "id": "2edb8f56-f5fb-4be5-8332-9cc1d9d685a8",
+      "name": "SUPER_ADMIN",
+      "description": "Full platform administrative control",
+      "createdAt": "2026-11-06T15:13:31.431Z"
+    },
+    {
+      "id": "6a82d236-fc0f-4adf-873b-54a7bb64d27e",
+      "name": "ADMIN",
+      "description": "Operational administration and farmer management",
+      "createdAt": "2026-11-06T15:13:32.524Z"
+    },
+    {
+      "id": "4d30ea2c-6cc4-4187-843f-e59f53103206",
+      "name": "EXPERT",
+      "description": "Agricultural scientist / Agronomist",
+      "createdAt": "2026-11-06T15:13:33.094Z"
+    },
+    {
+      "id": "3ece6000-c462-43dd-bd6b-3a12f36c7cb1",
+      "name": "CONTENT_MANAGER",
+      "description": "Agricultural content and scheme editor",
+      "createdAt": "2026-11-06T15:13:33.665Z"
+    },
+    {
+      "id": "f7b36740-f46e-4017-bab2-b08192af6459",
+      "name": "FARMER",
+      "description": "Primary farmer cultivating land",
+      "createdAt": "2026-11-06T15:13:34.237Z"
+    },
+    {
+      "id": "de51d463-c632-4163-b053-471a30a4d424",
+      "name": "SUPPORT_STAFF",
+      "description": "Farmer support and assistance",
+      "createdAt": "2026-11-06T15:13:34.816Z"
+    }
+  ],
+  "permission": [],
+  "userRole": [],
+  "userPreference": [
+    {
+      "id": "68f53937-a92a-4d9d-92e3-cfedf1a4c6ae",
+      "userId": "cdd4cd16-790a-4284-b098-91dbdc088cde",
+      "theme": "light",
+      "accentColor": "forest",
+      "layoutDensity": "comfortable",
+      "sidebarState": "expanded",
+      "enableAnimations": true,
+      "language": "en",
+      "dateFormat": "DD/MM/YYYY",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "landUnit": "acre",
+      "notifyWeather": true,
+      "notifyCropHealth": true,
+      "notifyIrrigation": true,
+      "notifyHarvest": true,
+      "notifyMarketPrice": true,
+      "notifyGovSchemes": true,
+      "notifyDocExpiry": true,
+      "notifyAiAdvice": true,
+      "aiResponseDetail": "detailed",
+      "aiVoiceEnabled": false,
+      "dashboardWidgetOrder": null,
+      "defaultFarmId": null,
+      "createdAt": "2026-11-07T07:00:19.032Z",
+      "updatedAt": "2026-11-07T07:00:19.032Z"
+    },
+    {
+      "id": "81703409-1f53-409f-8e1f-ee988aff9914",
+      "userId": "57ed3f3e-cca2-40fc-8954-64949905f67f",
+      "theme": "light",
+      "accentColor": "forest",
+      "layoutDensity": "comfortable",
+      "sidebarState": "expanded",
+      "enableAnimations": true,
+      "language": "en",
+      "dateFormat": "DD/MM/YYYY",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "landUnit": "acre",
+      "notifyWeather": true,
+      "notifyCropHealth": true,
+      "notifyIrrigation": true,
+      "notifyHarvest": true,
+      "notifyMarketPrice": true,
+      "notifyGovSchemes": true,
+      "notifyDocExpiry": true,
+      "notifyAiAdvice": true,
+      "aiResponseDetail": "detailed",
+      "aiVoiceEnabled": false,
+      "dashboardWidgetOrder": null,
+      "defaultFarmId": null,
+      "createdAt": "2026-11-07T07:02:00.716Z",
+      "updatedAt": "2026-11-07T07:02:00.716Z"
+    },
+    {
+      "id": "87049b51-e6f8-4b1e-b882-b2349279ffe9",
+      "userId": "e2578466-0f8e-4cbc-a8c9-b9f1f7fb886b",
+      "theme": "light",
+      "accentColor": "forest",
+      "layoutDensity": "comfortable",
+      "sidebarState": "expanded",
+      "enableAnimations": true,
+      "language": "en",
+      "dateFormat": "DD/MM/YYYY",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "landUnit": "acre",
+      "notifyWeather": true,
+      "notifyCropHealth": true,
+      "notifyIrrigation": true,
+      "notifyHarvest": true,
+      "notifyMarketPrice": true,
+      "notifyGovSchemes": true,
+      "notifyDocExpiry": true,
+      "notifyAiAdvice": true,
+      "aiResponseDetail": "detailed",
+      "aiVoiceEnabled": false,
+      "dashboardWidgetOrder": null,
+      "defaultFarmId": null,
+      "createdAt": "2026-11-07T07:08:27.636Z",
+      "updatedAt": "2026-11-07T07:08:27.636Z"
+    },
+    {
+      "id": "093948bb-d648-480b-9139-dd8366fe5149",
+      "userId": "24ed3232-bc2f-4958-87b0-ca0a1ed01769",
+      "theme": "light",
+      "accentColor": "forest",
+      "layoutDensity": "comfortable",
+      "sidebarState": "expanded",
+      "enableAnimations": true,
+      "language": "en",
+      "dateFormat": "DD/MM/YYYY",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "landUnit": "acre",
+      "notifyWeather": true,
+      "notifyCropHealth": true,
+      "notifyIrrigation": true,
+      "notifyHarvest": true,
+      "notifyMarketPrice": true,
+      "notifyGovSchemes": true,
+      "notifyDocExpiry": true,
+      "notifyAiAdvice": true,
+      "aiResponseDetail": "detailed",
+      "aiVoiceEnabled": false,
+      "dashboardWidgetOrder": null,
+      "defaultFarmId": null,
+      "createdAt": "2026-11-07T07:12:08.985Z",
+      "updatedAt": "2026-11-07T07:12:08.985Z"
+    },
+    {
+      "id": "d2495819-503c-4315-b5d5-0528ff4b5f8e",
+      "userId": "0614d504-bf36-417f-83b8-d96f84bffbb2",
+      "theme": "light",
+      "accentColor": "forest",
+      "layoutDensity": "comfortable",
+      "sidebarState": "expanded",
+      "enableAnimations": true,
+      "language": "en",
+      "dateFormat": "DD/MM/YYYY",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "landUnit": "acre",
+      "notifyWeather": true,
+      "notifyCropHealth": true,
+      "notifyIrrigation": true,
+      "notifyHarvest": true,
+      "notifyMarketPrice": true,
+      "notifyGovSchemes": true,
+      "notifyDocExpiry": true,
+      "notifyAiAdvice": true,
+      "aiResponseDetail": "detailed",
+      "aiVoiceEnabled": false,
+      "dashboardWidgetOrder": null,
+      "defaultFarmId": null,
+      "createdAt": "2026-11-07T07:23:40.096Z",
+      "updatedAt": "2026-11-07T07:23:40.096Z"
+    },
+    {
+      "id": "d2262444-29a6-49ad-bafd-6a9731095f69",
+      "userId": "c3d200b8-d61b-4e68-a54a-a70bb27cddd2",
+      "theme": "light",
+      "accentColor": "forest",
+      "layoutDensity": "comfortable",
+      "sidebarState": "expanded",
+      "enableAnimations": true,
+      "language": "en",
+      "dateFormat": "DD/MM/YYYY",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "landUnit": "acre",
+      "notifyWeather": true,
+      "notifyCropHealth": true,
+      "notifyIrrigation": true,
+      "notifyHarvest": true,
+      "notifyMarketPrice": true,
+      "notifyGovSchemes": true,
+      "notifyDocExpiry": true,
+      "notifyAiAdvice": true,
+      "aiResponseDetail": "detailed",
+      "aiVoiceEnabled": false,
+      "dashboardWidgetOrder": null,
+      "defaultFarmId": null,
+      "createdAt": "2026-11-07T07:36:02.660Z",
+      "updatedAt": "2026-11-07T07:36:02.660Z"
+    },
+    {
+      "id": "2a0b17bc-808e-4bc6-a65f-92feaf9be918",
+      "userId": "bc2d4fae-77e5-4a2e-9b2b-b09ed0cba9a1",
+      "theme": "light",
+      "accentColor": "forest",
+      "layoutDensity": "comfortable",
+      "sidebarState": "expanded",
+      "enableAnimations": true,
+      "language": "ta",
+      "dateFormat": "DD/MM/YYYY",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "landUnit": "acre",
+      "notifyWeather": true,
+      "notifyCropHealth": true,
+      "notifyIrrigation": true,
+      "notifyHarvest": true,
+      "notifyMarketPrice": true,
+      "notifyGovSchemes": true,
+      "notifyDocExpiry": true,
+      "notifyAiAdvice": true,
+      "aiResponseDetail": "detailed",
+      "aiVoiceEnabled": false,
+      "dashboardWidgetOrder": null,
+      "defaultFarmId": null,
+      "createdAt": "2026-11-07T07:42:52.066Z",
+      "updatedAt": "2026-11-07T07:42:52.066Z"
+    },
+    {
+      "id": "398c6e72-aef8-4d44-9870-a29d323c3cb0",
+      "userId": "b71ee9df-e567-4387-b398-d58cd200b627",
+      "theme": "light",
+      "accentColor": "forest",
+      "layoutDensity": "comfortable",
+      "sidebarState": "expanded",
+      "enableAnimations": true,
+      "language": "en",
+      "dateFormat": "DD/MM/YYYY",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "landUnit": "acre",
+      "notifyWeather": true,
+      "notifyCropHealth": true,
+      "notifyIrrigation": true,
+      "notifyHarvest": true,
+      "notifyMarketPrice": true,
+      "notifyGovSchemes": true,
+      "notifyDocExpiry": true,
+      "notifyAiAdvice": true,
+      "aiResponseDetail": "detailed",
+      "aiVoiceEnabled": false,
+      "dashboardWidgetOrder": null,
+      "defaultFarmId": null,
+      "createdAt": "2026-11-07T10:27:21.542Z",
+      "updatedAt": "2026-11-07T10:27:21.542Z"
+    },
+    {
+      "id": "7e33457b-bbd2-499e-b186-d6e6e3ba153d",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "theme": "light",
+      "accentColor": "forest",
+      "layoutDensity": "comfortable",
+      "sidebarState": "expanded",
+      "enableAnimations": true,
+      "language": "ta",
+      "dateFormat": "DD/MM/YYYY",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "landUnit": "acre",
+      "notifyWeather": true,
+      "notifyCropHealth": true,
+      "notifyIrrigation": true,
+      "notifyHarvest": true,
+      "notifyMarketPrice": true,
+      "notifyGovSchemes": true,
+      "notifyDocExpiry": true,
+      "notifyAiAdvice": true,
+      "aiResponseDetail": "detailed",
+      "aiVoiceEnabled": true,
+      "dashboardWidgetOrder": null,
+      "defaultFarmId": null,
+      "createdAt": "2026-11-06T15:13:37.602Z",
+      "updatedAt": "2026-11-07T12:41:14.807Z"
+    },
+    {
+      "id": "54281cad-1b94-4ddb-866b-5b64e7e27fa0",
+      "userId": "296125cc-39f7-44af-9312-42054724e889",
+      "theme": "light",
+      "accentColor": "forest",
+      "layoutDensity": "comfortable",
+      "sidebarState": "expanded",
+      "enableAnimations": true,
+      "language": "en",
+      "dateFormat": "DD/MM/YYYY",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "landUnit": "acre",
+      "notifyWeather": true,
+      "notifyCropHealth": true,
+      "notifyIrrigation": true,
+      "notifyHarvest": true,
+      "notifyMarketPrice": true,
+      "notifyGovSchemes": true,
+      "notifyDocExpiry": true,
+      "notifyAiAdvice": true,
+      "aiResponseDetail": "detailed",
+      "aiVoiceEnabled": true,
+      "dashboardWidgetOrder": null,
+      "defaultFarmId": null,
+      "createdAt": "2026-11-07T11:24:28.661Z",
+      "updatedAt": "2026-11-07T12:41:15.207Z"
+    },
+    {
+      "id": "dbfab9e2-c5ec-48ad-ab90-8ecfdfb9bb3f",
+      "userId": "bea13a1d-dda0-49c6-81b3-a4469cfa9a48",
+      "theme": "light",
+      "accentColor": "forest",
+      "layoutDensity": "comfortable",
+      "sidebarState": "expanded",
+      "enableAnimations": true,
+      "language": "en",
+      "dateFormat": "DD/MM/YYYY",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "landUnit": "acre",
+      "notifyWeather": true,
+      "notifyCropHealth": true,
+      "notifyIrrigation": true,
+      "notifyHarvest": true,
+      "notifyMarketPrice": true,
+      "notifyGovSchemes": true,
+      "notifyDocExpiry": true,
+      "notifyAiAdvice": true,
+      "aiResponseDetail": "detailed",
+      "aiVoiceEnabled": true,
+      "dashboardWidgetOrder": null,
+      "defaultFarmId": null,
+      "createdAt": "2026-11-07T11:24:29.521Z",
+      "updatedAt": "2026-11-07T12:41:15.440Z"
+    },
+    {
+      "id": "490a3c30-79d3-4612-9db3-13291f21c071",
+      "userId": "f438039d-f6e2-4e07-9596-45aaa4b82224",
+      "theme": "light",
+      "accentColor": "forest",
+      "layoutDensity": "comfortable",
+      "sidebarState": "expanded",
+      "enableAnimations": true,
+      "language": "ta",
+      "dateFormat": "DD/MM/YYYY",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "landUnit": "acre",
+      "notifyWeather": true,
+      "notifyCropHealth": true,
+      "notifyIrrigation": true,
+      "notifyHarvest": true,
+      "notifyMarketPrice": true,
+      "notifyGovSchemes": true,
+      "notifyDocExpiry": true,
+      "notifyAiAdvice": true,
+      "aiResponseDetail": "detailed",
+      "aiVoiceEnabled": true,
+      "dashboardWidgetOrder": null,
+      "defaultFarmId": null,
+      "createdAt": "2026-11-07T11:24:30.223Z",
+      "updatedAt": "2026-11-07T12:41:15.671Z"
+    },
+    {
+      "id": "d7daad11-208f-42c9-ae85-53ac1890b369",
+      "userId": "027fddac-3e56-42e1-b915-8a663f9a2d59",
+      "theme": "light",
+      "accentColor": "forest",
+      "layoutDensity": "comfortable",
+      "sidebarState": "expanded",
+      "enableAnimations": true,
+      "language": "en",
+      "dateFormat": "DD/MM/YYYY",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "landUnit": "acre",
+      "notifyWeather": true,
+      "notifyCropHealth": true,
+      "notifyIrrigation": true,
+      "notifyHarvest": true,
+      "notifyMarketPrice": true,
+      "notifyGovSchemes": true,
+      "notifyDocExpiry": true,
+      "notifyAiAdvice": true,
+      "aiResponseDetail": "detailed",
+      "aiVoiceEnabled": true,
+      "dashboardWidgetOrder": null,
+      "defaultFarmId": null,
+      "createdAt": "2026-11-07T11:24:30.933Z",
+      "updatedAt": "2026-11-07T12:41:15.907Z"
+    },
+    {
+      "id": "e39314e5-2cfc-44a7-9e56-385376567279",
+      "userId": "00def1f8-c47b-44db-8bdf-361ec0f91ae9",
+      "theme": "light",
+      "accentColor": "forest",
+      "layoutDensity": "comfortable",
+      "sidebarState": "expanded",
+      "enableAnimations": true,
+      "language": "ta",
+      "dateFormat": "DD/MM/YYYY",
+      "timezone": "Asia/Kolkata",
+      "currency": "INR",
+      "landUnit": "acre",
+      "notifyWeather": true,
+      "notifyCropHealth": true,
+      "notifyIrrigation": true,
+      "notifyHarvest": true,
+      "notifyMarketPrice": true,
+      "notifyGovSchemes": true,
+      "notifyDocExpiry": true,
+      "notifyAiAdvice": true,
+      "aiResponseDetail": "detailed",
+      "aiVoiceEnabled": true,
+      "dashboardWidgetOrder": null,
+      "defaultFarmId": null,
+      "createdAt": "2026-11-07T11:24:31.630Z",
+      "updatedAt": "2026-11-07T12:41:16.140Z"
+    }
+  ],
+  "farmerProfile": [
+    {
+      "id": "a2cf02ca-85e9-4f80-9b9f-4fc1fc13fcde",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "aadhaarNumberMasked": null,
+      "farmerIdCardNumber": null,
+      "primaryState": "Tamil Nadu",
+      "primaryDistrict": "Thanjavur",
+      "primaryTaluk": "Kumbakonam",
+      "primaryVillage": "Thirunageswaram",
+      "totalLandAreaAcre": 5.5,
+      "primarySoilType": "Clay Loam (Delta Alluvial)",
+      "primaryWaterSource": "Borewell + Cauvery Canal",
+      "primaryIrrigationMethod": "Drip & Furrow",
+      "pmKisanRegistered": true,
+      "onboardingCompleted": true,
+      "createdAt": "2026-11-06T15:13:38.539Z",
+      "updatedAt": "2026-11-06T15:13:38.539Z"
+    }
+  ],
+  "expertProfile": [
+    {
+      "id": "0daba062-8f1e-4a15-be5f-819dbb5f1a2c",
+      "userId": "f438039d-f6e2-4e07-9596-45aaa4b82224",
+      "specialization": "Soil Chemistry & Paddy Pathology",
+      "qualification": "Ph.D. Agronomy (TNAU Coimbatore)",
+      "organization": "Tamil Nadu Agricultural University Extension",
+      "licenseNumber": "TNAU-AGRI-EXP-8894",
+      "isVerified": true,
+      "rating": 4.95,
+      "consultationFeeInr": 0,
+      "availableLanguages": [
+        "Tamil",
+        "English"
+      ],
+      "bio": "22+ years of field experience guiding farmers across the Cauvery Delta in pest management and balanced NPK nutrition.",
+      "createdAt": "2026-11-06T15:13:39.490Z",
+      "updatedAt": "2026-11-06T15:13:39.490Z"
+    }
+  ],
+  "farm": [
+    {
+      "id": "farm-thanjavur-delta-01",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "name": "Cauvery Green Heritage Farm",
+      "surveyNumber": "142/3B",
+      "pattaNumber": "TN-THNJ-8821",
+      "state": "Tamil Nadu",
+      "district": "Thanjavur",
+      "taluk": "Kumbakonam",
+      "village": "Thirunageswaram",
+      "latitude": 10.9602,
+      "longitude": 79.4312,
+      "totalArea": 5.5,
+      "areaUnit": "acre",
+      "soilType": "Clay Loam (Alluvial)",
+      "waterSource": "Cauvery Canal & Submersible Borewell",
+      "irrigationType": "Drip & Furrow",
+      "organicCertified": false,
+      "createdAt": "2026-11-06T15:13:40.431Z",
+      "updatedAt": "2026-11-06T15:13:40.431Z"
+    }
+  ],
+  "farmPlot": [
+    {
+      "id": "plot-alpha-01",
+      "farmId": "farm-thanjavur-delta-01",
+      "name": "Plot 1 - North Canal Side",
+      "areaAcre": 3,
+      "soilType": "Clay Loam",
+      "currentCropId": "paddy-samba",
+      "currentCropVariety": "CR 1009 Sub 1",
+      "sowingDate": "2026-08-15T00:00:00.000Z",
+      "expectedHarvestDate": "2026-12-20T00:00:00.000Z",
+      "status": "active",
+      "polygonCoordinates": null,
+      "createdAt": "2026-11-06T15:13:41.353Z",
+      "updatedAt": "2026-11-06T15:13:41.353Z"
+    },
+    {
+      "id": "plot-alpha-02",
+      "farmId": "farm-thanjavur-delta-01",
+      "name": "Plot 2 - South Borewell Garden",
+      "areaAcre": 2.5,
+      "soilType": "Alluvial Loam",
+      "currentCropId": "cotton",
+      "currentCropVariety": "MCU 5",
+      "sowingDate": "2026-09-01T00:00:00.000Z",
+      "expectedHarvestDate": "2027-01-30T00:00:00.000Z",
+      "status": "active",
+      "polygonCoordinates": null,
+      "createdAt": "2026-11-07T11:24:36.142Z",
+      "updatedAt": "2026-11-07T11:24:36.142Z"
+    }
+  ],
+  "crop": [
+    {
+      "id": "0033e58f-4875-4304-b4f4-329210dbb93d",
+      "nameEn": "Paddy (Rice)",
+      "nameTa": "நெல்",
+      "botanicalName": "Oryza sativa",
+      "category": "cereal",
+      "minDurationDays": 120,
+      "maxDurationDays": 155,
+      "optimalTemperatureMin": 20,
+      "optimalTemperatureMax": 35,
+      "optimalRainfallMinMm": 900,
+      "optimalRainfallMaxMm": 1500,
+      "optimalSoilPhMin": 5.5,
+      "optimalSoilPhMax": 7.5,
+      "suitableSoilTypes": [
+        "Clay Loam",
+        "Alluvial",
+        "Clay"
+      ],
+      "waterRequirementMm": 1200,
+      "averageYieldPerAcreKg": 2400,
+      "imageUrl": null,
+      "createdAt": "2026-11-06T15:13:42.274Z",
+      "updatedAt": "2026-11-06T15:13:42.274Z"
+    },
+    {
+      "id": "c51c4a35-e04e-4a56-babd-25cbca1a9bd1",
+      "nameEn": "Cotton",
+      "nameTa": "பருத்தி",
+      "botanicalName": "Gossypium hirsutum",
+      "category": "commercial",
+      "minDurationDays": 150,
+      "maxDurationDays": 180,
+      "optimalTemperatureMin": 21,
+      "optimalTemperatureMax": 34,
+      "optimalRainfallMinMm": 500,
+      "optimalRainfallMaxMm": 800,
+      "optimalSoilPhMin": 6,
+      "optimalSoilPhMax": 8.5,
+      "suitableSoilTypes": [
+        "Black Soil",
+        "Clay Loam",
+        "Red Loam"
+      ],
+      "waterRequirementMm": 650,
+      "averageYieldPerAcreKg": 950,
+      "imageUrl": null,
+      "createdAt": "2026-11-06T15:13:43.198Z",
+      "updatedAt": "2026-11-06T15:13:43.198Z"
+    },
+    {
+      "id": "cfcaf171-aef7-4547-9951-c1c3fbf05048",
+      "nameEn": "Sugarcane",
+      "nameTa": "கரும்பு",
+      "botanicalName": "Saccharum officinarum",
+      "category": "commercial",
+      "minDurationDays": 300,
+      "maxDurationDays": 360,
+      "optimalTemperatureMin": 24,
+      "optimalTemperatureMax": 38,
+      "optimalRainfallMinMm": 1100,
+      "optimalRainfallMaxMm": 1600,
+      "optimalSoilPhMin": 6.5,
+      "optimalSoilPhMax": 8,
+      "suitableSoilTypes": [
+        "Alluvial",
+        "Loamy",
+        "Clay Loam"
+      ],
+      "waterRequirementMm": 1800,
+      "averageYieldPerAcreKg": 42000,
+      "imageUrl": null,
+      "createdAt": "2026-11-06T15:13:43.774Z",
+      "updatedAt": "2026-11-06T15:13:43.774Z"
+    },
+    {
+      "id": "386f9c51-759f-4249-a806-5101497c8ced",
+      "nameEn": "Maize (Corn)",
+      "nameTa": "மக்காச்சோளம்",
+      "botanicalName": "Zea mays",
+      "category": "cereal",
+      "minDurationDays": 95,
+      "maxDurationDays": 115,
+      "optimalTemperatureMin": 18,
+      "optimalTemperatureMax": 32,
+      "optimalRainfallMinMm": 450,
+      "optimalRainfallMaxMm": 750,
+      "optimalSoilPhMin": 5.8,
+      "optimalSoilPhMax": 7.8,
+      "suitableSoilTypes": [
+        "Red Loam",
+        "Sandy Loam",
+        "Alluvial"
+      ],
+      "waterRequirementMm": 500,
+      "averageYieldPerAcreKg": 2800,
+      "imageUrl": null,
+      "createdAt": "2026-11-06T15:13:44.356Z",
+      "updatedAt": "2026-11-06T15:13:44.356Z"
+    },
+    {
+      "id": "4c816ad9-005f-4a05-b293-accb7beead12",
+      "nameEn": "Groundnut (Peanut)",
+      "nameTa": "வேர்க்கடலை",
+      "botanicalName": "Arachis hypogaea",
+      "category": "oilseed",
+      "minDurationDays": 105,
+      "maxDurationDays": 125,
+      "optimalTemperatureMin": 22,
+      "optimalTemperatureMax": 32,
+      "optimalRainfallMinMm": 400,
+      "optimalRainfallMaxMm": 650,
+      "optimalSoilPhMin": 6,
+      "optimalSoilPhMax": 7.5,
+      "suitableSoilTypes": [
+        "Sandy Loam",
+        "Red Soil"
+      ],
+      "waterRequirementMm": 450,
+      "averageYieldPerAcreKg": 1100,
+      "imageUrl": null,
+      "createdAt": "2026-11-06T15:13:44.957Z",
+      "updatedAt": "2026-11-06T15:13:44.957Z"
+    },
+    {
+      "id": "8e0aceed-0d34-4401-a59a-c5ff6550928b",
+      "nameEn": "Finger Millet (Ragi)",
+      "nameTa": "கேழ்வரகு / ராகி",
+      "botanicalName": "Eleusine coracana",
+      "category": "millet",
+      "minDurationDays": 90,
+      "maxDurationDays": 110,
+      "optimalTemperatureMin": 18,
+      "optimalTemperatureMax": 34,
+      "optimalRainfallMinMm": 350,
+      "optimalRainfallMaxMm": 600,
+      "optimalSoilPhMin": 5.5,
+      "optimalSoilPhMax": 7.5,
+      "suitableSoilTypes": [
+        "Red Loam",
+        "Sandy Loam",
+        "Gravelly"
+      ],
+      "waterRequirementMm": 350,
+      "averageYieldPerAcreKg": 1400,
+      "imageUrl": null,
+      "createdAt": "2026-11-07T11:37:31.542Z",
+      "updatedAt": "2026-11-07T11:37:31.542Z"
+    },
+    {
+      "id": "f1fa0d64-e485-4407-8c66-a443e5e8d876",
+      "nameEn": "Turmeric",
+      "nameTa": "மஞ்சள்",
+      "botanicalName": "Curcuma longa",
+      "category": "spice",
+      "minDurationDays": 240,
+      "maxDurationDays": 270,
+      "optimalTemperatureMin": 20,
+      "optimalTemperatureMax": 35,
+      "optimalRainfallMinMm": 1000,
+      "optimalRainfallMaxMm": 1500,
+      "optimalSoilPhMin": 6,
+      "optimalSoilPhMax": 7.5,
+      "suitableSoilTypes": [
+        "Clay Loam",
+        "Alluvial",
+        "Red Soil"
+      ],
+      "waterRequirementMm": 1200,
+      "averageYieldPerAcreKg": 8500,
+      "imageUrl": null,
+      "createdAt": "2026-11-07T11:37:32.234Z",
+      "updatedAt": "2026-11-07T11:37:32.234Z"
+    },
+    {
+      "id": "3b01de46-e18e-4d50-a7c1-bae63d20d43d",
+      "nameEn": "Black Gram (Urad)",
+      "nameTa": "உளுந்து",
+      "botanicalName": "Vigna mungo",
+      "category": "pulse",
+      "minDurationDays": 65,
+      "maxDurationDays": 75,
+      "optimalTemperatureMin": 25,
+      "optimalTemperatureMax": 35,
+      "optimalRainfallMinMm": 300,
+      "optimalRainfallMaxMm": 500,
+      "optimalSoilPhMin": 6.5,
+      "optimalSoilPhMax": 7.8,
+      "suitableSoilTypes": [
+        "Clay Loam",
+        "Heavy Black Soil",
+        "Alluvial"
+      ],
+      "waterRequirementMm": 300,
+      "averageYieldPerAcreKg": 450,
+      "imageUrl": null,
+      "createdAt": "2026-11-07T11:37:32.919Z",
+      "updatedAt": "2026-11-07T11:37:32.919Z"
+    }
+  ],
+  "cropVariety": [],
+  "soilTest": [
+    {
+      "id": "soil-test-01",
+      "farmId": "farm-thanjavur-delta-01",
+      "plotId": "plot-alpha-01",
+      "testedAt": "2026-07-20T00:00:00.000Z",
+      "sampleDepthCm": null,
+      "ph": 7.1,
+      "nitrogenKgPerHa": 185,
+      "phosphorusKgPerHa": 14.2,
+      "potassiumKgPerHa": 165,
+      "organicCarbonPercent": 0.68,
+      "electricalConductivityDsM": 0.42,
+      "soilMoisturePercent": null,
+      "soilType": "Clay Loam",
+      "deficiencies": [
+        "Low Available Nitrogen (< 200 kg/ha)"
+      ],
+      "recommendedTreatments": [
+        "Top-dress neem-coated Urea @ 45 kg/acre",
+        "Daincha green manure"
+      ],
+      "labName": "TNAU Soil Testing Laboratory, Kudumiyanmalai",
+      "createdAt": "2026-11-07T11:25:09.024Z"
+    },
+    {
+      "id": "soil-test-02",
+      "farmId": "farm-thanjavur-delta-01",
+      "plotId": "plot-alpha-02",
+      "testedAt": "2026-07-20T00:00:00.000Z",
+      "sampleDepthCm": null,
+      "ph": 6.9,
+      "nitrogenKgPerHa": 210,
+      "phosphorusKgPerHa": 18,
+      "potassiumKgPerHa": 180,
+      "organicCarbonPercent": 0.72,
+      "electricalConductivityDsM": 0.38,
+      "soilMoisturePercent": null,
+      "soilType": "Alluvial Loam",
+      "deficiencies": [],
+      "recommendedTreatments": [
+        "Maintain organic carbon through vermicompost application @ 1 ton/acre"
+      ],
+      "labName": "TNAU Soil Testing Laboratory, Kudumiyanmalai",
+      "createdAt": "2026-11-07T11:37:24.656Z"
+    }
+  ],
+  "soilAnalysis": [],
+  "weatherRecord": [],
+  "cropRecommendation": [],
+  "yieldPrediction": [],
+  "diseaseDetection": [],
+  "irrigationRecord": [],
+  "fertilizerRecord": [],
+  "farmActivity": [
+    {
+      "id": "4496fd2d-8d92-44f7-87bd-55ab84d5c146",
+      "farmId": "farm-thanjavur-delta-01",
+      "plotId": "plot-alpha-01",
+      "activityDate": "2026-11-07T11:59:57.730Z",
+      "activityType": "irrigation",
+      "title": "Morning AWD Irrigation & Sluice Regulation",
+      "description": "Maintained 5cm water level across Plot 1 for tillering support.",
+      "labourHours": 2.5,
+      "costInr": 450,
+      "status": "PENDING",
+      "completedAt": null,
+      "images": [],
+      "createdAt": "2026-11-07T11:59:57.731Z"
+    },
+    {
+      "id": "175c6f28-40da-4621-8850-0699ebfc855d",
+      "farmId": "farm-thanjavur-delta-01",
+      "plotId": "plot-alpha-01",
+      "activityDate": "2026-11-05T11:59:57.730Z",
+      "activityType": "fertilizer",
+      "title": "Basal & Secondary Nutrient Top Dressing",
+      "description": "Broadcasted Neem Coated Urea (45 kg) with TNAU STCR recommendation.",
+      "labourHours": 4,
+      "costInr": 2250,
+      "status": "PENDING",
+      "completedAt": null,
+      "images": [],
+      "createdAt": "2026-11-07T11:59:57.960Z"
+    },
+    {
+      "id": "da8b2c17-68f1-4526-965f-7a5cab509ee6",
+      "farmId": "farm-thanjavur-delta-01",
+      "plotId": "plot-alpha-02",
+      "activityDate": "2026-11-03T11:59:57.730Z",
+      "activityType": "pesticide",
+      "title": "Prophylactic Bio-control Spray (Pseudomonas)",
+      "description": "Foliar spray of Pseudomonas fluorescens at 10g/L against bacterial leaf blight.",
+      "labourHours": 3,
+      "costInr": 1080,
+      "status": "PENDING",
+      "completedAt": null,
+      "images": [],
+      "createdAt": "2026-11-07T11:59:58.073Z"
+    },
+    {
+      "id": "d7657b99-b823-41c3-8052-2644b8f7ff3c",
+      "farmId": "farm-thanjavur-delta-01",
+      "plotId": "plot-alpha-01",
+      "activityDate": "2026-11-07T12:41:35.588Z",
+      "activityType": "irrigation",
+      "title": "Morning AWD Irrigation & Sluice Regulation",
+      "description": "Maintained 5cm water level across Plot 1 for tillering support.",
+      "labourHours": 2.5,
+      "costInr": 450,
+      "status": "PENDING",
+      "completedAt": null,
+      "images": [],
+      "createdAt": "2026-11-07T12:41:35.589Z"
+    },
+    {
+      "id": "db909bc0-08ad-4e6f-90eb-105dffdedb46",
+      "farmId": "farm-thanjavur-delta-01",
+      "plotId": "plot-alpha-01",
+      "activityDate": "2026-11-05T12:41:35.588Z",
+      "activityType": "fertilizer",
+      "title": "Basal & Secondary Nutrient Top Dressing",
+      "description": "Broadcasted Neem Coated Urea (45 kg) with TNAU STCR recommendation.",
+      "labourHours": 4,
+      "costInr": 2250,
+      "status": "PENDING",
+      "completedAt": null,
+      "images": [],
+      "createdAt": "2026-11-07T12:41:35.827Z"
+    },
+    {
+      "id": "1378e365-9997-4ce5-9d10-f2c35e85e7a0",
+      "farmId": "farm-thanjavur-delta-01",
+      "plotId": "plot-alpha-02",
+      "activityDate": "2026-11-03T12:41:35.588Z",
+      "activityType": "pesticide",
+      "title": "Prophylactic Bio-control Spray (Pseudomonas)",
+      "description": "Foliar spray of Pseudomonas fluorescens at 10g/L against bacterial leaf blight.",
+      "labourHours": 3,
+      "costInr": 1080,
+      "status": "PENDING",
+      "completedAt": null,
+      "images": [],
+      "createdAt": "2026-11-07T12:41:35.943Z"
+    }
+  ],
+  "expense": [
+    {
+      "id": "7f2f552a-d5ea-4fab-a615-9d14821ad034",
+      "farmId": "farm-thanjavur-delta-01",
+      "expenseDate": "2026-08-16T00:00:00.000Z",
+      "category": "Fertilizers",
+      "amountInr": 2650,
+      "paymentMode": "Cooperative Credit / UPI",
+      "vendorName": "Kumbakonam PACCS Cooperative Society",
+      "notes": "Neem Coated Urea (45 kg x 4 bags) + DAP (2 bags)",
+      "createdAt": "2026-11-07T11:59:57.276Z"
+    },
+    {
+      "id": "6461e8e3-3b8b-44a2-b318-19319041e97c",
+      "farmId": "farm-thanjavur-delta-01",
+      "expenseDate": "2026-08-18T00:00:00.000Z",
+      "category": "Labour",
+      "amountInr": 5400,
+      "paymentMode": "Cash",
+      "vendorName": "Farm Labour Collective",
+      "notes": "Transplanting & Nursery Bed Preparation (6 labourers)",
+      "createdAt": "2026-11-07T11:59:57.504Z"
+    },
+    {
+      "id": "3e06a909-eb29-4473-a726-9484be1656ae",
+      "farmId": "farm-thanjavur-delta-01",
+      "expenseDate": "2026-08-25T00:00:00.000Z",
+      "category": "Irrigation & Power",
+      "amountInr": 1200,
+      "paymentMode": "UPI",
+      "vendorName": "Jain Irrigation Field Service",
+      "notes": "Drip Lateral Flush & Filter Servicing",
+      "createdAt": "2026-11-07T11:59:57.618Z"
+    },
+    {
+      "id": "ccb7966d-b1fb-479e-a152-a6d6c256fc6a",
+      "farmId": "farm-thanjavur-delta-01",
+      "expenseDate": "2026-08-16T00:00:00.000Z",
+      "category": "Fertilizers",
+      "amountInr": 2650,
+      "paymentMode": "Cooperative Credit / UPI",
+      "vendorName": "Kumbakonam PACCS Cooperative Society",
+      "notes": "Neem Coated Urea (45 kg x 4 bags) + DAP (2 bags)",
+      "createdAt": "2026-11-07T12:41:35.115Z"
+    },
+    {
+      "id": "79d220a5-134e-4145-9adf-32ea90099d99",
+      "farmId": "farm-thanjavur-delta-01",
+      "expenseDate": "2026-08-18T00:00:00.000Z",
+      "category": "Labour",
+      "amountInr": 5400,
+      "paymentMode": "Cash",
+      "vendorName": "Farm Labour Collective",
+      "notes": "Transplanting & Nursery Bed Preparation (6 labourers)",
+      "createdAt": "2026-11-07T12:41:35.357Z"
+    },
+    {
+      "id": "2c606be4-ec0c-4486-a8e3-bc737a6fc02e",
+      "farmId": "farm-thanjavur-delta-01",
+      "expenseDate": "2026-08-25T00:00:00.000Z",
+      "category": "Irrigation & Power",
+      "amountInr": 1200,
+      "paymentMode": "UPI",
+      "vendorName": "Jain Irrigation Field Service",
+      "notes": "Drip Lateral Flush & Filter Servicing",
+      "createdAt": "2026-11-07T12:41:35.473Z"
+    }
+  ],
+  "inventoryItem": [
+    {
+      "id": "99480c3a-dc45-455f-bf60-abce3bc42a36",
+      "farmId": "farm-thanjavur-delta-01",
+      "name": "CR 1009 Sub 1 Certified Seeds",
+      "category": "seeds",
+      "quantity": 40,
+      "unit": "kg",
+      "reorderThreshold": 15,
+      "costPerUnitInr": 45,
+      "purchaseDate": null,
+      "expiryDate": "2027-04-30T00:00:00.000Z",
+      "notes": "{\"batch_number\":\"TN-TNAU-2026-B8\",\"storage_location\":\"Main Seed Warehouse (Bay A)\",\"supplier_name\":\"Tamil Nadu State Seed Development Corp (TANSEEDA)\",\"description\":\"Tolerant to 14 days submergence in delta flood basin.\"}",
+      "updatedAt": "2026-11-07T11:59:56.468Z"
+    },
+    {
+      "id": "8b8f66e3-a0df-4e13-b3f0-5de04267f360",
+      "farmId": "farm-thanjavur-delta-01",
+      "name": "Neem-Coated Urea (45 kg)",
+      "category": "fertilizer",
+      "quantity": 8,
+      "unit": "bag",
+      "reorderThreshold": 4,
+      "costPerUnitInr": 266.5,
+      "purchaseDate": null,
+      "expiryDate": "2028-01-15T00:00:00.000Z",
+      "notes": "{\"batch_number\":\"IFFCO-NCU-982\",\"storage_location\":\"Dry Fertilizer Shed #2\",\"supplier_name\":\"Kumbakonam PACCS Cooperative Society\",\"description\":\"Subsidized fertilizer for Kuruvai top dressing.\"}",
+      "updatedAt": "2026-11-07T11:59:56.701Z"
+    },
+    {
+      "id": "6db70d4e-69ce-438a-b911-068e1612e8af",
+      "farmId": "farm-thanjavur-delta-01",
+      "name": "Di-Ammonium Phosphate (DAP 50 kg)",
+      "category": "fertilizer",
+      "quantity": 3,
+      "unit": "bag",
+      "reorderThreshold": 3,
+      "costPerUnitInr": 1350,
+      "purchaseDate": null,
+      "expiryDate": "2028-06-30T00:00:00.000Z",
+      "notes": "{\"batch_number\":\"SPIC-DAP-411\",\"storage_location\":\"Dry Fertilizer Shed #1\",\"supplier_name\":\"SPIC Agribusiness Depot\",\"description\":\"Basal application nutrient reserve (18-46-0).\"}",
+      "updatedAt": "2026-11-07T11:59:56.818Z"
+    },
+    {
+      "id": "456e6943-0f34-44a3-8873-6344801e2562",
+      "farmId": "farm-thanjavur-delta-01",
+      "name": "Muriate of Potash (MOP 50 kg)",
+      "category": "fertilizer",
+      "quantity": 2,
+      "unit": "bag",
+      "reorderThreshold": 3,
+      "costPerUnitInr": 1700,
+      "purchaseDate": null,
+      "expiryDate": "2029-01-01T00:00:00.000Z",
+      "notes": "{\"batch_number\":\"IPL-POTASH-77\",\"storage_location\":\"Dry Fertilizer Shed #1\",\"supplier_name\":\"Indian Potash Limited (IPL)\",\"description\":\"Low stock! Need split dose for panicle initiation stage.\"}",
+      "updatedAt": "2026-11-07T11:59:56.931Z"
+    },
+    {
+      "id": "c067d899-e971-4882-b036-69ba1578e5e5",
+      "farmId": "farm-thanjavur-delta-01",
+      "name": "Pseudomonas fluorescens Bio-Pesticide",
+      "category": "pesticide",
+      "quantity": 6,
+      "unit": "kg",
+      "reorderThreshold": 2,
+      "costPerUnitInr": 160,
+      "purchaseDate": null,
+      "expiryDate": "2026-11-30T00:00:00.000Z",
+      "notes": "{\"batch_number\":\"TNAU-BIO-091\",\"storage_location\":\"Cool Store Cabinet\",\"supplier_name\":\"TNAU Bio-Control Lab Aduthurai\",\"description\":\"Organic foliar spray against Rice Blast and Brown Spot.\"}",
+      "updatedAt": "2026-11-07T11:59:57.047Z"
+    },
+    {
+      "id": "c9217c1c-1bec-45c7-af68-f4182ce6ab59",
+      "farmId": "farm-thanjavur-delta-01",
+      "name": "Drip Lateral Pipes (16mm inline, 2.4 LPH)",
+      "category": "tools",
+      "quantity": 800,
+      "unit": "meter",
+      "reorderThreshold": 200,
+      "costPerUnitInr": 14.5,
+      "purchaseDate": null,
+      "expiryDate": "2036-01-01T00:00:00.000Z",
+      "notes": "{\"batch_number\":\"JAIN-IRRIG-2026\",\"storage_location\":\"Farm Machinery Shed\",\"supplier_name\":\"Jain Irrigation Systems (TN Micro-Irrigation Scheme)\",\"description\":\"100% subsidized laterals under state mission.\"}",
+      "updatedAt": "2026-11-07T11:59:57.162Z"
+    },
+    {
+      "id": "403fd496-9183-48ad-99e1-e407b09f7e69",
+      "farmId": "farm-thanjavur-delta-01",
+      "name": "CR 1009 Sub 1 Certified Seeds",
+      "category": "seeds",
+      "quantity": 40,
+      "unit": "kg",
+      "reorderThreshold": 15,
+      "costPerUnitInr": 45,
+      "purchaseDate": null,
+      "expiryDate": "2027-04-30T00:00:00.000Z",
+      "notes": "{\"batch_number\":\"TN-TNAU-2026-B8\",\"storage_location\":\"Main Seed Warehouse (Bay A)\",\"supplier_name\":\"Tamil Nadu State Seed Development Corp (TANSEEDA)\",\"description\":\"Tolerant to 14 days submergence in delta flood basin.\"}",
+      "updatedAt": "2026-11-07T12:41:34.288Z"
+    },
+    {
+      "id": "89da5792-2c5a-433a-a078-bf8b6cf27435",
+      "farmId": "farm-thanjavur-delta-01",
+      "name": "Neem-Coated Urea (45 kg)",
+      "category": "fertilizer",
+      "quantity": 8,
+      "unit": "bag",
+      "reorderThreshold": 4,
+      "costPerUnitInr": 266.5,
+      "purchaseDate": null,
+      "expiryDate": "2028-01-15T00:00:00.000Z",
+      "notes": "{\"batch_number\":\"IFFCO-NCU-982\",\"storage_location\":\"Dry Fertilizer Shed #2\",\"supplier_name\":\"Kumbakonam PACCS Cooperative Society\",\"description\":\"Subsidized fertilizer for Kuruvai top dressing.\"}",
+      "updatedAt": "2026-11-07T12:41:34.526Z"
+    },
+    {
+      "id": "494a5d5a-d44b-4967-904b-fe95791f3d3c",
+      "farmId": "farm-thanjavur-delta-01",
+      "name": "Di-Ammonium Phosphate (DAP 50 kg)",
+      "category": "fertilizer",
+      "quantity": 3,
+      "unit": "bag",
+      "reorderThreshold": 3,
+      "costPerUnitInr": 1350,
+      "purchaseDate": null,
+      "expiryDate": "2028-06-30T00:00:00.000Z",
+      "notes": "{\"batch_number\":\"SPIC-DAP-411\",\"storage_location\":\"Dry Fertilizer Shed #1\",\"supplier_name\":\"SPIC Agribusiness Depot\",\"description\":\"Basal application nutrient reserve (18-46-0).\"}",
+      "updatedAt": "2026-11-07T12:41:34.643Z"
+    },
+    {
+      "id": "f2fef187-a2a1-465c-ac25-26737173a89c",
+      "farmId": "farm-thanjavur-delta-01",
+      "name": "Muriate of Potash (MOP 50 kg)",
+      "category": "fertilizer",
+      "quantity": 2,
+      "unit": "bag",
+      "reorderThreshold": 3,
+      "costPerUnitInr": 1700,
+      "purchaseDate": null,
+      "expiryDate": "2029-01-01T00:00:00.000Z",
+      "notes": "{\"batch_number\":\"IPL-POTASH-77\",\"storage_location\":\"Dry Fertilizer Shed #1\",\"supplier_name\":\"Indian Potash Limited (IPL)\",\"description\":\"Low stock! Need split dose for panicle initiation stage.\"}",
+      "updatedAt": "2026-11-07T12:41:34.761Z"
+    },
+    {
+      "id": "6456df39-f781-4f07-8f42-024ce32da6a9",
+      "farmId": "farm-thanjavur-delta-01",
+      "name": "Pseudomonas fluorescens Bio-Pesticide",
+      "category": "pesticide",
+      "quantity": 6,
+      "unit": "kg",
+      "reorderThreshold": 2,
+      "costPerUnitInr": 160,
+      "purchaseDate": null,
+      "expiryDate": "2026-11-30T00:00:00.000Z",
+      "notes": "{\"batch_number\":\"TNAU-BIO-091\",\"storage_location\":\"Cool Store Cabinet\",\"supplier_name\":\"TNAU Bio-Control Lab Aduthurai\",\"description\":\"Organic foliar spray against Rice Blast and Brown Spot.\"}",
+      "updatedAt": "2026-11-07T12:41:34.880Z"
+    },
+    {
+      "id": "b8b576b1-ca88-40b7-93cd-e72550e61a8e",
+      "farmId": "farm-thanjavur-delta-01",
+      "name": "Drip Lateral Pipes (16mm inline, 2.4 LPH)",
+      "category": "tools",
+      "quantity": 800,
+      "unit": "meter",
+      "reorderThreshold": 200,
+      "costPerUnitInr": 14.5,
+      "purchaseDate": null,
+      "expiryDate": "2036-01-01T00:00:00.000Z",
+      "notes": "{\"batch_number\":\"JAIN-IRRIG-2026\",\"storage_location\":\"Farm Machinery Shed\",\"supplier_name\":\"Jain Irrigation Systems (TN Micro-Irrigation Scheme)\",\"description\":\"100% subsidized laterals under state mission.\"}",
+      "updatedAt": "2026-11-07T12:41:34.999Z"
+    }
+  ],
+  "cropCalendar": [],
+  "harvestRecord": [],
+  "marketPrice": [
+    {
+      "id": "a1fd04ca-0cf8-4d6b-a0b0-5c283e7eb3d9",
+      "commodity": "Paddy (Dhan)",
+      "commodityTa": "நெல்",
+      "variety": "Common (ADT 45/CR 1009)",
+      "market": "Kumbakonam Regulated Market",
+      "district": "Thanjavur",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 2280,
+      "maxPricePerQuintal": 2540,
+      "modalPricePerQuintal": 2420,
+      "arrivalTons": 145,
+      "marketDate": "2026-11-06T15:13:47.831Z",
+      "priceTrend": "up",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-06T15:13:47.832Z"
+    },
+    {
+      "id": "7d21edf6-be33-4ee6-8529-7398ceb84db6",
+      "commodity": "Cotton",
+      "commodityTa": "பருத்தி",
+      "variety": "Medium Staple",
+      "market": "Rajapalayam Regulated Market",
+      "district": "Virudhunagar",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 6800,
+      "maxPricePerQuintal": 7450,
+      "modalPricePerQuintal": 7200,
+      "arrivalTons": 62.5,
+      "marketDate": "2026-11-06T15:13:47.831Z",
+      "priceTrend": "stable",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-06T15:13:48.077Z"
+    },
+    {
+      "id": "5a61c579-ffe3-4cdb-a235-3f70c575db42",
+      "commodity": "Maize",
+      "commodityTa": "மக்காச்சோளம்",
+      "variety": "Hybrid Yellow",
+      "market": "Udumalpet Regulated Market",
+      "district": "Tiruppur",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 2150,
+      "maxPricePerQuintal": 2380,
+      "modalPricePerQuintal": 2290,
+      "arrivalTons": 210,
+      "marketDate": "2026-11-06T15:13:47.831Z",
+      "priceTrend": "up",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-06T15:13:48.200Z"
+    },
+    {
+      "id": "c322cf94-acc6-462b-b99b-82c7efe7a535",
+      "commodity": "Paddy (Dhan)",
+      "commodityTa": "நெல்",
+      "variety": "Common (ADT 45/CR 1009)",
+      "market": "Kumbakonam Regulated Market",
+      "district": "Thanjavur",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 2280,
+      "maxPricePerQuintal": 2540,
+      "modalPricePerQuintal": 2420,
+      "arrivalTons": 145,
+      "marketDate": "2026-11-07T11:25:15.501Z",
+      "priceTrend": "up",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:25:15.503Z"
+    },
+    {
+      "id": "9a7e172b-a46f-49e4-a5ca-44168d1729bd",
+      "commodity": "Cotton",
+      "commodityTa": "பருத்தி",
+      "variety": "Medium Staple",
+      "market": "Rajapalayam Regulated Market",
+      "district": "Virudhunagar",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 6800,
+      "maxPricePerQuintal": 7450,
+      "modalPricePerQuintal": 7200,
+      "arrivalTons": 62.5,
+      "marketDate": "2026-11-07T11:25:15.501Z",
+      "priceTrend": "stable",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:25:15.749Z"
+    },
+    {
+      "id": "6a0c890a-8f8d-4f10-a06a-b6071c898b1b",
+      "commodity": "Maize",
+      "commodityTa": "மக்காச்சோளம்",
+      "variety": "Hybrid Yellow",
+      "market": "Udumalpet Regulated Market",
+      "district": "Tiruppur",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 2150,
+      "maxPricePerQuintal": 2380,
+      "modalPricePerQuintal": 2290,
+      "arrivalTons": 210,
+      "marketDate": "2026-11-07T11:25:15.501Z",
+      "priceTrend": "up",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:25:15.865Z"
+    },
+    {
+      "id": "1258a325-3192-4c91-828e-576698447423",
+      "commodity": "Paddy (Dhan)",
+      "commodityTa": "நெல்",
+      "variety": "Common (ADT 45/CR 1009)",
+      "market": "Kumbakonam Regulated Market",
+      "district": "Thanjavur",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 2320,
+      "maxPricePerQuintal": 2540,
+      "modalPricePerQuintal": 2450,
+      "arrivalTons": 145,
+      "marketDate": "2026-11-07T11:37:35.006Z",
+      "priceTrend": "up",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:37:35.007Z"
+    },
+    {
+      "id": "bc119ed9-04a8-4cb1-b4cb-1cab8ca42d38",
+      "commodity": "Cotton",
+      "commodityTa": "பருத்தி",
+      "variety": "Medium Staple MCU-5",
+      "market": "Rajapalayam Regulated Market",
+      "district": "Virudhunagar",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 6800,
+      "maxPricePerQuintal": 7450,
+      "modalPricePerQuintal": 7200,
+      "arrivalTons": 62.5,
+      "marketDate": "2026-11-07T11:37:35.006Z",
+      "priceTrend": "stable",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:37:35.236Z"
+    },
+    {
+      "id": "ffbd7595-4154-45c1-902d-e0a568f71ccd",
+      "commodity": "Maize",
+      "commodityTa": "மக்காச்சோளம்",
+      "variety": "Hybrid Yellow",
+      "market": "Udumalpet Regulated Market",
+      "district": "Tiruppur",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 2150,
+      "maxPricePerQuintal": 2380,
+      "modalPricePerQuintal": 2290,
+      "arrivalTons": 210,
+      "marketDate": "2026-11-07T11:37:35.006Z",
+      "priceTrend": "up",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:37:35.351Z"
+    },
+    {
+      "id": "010df4ee-5b06-45fd-884e-d20db9594d5e",
+      "commodity": "Tomato (Hybrid)",
+      "commodityTa": "தக்காளி",
+      "variety": "Shivam Hybrid",
+      "market": "Madurai Central Market",
+      "district": "Madurai",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 1800,
+      "maxPricePerQuintal": 2600,
+      "modalPricePerQuintal": 2200,
+      "arrivalTons": 95,
+      "marketDate": "2026-11-07T11:37:35.006Z",
+      "priceTrend": "down",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:37:35.466Z"
+    },
+    {
+      "id": "23fb5151-c701-452d-afdf-5c9d5ca2030a",
+      "commodity": "Small Onion (Shallots)",
+      "commodityTa": "சின்ன வெங்காயம்",
+      "variety": "CO 5 / Local Bellary",
+      "market": "Dindigul APMC Market",
+      "district": "Dindigul",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 3800,
+      "maxPricePerQuintal": 4600,
+      "modalPricePerQuintal": 4200,
+      "arrivalTons": 120,
+      "marketDate": "2026-11-07T11:37:35.006Z",
+      "priceTrend": "up",
+      "source": "DATA_GOV_IN",
+      "lastUpdated": "2026-11-07T11:37:35.582Z"
+    },
+    {
+      "id": "149cb2e1-8b7e-4e87-88c6-3583270d7a9b",
+      "commodity": "Black Gram (Urad)",
+      "commodityTa": "உளுந்து",
+      "variety": "VBN 8 / ADT 5",
+      "market": "Thanjavur APMC Yard",
+      "district": "Thanjavur",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 6900,
+      "maxPricePerQuintal": 7450,
+      "modalPricePerQuintal": 7200,
+      "arrivalTons": 45,
+      "marketDate": "2026-11-07T11:37:35.006Z",
+      "priceTrend": "stable",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:37:35.699Z"
+    },
+    {
+      "id": "f89b42e9-81f1-4a58-9748-046786e93b3d",
+      "commodity": "Turmeric (Finger)",
+      "commodityTa": "மஞ்சள்",
+      "variety": "Salem Curcumin Rich",
+      "market": "Erode Regulated Market",
+      "district": "Erode",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 13200,
+      "maxPricePerQuintal": 14500,
+      "modalPricePerQuintal": 13800,
+      "arrivalTons": 210,
+      "marketDate": "2026-11-07T11:37:35.006Z",
+      "priceTrend": "up",
+      "source": "ENAM",
+      "lastUpdated": "2026-11-07T11:37:35.816Z"
+    },
+    {
+      "id": "0d78158e-8702-4180-a65c-2ee991f7f764",
+      "commodity": "Red Chilli (Dry)",
+      "commodityTa": "சிவப்பு மிளகாய்",
+      "variety": "Sannam S4",
+      "market": "Virudhunagar APMC",
+      "district": "Virudhunagar",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 18500,
+      "maxPricePerQuintal": 20500,
+      "modalPricePerQuintal": 19500,
+      "arrivalTons": 88,
+      "marketDate": "2026-11-07T11:37:35.006Z",
+      "priceTrend": "up",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:37:35.932Z"
+    },
+    {
+      "id": "d9532123-0130-4c55-a437-e62358c5f130",
+      "commodity": "Finger Millet (Ragi)",
+      "commodityTa": "கேழ்வரகு / ராகி",
+      "variety": "GPU 28 Brown",
+      "market": "Dharmapuri Regulated Market",
+      "district": "Dharmapuri",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 3900,
+      "maxPricePerQuintal": 4450,
+      "modalPricePerQuintal": 4200,
+      "arrivalTons": 34,
+      "marketDate": "2026-11-07T11:37:35.006Z",
+      "priceTrend": "up",
+      "source": "TNAU_AMIC",
+      "lastUpdated": "2026-11-07T11:37:36.047Z"
+    },
+    {
+      "id": "725b12b9-83ea-4e33-8a18-b5e880ea95b7",
+      "commodity": "Groundnut (Pod)",
+      "commodityTa": "வேர்க்கடலை",
+      "variety": "VRI 8 Bold",
+      "market": "Tindivanam Regulated Market",
+      "district": "Villupuram",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 6400,
+      "maxPricePerQuintal": 7200,
+      "modalPricePerQuintal": 6850,
+      "arrivalTons": 110,
+      "marketDate": "2026-11-07T11:37:35.006Z",
+      "priceTrend": "up",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:37:36.162Z"
+    },
+    {
+      "id": "f12e6cfc-5a3c-4da3-8c0e-7a6a986cf858",
+      "commodity": "Paddy (Dhan)",
+      "commodityTa": "நெல்",
+      "variety": "Common (ADT 45/CR 1009)",
+      "market": "Kumbakonam Regulated Market",
+      "district": "Thanjavur",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 2320,
+      "maxPricePerQuintal": 2540,
+      "modalPricePerQuintal": 2450,
+      "arrivalTons": 145,
+      "marketDate": "2026-11-07T11:59:54.184Z",
+      "priceTrend": "up",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:59:54.185Z"
+    },
+    {
+      "id": "7a438239-7035-4cb4-b833-4bc99732380c",
+      "commodity": "Cotton",
+      "commodityTa": "பருத்தி",
+      "variety": "Medium Staple MCU-5",
+      "market": "Rajapalayam Regulated Market",
+      "district": "Virudhunagar",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 6800,
+      "maxPricePerQuintal": 7450,
+      "modalPricePerQuintal": 7200,
+      "arrivalTons": 62.5,
+      "marketDate": "2026-11-07T11:59:54.184Z",
+      "priceTrend": "stable",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:59:54.415Z"
+    },
+    {
+      "id": "5c3ccbc8-2d5f-4b84-8783-76be15617827",
+      "commodity": "Maize",
+      "commodityTa": "மக்காச்சோளம்",
+      "variety": "Hybrid Yellow",
+      "market": "Udumalpet Regulated Market",
+      "district": "Tiruppur",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 2150,
+      "maxPricePerQuintal": 2380,
+      "modalPricePerQuintal": 2290,
+      "arrivalTons": 210,
+      "marketDate": "2026-11-07T11:59:54.184Z",
+      "priceTrend": "up",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:59:54.531Z"
+    },
+    {
+      "id": "d935e0b8-e028-43e5-8fa1-4b1f6c6f263f",
+      "commodity": "Tomato (Hybrid)",
+      "commodityTa": "தக்காளி",
+      "variety": "Shivam Hybrid",
+      "market": "Madurai Central Market",
+      "district": "Madurai",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 1800,
+      "maxPricePerQuintal": 2600,
+      "modalPricePerQuintal": 2200,
+      "arrivalTons": 95,
+      "marketDate": "2026-11-07T11:59:54.184Z",
+      "priceTrend": "down",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:59:54.646Z"
+    },
+    {
+      "id": "09ac79e2-2e43-4a5a-a4ad-5f422426fee3",
+      "commodity": "Small Onion (Shallots)",
+      "commodityTa": "சின்ன வெங்காயம்",
+      "variety": "CO 5 / Local Bellary",
+      "market": "Dindigul APMC Market",
+      "district": "Dindigul",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 3800,
+      "maxPricePerQuintal": 4600,
+      "modalPricePerQuintal": 4200,
+      "arrivalTons": 120,
+      "marketDate": "2026-11-07T11:59:54.184Z",
+      "priceTrend": "up",
+      "source": "DATA_GOV_IN",
+      "lastUpdated": "2026-11-07T11:59:54.762Z"
+    },
+    {
+      "id": "04d7cc7c-515a-41a1-9553-2cb41133ce43",
+      "commodity": "Black Gram (Urad)",
+      "commodityTa": "உளுந்து",
+      "variety": "VBN 8 / ADT 5",
+      "market": "Thanjavur APMC Yard",
+      "district": "Thanjavur",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 6900,
+      "maxPricePerQuintal": 7450,
+      "modalPricePerQuintal": 7200,
+      "arrivalTons": 45,
+      "marketDate": "2026-11-07T11:59:54.184Z",
+      "priceTrend": "stable",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:59:54.877Z"
+    },
+    {
+      "id": "3915acdb-24f5-45b0-8d1b-86dec53229c2",
+      "commodity": "Turmeric (Finger)",
+      "commodityTa": "மஞ்சள்",
+      "variety": "Salem Curcumin Rich",
+      "market": "Erode Regulated Market",
+      "district": "Erode",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 13200,
+      "maxPricePerQuintal": 14500,
+      "modalPricePerQuintal": 13800,
+      "arrivalTons": 210,
+      "marketDate": "2026-11-07T11:59:54.184Z",
+      "priceTrend": "up",
+      "source": "ENAM",
+      "lastUpdated": "2026-11-07T11:59:54.989Z"
+    },
+    {
+      "id": "d93819fd-9fe2-49f1-93e9-d2f0b857e404",
+      "commodity": "Red Chilli (Dry)",
+      "commodityTa": "சிவப்பு மிளகாய்",
+      "variety": "Sannam S4",
+      "market": "Virudhunagar APMC",
+      "district": "Virudhunagar",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 18500,
+      "maxPricePerQuintal": 20500,
+      "modalPricePerQuintal": 19500,
+      "arrivalTons": 88,
+      "marketDate": "2026-11-07T11:59:54.184Z",
+      "priceTrend": "up",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:59:55.102Z"
+    },
+    {
+      "id": "4d5c59c5-593d-4702-95e4-893b7465361c",
+      "commodity": "Finger Millet (Ragi)",
+      "commodityTa": "கேழ்வரகு / ராகி",
+      "variety": "GPU 28 Brown",
+      "market": "Dharmapuri Regulated Market",
+      "district": "Dharmapuri",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 3900,
+      "maxPricePerQuintal": 4450,
+      "modalPricePerQuintal": 4200,
+      "arrivalTons": 34,
+      "marketDate": "2026-11-07T11:59:54.184Z",
+      "priceTrend": "up",
+      "source": "TNAU_AMIC",
+      "lastUpdated": "2026-11-07T11:59:55.218Z"
+    },
+    {
+      "id": "e551ab6c-80dc-4fb1-9222-ec2742518cd4",
+      "commodity": "Groundnut (Pod)",
+      "commodityTa": "வேர்க்கடலை",
+      "variety": "VRI 8 Bold",
+      "market": "Tindivanam Regulated Market",
+      "district": "Villupuram",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 6400,
+      "maxPricePerQuintal": 7200,
+      "modalPricePerQuintal": 6850,
+      "arrivalTons": 110,
+      "marketDate": "2026-11-07T11:59:54.184Z",
+      "priceTrend": "up",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T11:59:55.333Z"
+    },
+    {
+      "id": "984dbae3-3844-49c3-8a85-0293c8af0e82",
+      "commodity": "Paddy (Dhan)",
+      "commodityTa": "நெல்",
+      "variety": "Common (ADT 45/CR 1009)",
+      "market": "Kumbakonam Regulated Market",
+      "district": "Thanjavur",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 2320,
+      "maxPricePerQuintal": 2540,
+      "modalPricePerQuintal": 2450,
+      "arrivalTons": 145,
+      "marketDate": "2026-11-07T12:41:31.838Z",
+      "priceTrend": "up",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T12:41:31.839Z"
+    },
+    {
+      "id": "23e5341f-fc36-477b-a9b3-882e6306938a",
+      "commodity": "Cotton",
+      "commodityTa": "பருத்தி",
+      "variety": "Medium Staple MCU-5",
+      "market": "Rajapalayam Regulated Market",
+      "district": "Virudhunagar",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 6800,
+      "maxPricePerQuintal": 7450,
+      "modalPricePerQuintal": 7200,
+      "arrivalTons": 62.5,
+      "marketDate": "2026-11-07T12:41:31.838Z",
+      "priceTrend": "stable",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T12:41:32.168Z"
+    },
+    {
+      "id": "0ce270aa-ee63-4b94-b9af-25d7fdea764d",
+      "commodity": "Maize",
+      "commodityTa": "மக்காச்சோளம்",
+      "variety": "Hybrid Yellow",
+      "market": "Udumalpet Regulated Market",
+      "district": "Tiruppur",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 2150,
+      "maxPricePerQuintal": 2380,
+      "modalPricePerQuintal": 2290,
+      "arrivalTons": 210,
+      "marketDate": "2026-11-07T12:41:31.838Z",
+      "priceTrend": "up",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T12:41:32.284Z"
+    },
+    {
+      "id": "32bbb176-e879-459a-b5de-bb9f49c28fa6",
+      "commodity": "Tomato (Hybrid)",
+      "commodityTa": "தக்காளி",
+      "variety": "Shivam Hybrid",
+      "market": "Madurai Central Market",
+      "district": "Madurai",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 1800,
+      "maxPricePerQuintal": 2600,
+      "modalPricePerQuintal": 2200,
+      "arrivalTons": 95,
+      "marketDate": "2026-11-07T12:41:31.838Z",
+      "priceTrend": "down",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T12:41:32.402Z"
+    },
+    {
+      "id": "142f8395-8e8c-420a-be80-6c5922a1be59",
+      "commodity": "Small Onion (Shallots)",
+      "commodityTa": "சின்ன வெங்காயம்",
+      "variety": "CO 5 / Local Bellary",
+      "market": "Dindigul APMC Market",
+      "district": "Dindigul",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 3800,
+      "maxPricePerQuintal": 4600,
+      "modalPricePerQuintal": 4200,
+      "arrivalTons": 120,
+      "marketDate": "2026-11-07T12:41:31.838Z",
+      "priceTrend": "up",
+      "source": "DATA_GOV_IN",
+      "lastUpdated": "2026-11-07T12:41:32.518Z"
+    },
+    {
+      "id": "420a9946-d254-4052-8ee5-ec3cd390e761",
+      "commodity": "Black Gram (Urad)",
+      "commodityTa": "உளுந்து",
+      "variety": "VBN 8 / ADT 5",
+      "market": "Thanjavur APMC Yard",
+      "district": "Thanjavur",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 6900,
+      "maxPricePerQuintal": 7450,
+      "modalPricePerQuintal": 7200,
+      "arrivalTons": 45,
+      "marketDate": "2026-11-07T12:41:31.838Z",
+      "priceTrend": "stable",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T12:41:32.634Z"
+    },
+    {
+      "id": "0b9eae92-b7b5-46d1-badc-6f21da7474a8",
+      "commodity": "Turmeric (Finger)",
+      "commodityTa": "மஞ்சள்",
+      "variety": "Salem Curcumin Rich",
+      "market": "Erode Regulated Market",
+      "district": "Erode",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 13200,
+      "maxPricePerQuintal": 14500,
+      "modalPricePerQuintal": 13800,
+      "arrivalTons": 210,
+      "marketDate": "2026-11-07T12:41:31.838Z",
+      "priceTrend": "up",
+      "source": "ENAM",
+      "lastUpdated": "2026-11-07T12:41:32.754Z"
+    },
+    {
+      "id": "178ce660-e2c0-4d75-b3b6-5b2d154ece24",
+      "commodity": "Red Chilli (Dry)",
+      "commodityTa": "சிவப்பு மிளகாய்",
+      "variety": "Sannam S4",
+      "market": "Virudhunagar APMC",
+      "district": "Virudhunagar",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 18500,
+      "maxPricePerQuintal": 20500,
+      "modalPricePerQuintal": 19500,
+      "arrivalTons": 88,
+      "marketDate": "2026-11-07T12:41:31.838Z",
+      "priceTrend": "up",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T12:41:32.869Z"
+    },
+    {
+      "id": "03f4baf6-2365-4aec-b2c3-52411750741d",
+      "commodity": "Finger Millet (Ragi)",
+      "commodityTa": "கேழ்வரகு / ராகி",
+      "variety": "GPU 28 Brown",
+      "market": "Dharmapuri Regulated Market",
+      "district": "Dharmapuri",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 3900,
+      "maxPricePerQuintal": 4450,
+      "modalPricePerQuintal": 4200,
+      "arrivalTons": 34,
+      "marketDate": "2026-11-07T12:41:31.838Z",
+      "priceTrend": "up",
+      "source": "TNAU_AMIC",
+      "lastUpdated": "2026-11-07T12:41:32.986Z"
+    },
+    {
+      "id": "530b2c9f-04a0-4240-989d-b6d8f1c35ac0",
+      "commodity": "Groundnut (Pod)",
+      "commodityTa": "வேர்க்கடலை",
+      "variety": "VRI 8 Bold",
+      "market": "Tindivanam Regulated Market",
+      "district": "Villupuram",
+      "state": "Tamil Nadu",
+      "minPricePerQuintal": 6400,
+      "maxPricePerQuintal": 7200,
+      "modalPricePerQuintal": 6850,
+      "arrivalTons": 110,
+      "marketDate": "2026-11-07T12:41:31.838Z",
+      "priceTrend": "up",
+      "source": "AGMARKNET",
+      "lastUpdated": "2026-11-07T12:41:33.104Z"
+    }
+  ],
+  "governmentScheme": [
+    {
+      "id": "bed57059-48bb-43f8-bbcb-076a040f5c9e",
+      "code": "PM-KISAN",
+      "nameEn": "PM-KISAN Samman Nidhi",
+      "nameTa": "பிரதமர் கிசான் சம்மான் நிதி",
+      "department": "Ministry of Agriculture & Farmers Welfare, GoI",
+      "category": "credit",
+      "descriptionEn": "Direct income support of ₹6,000 per year in three equal installments to all landholding farmer families.",
+      "descriptionTa": "நிலம் வைத்துள்ள விவசாய குடும்பங்களுக்கு ஆண்டுக்கு ₹6,000 மூன்று தவணைகளில் நேரடி நிதியுதவி.",
+      "financialBenefitMaxInr": 6000,
+      "benefitSummary": "₹2,000 every 4 months directly credited into Aadhaar-seeded bank account.",
+      "eligibilitySummary": "Landholding farmer family holding cultivable land in government land records. Non-institutional ownership.",
+      "requiredDocuments": [
+        "Aadhaar Card",
+        "Land Patta / Chitta",
+        "Aadhaar-linked Bank Passbook"
+      ],
+      "officialPortalUrl": "https://pmkisan.gov.in",
+      "applicationDeadline": null,
+      "isActive": true,
+      "verificationSource": "National Portal of India - PM Kisan Operational Guidelines",
+      "lastVerifiedDate": "2026-11-06T15:13:45.557Z",
+      "createdAt": "2026-11-06T15:13:45.557Z"
+    },
+    {
+      "id": "df648180-512e-4879-879c-aa446c8b31a6",
+      "code": "PMFBY",
+      "nameEn": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+      "nameTa": "பிரதமர் பயிர் காப்பீட்டுத் திட்டம்",
+      "department": "Department of Agriculture & Farmers Welfare, GoI & TN Agritech",
+      "category": "insurance",
+      "descriptionEn": "Comprehensive risk insurance covering yield losses due to non-preventable risks like flood, drought, pest outbreaks.",
+      "descriptionTa": "வறட்சி, வெள்ளம், பூச்சித் தாக்குதல் போன்ற இயற்கை இடர்பாடுகளினால் ஏற்படும் பயிர் இழப்புகளுக்கு விரிவான காப்பீடு.",
+      "financialBenefitMaxInr": 45000,
+      "benefitSummary": "Premium capped at 2% for Kharif, 1.5% for Rabi, and 5% for commercial/horticultural crops.",
+      "eligibilitySummary": "All farmers growing notified crops in notified areas, including sharecroppers and tenant farmers.",
+      "requiredDocuments": [
+        "Land Ownership Document (Adangal / Chitta)",
+        "Sowing Certificate from VAO",
+        "Aadhaar Card",
+        "Bank Passbook"
+      ],
+      "officialPortalUrl": "https://pmfby.gov.in",
+      "applicationDeadline": null,
+      "isActive": true,
+      "verificationSource": "TN Department of Agriculture & Farmers Welfare (e-Vaadagai & Crop Insurance)",
+      "lastVerifiedDate": "2026-11-06T15:13:46.493Z",
+      "createdAt": "2026-11-06T15:13:46.493Z"
+    },
+    {
+      "id": "2dc1ca97-57c2-40c5-86a5-9dc04f53227f",
+      "code": "TN-MIC-IRR",
+      "nameEn": "Tamil Nadu Micro Irrigation Scheme (PMKSY-Per Drop More Crop)",
+      "nameTa": "தமிழ்நாடு நுண்ணீர்ப் பாசனத் திட்டம்",
+      "department": "Department of Agricultural Engineering & Horticulture, Tamil Nadu",
+      "category": "irrigation",
+      "descriptionEn": "100% subsidy for Small & Marginal farmers and 75% subsidy for other farmers installing Drip & Sprinkler irrigation systems.",
+      "descriptionTa": "சிறு, குறு விவசாயிகளுக்கு 100% மானியத்திலும், இதர விவசாயிகளுக்கு 75% மானியத்திலும் சொட்டு நீர் பாசன அமைப்பு வழங்கப்படுகிறது.",
+      "financialBenefitMaxInr": 85000,
+      "benefitSummary": "Full or 75% subsidy for drip lateral lines, emitters, screen filters, venturi injector, and head unit.",
+      "eligibilitySummary": "Farmers having assured water source (well/borewell) and valid electric connection or solar pump.",
+      "requiredDocuments": [
+        "Patta / Chitta",
+        "FMB Sketch",
+        "Soil & Water Test Report",
+        "Aadhaar Card",
+        "Passport Photo"
+      ],
+      "officialPortalUrl": "https://tnhorticulture.tn.gov.in",
+      "applicationDeadline": null,
+      "isActive": true,
+      "verificationSource": "Tamil Nadu Horticulture & Agricultural Engineering Dept Guidelines",
+      "lastVerifiedDate": "2026-11-06T15:13:47.220Z",
+      "createdAt": "2026-11-06T15:13:47.220Z"
+    },
+    {
+      "id": "a3ae3d4b-fd75-4877-bc23-1b8f7b4423c9",
+      "code": "TN-SOLAR-70",
+      "nameEn": "Solar Powered Agricultural Pump Sets Scheme (70% Subsidy)",
+      "nameTa": "70% மானியத்தில் சூரிய சக்தியால் இயங்கும் பாசன பம்புசெட்டுகள்",
+      "department": "Agricultural Engineering Department (AED), Government of Tamil Nadu",
+      "category": "machinery",
+      "descriptionEn": "70% capital subsidy on off-grid AC/DC standalone solar agricultural pump sets (5 HP, 7.5 HP and 10 HP).",
+      "descriptionTa": "விவசாயிகள் தடையின்றி பகல் நேரத்தில் பாசனம் செய்ய 70% அரசு மானியத்தில் சோலார் பம்புசெட்டுகள்.",
+      "financialBenefitMaxInr": 215000,
+      "benefitSummary": "State & Central combined subsidy up to ₹2,15,000 for 7.5 HP solar surface or submersible pumps.",
+      "eligibilitySummary": "Farmers without EB grid connection or farmers willing to surrender free EB power line.",
+      "requiredDocuments": [
+        "Patta / Chitta",
+        "Aadhaar Card",
+        "VAO Water Discharge Certificate"
+      ],
+      "officialPortalUrl": "https://aed.tn.gov.in",
+      "applicationDeadline": null,
+      "isActive": true,
+      "verificationSource": "AED Tamil Nadu Portal",
+      "lastVerifiedDate": "2026-11-07T11:37:33.953Z",
+      "createdAt": "2026-11-07T11:37:33.953Z"
+    },
+    {
+      "id": "2ae19fa0-f69f-4518-bacc-f114849a1b08",
+      "code": "TN-KALAIGNAR-AGRI",
+      "nameEn": "Kalaignar's All Village Integrated Agricultural Development Programme",
+      "nameTa": "கலைஞரின் அனைத்து கிராம ஒருங்கிணைந்த வேளாண் வளர்ச்சி திட்டம்",
+      "department": "Agriculture and Farmers Welfare Department, Government of Tamil Nadu",
+      "category": "infrastructure",
+      "descriptionEn": "Village-level comprehensive agricultural development transforming fallow lands into productive farmland with free community borewells.",
+      "descriptionTa": "கிராம ஊராட்சிகளில் தரிசு நிலங்களை விளைநிலங்களாக மாற்றி 100% இலவச பாசன வசதி அமைக்கும் திட்டம்.",
+      "financialBenefitMaxInr": 120000,
+      "benefitSummary": "Free community borewells, high-yielding coconut/fruit saplings, and solar fencing subsidies.",
+      "eligibilitySummary": "Farmers owning fallow or dry lands forming contiguous clusters in selected revenue village panchayats.",
+      "requiredDocuments": [
+        "Village Panchayat Land Extract",
+        "Chitta Copy",
+        "Aadhaar Card"
+      ],
+      "officialPortalUrl": "https://agrisnet.tn.gov.in",
+      "applicationDeadline": null,
+      "isActive": true,
+      "verificationSource": "TN Agrisnet Integrated Rural Guidelines",
+      "lastVerifiedDate": "2026-11-07T11:37:34.304Z",
+      "createdAt": "2026-11-07T11:37:34.304Z"
+    },
+    {
+      "id": "120d5f16-6e8a-44dd-a44a-23e5dc637455",
+      "code": "TN-SEEDS-SUBSIDY",
+      "nameEn": "Certified Quality Seed Distribution Scheme (50% Subsidy)",
+      "nameTa": "சான்று பெற்ற தரமான விதைகள் விநியோகத் திட்டம் (50% மானியம்)",
+      "department": "Department of Agriculture & Tamil Nadu State Seed Development Agency (TANSEDA)",
+      "category": "input",
+      "descriptionEn": "50% subsidy on certified foundation and certified seeds of CR 1009 Sub 1, CO 51, ADT 53, and VBN pulses.",
+      "descriptionTa": "சம்பா நெல் ரகங்கள் (CR 1009, CO 51) மற்றும் வம்பன் உளுந்து சான்று விதைகளுக்கு 50% அரசு மானியம்.",
+      "financialBenefitMaxInr": 3500,
+      "benefitSummary": "Subsidy of ₹20/kg on paddy seeds and ₹40/kg on certified pulse seeds.",
+      "eligibilitySummary": "Active farmers in Tamil Nadu holding Uzhavan e-pass / Aadhaar card.",
+      "requiredDocuments": [
+        "Aadhaar Card",
+        "Land Patta / Chitta"
+      ],
+      "officialPortalUrl": "https://agrisnet.tn.gov.in",
+      "applicationDeadline": null,
+      "isActive": true,
+      "verificationSource": "TANSEDA Portal",
+      "lastVerifiedDate": "2026-11-07T11:37:34.421Z",
+      "createdAt": "2026-11-07T11:37:34.421Z"
+    },
+    {
+      "id": "c262e5e8-acac-4362-96d7-a6334ca2e2e5",
+      "code": "TN-KURUVAI-PKG",
+      "nameEn": "Kuruvai Cultivation Special Relief Package (Cauvery Delta)",
+      "nameTa": "காவிரி டெல்டா குறுவை சாகுபடி சிறப்பு தொகுப்பு திட்டம்",
+      "department": "Department of Agriculture & Farmers Welfare, Government of Tamil Nadu",
+      "category": "input",
+      "descriptionEn": "100% free certified paddy seeds (ADT 53, CO 51), Micronutrient mixtures, and Zinc Sulphate for Cauvery Delta farmers.",
+      "descriptionTa": "டெல்டா மாவட்ட விவசாயிகளுக்கு 100% இலவச நெல் விதைகள், நுண்ணூட்ட உரங்கள் மற்றும் துத்தநாக சல்பேட் விநியோகம்.",
+      "financialBenefitMaxInr": 4500,
+      "benefitSummary": "Free certified seed bags (30kg/acre) + 25kg Micronutrient mixture per family.",
+      "eligibilitySummary": "Registered farmers in Thanjavur, Tiruvarur, Nagapattinam, Mayiladuthurai, and delta blocks.",
+      "requiredDocuments": [
+        "Patta",
+        "Aadhaar Card",
+        "Canal Ayacut Land Certificate"
+      ],
+      "officialPortalUrl": "https://agrisnet.tn.gov.in",
+      "applicationDeadline": null,
+      "isActive": true,
+      "verificationSource": "GoTN Kuruvai Government Order",
+      "lastVerifiedDate": "2026-11-07T11:37:34.537Z",
+      "createdAt": "2026-11-07T11:37:34.537Z"
+    },
+    {
+      "id": "e2f69b54-9344-40c5-8fd1-e98c8d952995",
+      "code": "TN-CUPT-WELFARE",
+      "nameEn": "Chief Minister's Uzhavar Pathukappu Thittam (Farmer Social Security)",
+      "nameTa": "முதலமைச்சரின் உழவர் பாதுகாப்புத் திட்டம் (சமூகப் பாதுகாப்பு & ஓய்வூதியம்)",
+      "department": "Revenue and Disaster Management & Agriculture Department, GoTN",
+      "category": "welfare",
+      "descriptionEn": "Comprehensive life safety net providing ₹1,00,000 accidental compensation, ₹1,000 monthly old-age farmer pension.",
+      "descriptionTa": "விவசாயிகளுக்கு விபத்து மரண இழப்பீடு ₹1,00,000, மாதாந்திர முதியோர் ஓய்வூதியம் ₹1,000 மற்றும் பிள்ளைகளுக்கு உயர்கல்வி உதவித்தொகை.",
+      "financialBenefitMaxInr": 100000,
+      "benefitSummary": "₹1,00,000 accidental relief + ₹1,000/month lifelong pension after 60 years of age.",
+      "eligibilitySummary": "All landless agricultural labourers and small landholders owning up to 2.5 acres of wetland or 5 acres of dryland.",
+      "requiredDocuments": [
+        "Aadhaar Card",
+        "Smart Ration Card",
+        "Bank Passbook"
+      ],
+      "officialPortalUrl": "https://tnesevai.tn.gov.in",
+      "applicationDeadline": null,
+      "isActive": true,
+      "verificationSource": "TN Social Security Scheme Directives",
+      "lastVerifiedDate": "2026-11-07T11:37:34.654Z",
+      "createdAt": "2026-11-07T11:37:34.654Z"
+    },
+    {
+      "id": "d11d8d4e-6071-4c09-a129-4f1573b0adb2",
+      "code": "TN-MILLET-MISSION",
+      "nameEn": "Tamil Nadu Millet Mission (Ragi, Kuthiraivali, Samai)",
+      "nameTa": "தமிழ்நாடு சிறுதானிய இயக்கம் (கேழ்வரகு, குதிரைவாலி, சாமை சாகுபடி மானியம்)",
+      "department": "Department of Agriculture & Farmers Welfare, Government of Tamil Nadu",
+      "category": "input",
+      "descriptionEn": "₹4,000 per acre production incentive and 100% free high-yielding seed distribution for drought-resilient millets.",
+      "descriptionTa": "வறட்சியை தாங்கும் சிறுதானியங்களை பயிரிடும் விவசாயிகளுக்கு ஏக்கருக்கு ₹4,000 உற்பத்தி ஊக்கத்தொகை.",
+      "financialBenefitMaxInr": 4000,
+      "benefitSummary": "Direct financial assistance of ₹4,000/acre upon geo-tagged sowing verification.",
+      "eligibilitySummary": "Farmers in rainfed or dryland blocks of Tamil Nadu cultivating notified minor millets.",
+      "requiredDocuments": [
+        "Patta / Chitta",
+        "Aadhaar Card",
+        "VAO Sowing Certificate"
+      ],
+      "officialPortalUrl": "https://agritech.tnau.ac.in",
+      "applicationDeadline": null,
+      "isActive": true,
+      "verificationSource": "TN Millet Mission Board",
+      "lastVerifiedDate": "2026-11-07T11:37:34.772Z",
+      "createdAt": "2026-11-07T11:37:34.772Z"
+    },
+    {
+      "id": "e13de20f-9ce5-4286-8a8c-cf53724eb64a",
+      "code": "TN-ORGANIC-CERT",
+      "nameEn": "Paramparagat Krishi Vikas Yojana (PKVY Organic Farming Subsidy)",
+      "nameTa": "பாரம்பரிய வேளாண் வளர்ச்சித் திட்டம் (இயற்கை விவசாய ஊக்கத்தொகை)",
+      "department": "Department of Agriculture & Tamil Nadu Organic Certification Department (TNOCD)",
+      "category": "input",
+      "descriptionEn": "₹50,000 per hectare financial incentive over 3 years for organic inputs, vermicomposting units, and botanical pest extracts.",
+      "descriptionTa": "இயற்கை விவசாயம் செய்யும் விவசாயிகளுக்கு 3 ஆண்டுகளில் ஹெக்டேருக்கு ₹50,000 மானியம்.",
+      "financialBenefitMaxInr": 50000,
+      "benefitSummary": "₹31,000 directly for organic inputs (bio-fertilizers, vermicompost, botanical formulations) + free organic certification.",
+      "eligibilitySummary": "Cluster of farmers or individual farmers cultivating without chemical synthetic fertilizers.",
+      "requiredDocuments": [
+        "Patta",
+        "Aadhaar Card",
+        "Soil Test Benchmark"
+      ],
+      "officialPortalUrl": "https://agritech.tnau.ac.in",
+      "applicationDeadline": null,
+      "isActive": true,
+      "verificationSource": "TNOCD Guidelines",
+      "lastVerifiedDate": "2026-11-07T11:37:34.188Z",
+      "createdAt": "2026-11-07T11:37:34.188Z"
+    },
+    {
+      "id": "c663ebad-6693-4acf-b4d2-8e882e26c053",
+      "code": "TN-SMAM-AED",
+      "nameEn": "Agricultural Mechanization (Power Tillers & Rotavators Subsidy)",
+      "nameTa": "வேளாண் இயந்திரமயமாக்கல் திட்டம் (பவர் டில்லர் & சுழல் கலப்பை மானியம்)",
+      "department": "Agricultural Engineering Department, Government of Tamil Nadu",
+      "category": "machinery",
+      "descriptionEn": "50% subsidy for SC/ST, Small & Marginal and Women farmers on Power Tillers, Tractors, Rotavators and Transplanters.",
+      "descriptionTa": "சிறு, குறு, பெண் மற்றும் ஆதிதிராவிட விவசாயிகளுக்கு 50% மானியத்தில் பவர் டில்லர் மற்றும் ரோட்டோவேட்டர்கள்.",
+      "financialBenefitMaxInr": 85000,
+      "benefitSummary": "Up to ₹85,000 for power tillers (> 8 BHP) and ₹40,000 for tractor-operated rotavators.",
+      "eligibilitySummary": "All registered farmers possessing cultivable patta lands in Tamil Nadu.",
+      "requiredDocuments": [
+        "Land Patta",
+        "Aadhaar Card",
+        "Authorized Dealer Quotation"
+      ],
+      "officialPortalUrl": "https://aed.tn.gov.in",
+      "applicationDeadline": null,
+      "isActive": true,
+      "verificationSource": "TN Agricultural Engineering SMAM Operational Guidelines",
+      "lastVerifiedDate": "2026-11-07T11:37:34.071Z",
+      "createdAt": "2026-11-07T11:37:34.071Z"
+    },
+    {
+      "id": "b6ea040a-5783-4958-bcbf-7b3b8effe6c0",
+      "code": "TN-MIDH-POLY",
+      "nameEn": "Mission for Integrated Development of Horticulture (Polyhouse & Shade Net)",
+      "nameTa": "தோட்டக்கலை ஒருங்கிணைந்த வளர்ச்சி இயக்கம் (பசுமைக்குடில் 50% மானியம்)",
+      "department": "Department of Horticulture & Plantation Crops, Government of Tamil Nadu",
+      "category": "infrastructure",
+      "descriptionEn": "50% capital subsidy up to ₹4.68 Lakhs for constructing naturally ventilated polyhouses, shade net houses, and high-value vegetables.",
+      "descriptionTa": "பசுமைக்குடில் (Polyhouse) மற்றும் நிழல்வலைக் கூடம் அமைக்க 50% அரசு மானியமாக ₹4.68 லட்சம் வரை வழங்கப்படுகிறது.",
+      "financialBenefitMaxInr": 468000,
+      "benefitSummary": "50% subsidy on cost of tubular steel polyhouse (₹4.68 Lakhs/1,000 sq.m).",
+      "eligibilitySummary": "Farmers possessing own cultivable land with assured round-the-year irrigation water source.",
+      "requiredDocuments": [
+        "Land Patta / Chitta",
+        "FMB Sketch",
+        "Aadhaar Card"
+      ],
+      "officialPortalUrl": "https://tnhortis.tn.gov.in",
+      "applicationDeadline": null,
+      "isActive": true,
+      "verificationSource": "MIDH Directorate Guidelines",
+      "lastVerifiedDate": "2026-11-07T11:37:34.890Z",
+      "createdAt": "2026-11-07T11:37:34.890Z"
+    }
+  ],
+  "schemeEligibility": [],
+  "farmerDocument": [
+    {
+      "id": "doc-patta-142",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "title": "Patta & Chitta Extract (Survey No 142/3B)",
+      "category": "patta_chitta",
+      "fileKey": "vault/thanjavur/patta_chitta_142_3b.pdf",
+      "fileUrl": null,
+      "mimeType": "application/pdf",
+      "fileSizeBytes": 245000,
+      "isVerified": true,
+      "verifiedAt": "2026-08-01T00:00:00.000Z",
+      "expiryDate": null,
+      "ocrExtractedData": {
+        "village": "Thirunageswaram",
+        "district": "Thanjavur",
+        "ownerName": "Balamurugan Ramanathan",
+        "pattaNumber": "TN-THNJ-8821",
+        "totalExtentAcre": 5.5
+      },
+      "createdAt": "2026-11-07T11:37:25.346Z"
+    },
+    {
+      "id": "doc-soil-card-2026",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "title": "Soil Health Card (Govt of India Portal)",
+      "category": "soil_health_card",
+      "fileKey": "vault/thanjavur/soil_health_card_2026.pdf",
+      "fileUrl": null,
+      "mimeType": "application/pdf",
+      "fileSizeBytes": 312000,
+      "isVerified": true,
+      "verifiedAt": "2026-07-15T00:00:00.000Z",
+      "expiryDate": null,
+      "ocrExtractedData": {
+        "ec": 0.42,
+        "ph": 7.1,
+        "nitrogen": 185,
+        "potassium": 165,
+        "phosphorus": 14.2,
+        "organicCarbon": 0.48
+      },
+      "createdAt": "2026-11-07T11:37:26.313Z"
+    },
+    {
+      "id": "doc-aadhaar-masked",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "title": "Aadhaar Card (Masked - First 8 digits)",
+      "category": "aadhaar",
+      "fileKey": "vault/thanjavur/aadhaar_masked.pdf",
+      "fileUrl": null,
+      "mimeType": "application/pdf",
+      "fileSizeBytes": 180000,
+      "isVerified": true,
+      "verifiedAt": "2026-07-01T00:00:00.000Z",
+      "expiryDate": null,
+      "ocrExtractedData": {
+        "state": "Tamil Nadu",
+        "maskedNumber": "XXXX-XXXX-4892",
+        "verificationStatus": "VERIFIED_UIDAI"
+      },
+      "createdAt": "2026-11-07T11:37:26.885Z"
+    },
+    {
+      "id": "doc-pmfby-insurance",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "title": "PMFBY Crop Insurance Policy (Samba Paddy 2026)",
+      "category": "crop_insurance",
+      "fileKey": "vault/thanjavur/pmfby_policy_2026.pdf",
+      "fileUrl": null,
+      "mimeType": "application/pdf",
+      "fileSizeBytes": 420000,
+      "isVerified": true,
+      "verifiedAt": "2026-08-10T00:00:00.000Z",
+      "expiryDate": null,
+      "ocrExtractedData": {
+        "coverageAcre": 3,
+        "notifiedCrop": "Paddy Samba",
+        "policyNumber": "TN-PMFBY-2026-98124",
+        "sumInsuredInr": 118500
+      },
+      "createdAt": "2026-11-07T11:37:27.779Z"
+    },
+    {
+      "id": "75b52718-3be3-4b06-91c3-a0b90987ab20",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "title": "Samba Paddy Cultivation VAO Adangal 2026",
+      "category": "land",
+      "fileKey": "vault/61ca404e-ec9b-49cd-b328-c2162d45ca61/1794051786539_adangal_samba_2026.pdf",
+      "fileUrl": null,
+      "mimeType": "application/pdf",
+      "fileSizeBytes": 210000,
+      "isVerified": true,
+      "verifiedAt": "2026-11-07T11:43:06.539Z",
+      "expiryDate": null,
+      "ocrExtractedData": {
+        "verifiedAt": "2026-11-07T11:43:06.539Z",
+        "maskedNumber": "ADANGAL-THNJ-2026",
+        "verificationEngine": "AgroAI Deterministic Document Verifier"
+      },
+      "createdAt": "2026-11-07T11:43:06.541Z"
+    }
+  ],
+  "documentAccessLog": [],
+  "notification": [
+    {
+      "id": "5bcb65d6-24ae-4edd-b351-f94299c191d5",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "type": "weather_risk",
+      "title": "High Humidity Alert in Thanjavur",
+      "message": "Relative humidity exceeds 82%. Monitor CR 1009 Sub 1 plot for early neck blast symptoms.",
+      "priority": "HIGH",
+      "isRead": false,
+      "linkUrl": "/disease-detection",
+      "createdAt": "2026-11-07T11:25:15.982Z"
+    },
+    {
+      "id": "1e7b72ca-0d8a-4e61-ad14-6d532cd67d50",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "type": "scheme_deadline",
+      "title": "PM-KISAN e-KYC Verification",
+      "message": "Complete biometric e-KYC before 15th of next month to ensure uninterrupted 18th installment.",
+      "priority": "MEDIUM",
+      "isRead": false,
+      "linkUrl": "/schemes",
+      "createdAt": "2026-11-07T11:25:16.219Z"
+    },
+    {
+      "id": "24492a16-d9c4-472b-92a4-7e52f8ed4684",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "type": "weather_risk",
+      "title": "High Humidity Alert in Thanjavur",
+      "message": "Relative humidity exceeds 82%. Monitor CR 1009 Sub 1 plot for early neck blast symptoms.",
+      "priority": "HIGH",
+      "isRead": false,
+      "linkUrl": "/disease-detection",
+      "createdAt": "2026-11-07T11:37:36.276Z"
+    },
+    {
+      "id": "ee7c3d53-993e-4ec2-9013-b67925147aae",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "type": "scheme_deadline",
+      "title": "PM-KISAN e-KYC Verification",
+      "message": "Complete biometric e-KYC before 15th of next month to ensure uninterrupted 18th installment.",
+      "priority": "MEDIUM",
+      "isRead": false,
+      "linkUrl": "/schemes",
+      "createdAt": "2026-11-07T11:37:36.504Z"
+    },
+    {
+      "id": "ba304c58-f69d-4c8f-9a2f-970b844ff346",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "type": "market_alert",
+      "title": "Kumbakonam Mandi Paddy Price Rise (+₹70/Qtl)",
+      "message": "Deluxe Ponni (CO 51) price surged to ₹2,540/Qtl due to high mill procurement demand.",
+      "priority": "MEDIUM",
+      "isRead": false,
+      "linkUrl": "/market",
+      "createdAt": "2026-11-07T11:37:36.620Z"
+    },
+    {
+      "id": "8280dacd-dce0-4a8c-930f-6bdcce842dea",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "type": "weather_risk",
+      "title": "High Humidity Alert in Thanjavur",
+      "message": "Relative humidity exceeds 82%. Monitor CR 1009 Sub 1 plot for early neck blast symptoms.",
+      "priority": "HIGH",
+      "isRead": false,
+      "linkUrl": "/disease-detection",
+      "createdAt": "2026-11-07T11:59:55.446Z"
+    },
+    {
+      "id": "74ca16da-7745-4712-a0a5-8b55e8cfad07",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "type": "scheme_deadline",
+      "title": "PM-KISAN e-KYC Verification",
+      "message": "Complete biometric e-KYC before 15th of next month to ensure uninterrupted 18th installment.",
+      "priority": "MEDIUM",
+      "isRead": false,
+      "linkUrl": "/schemes",
+      "createdAt": "2026-11-07T11:59:55.678Z"
+    },
+    {
+      "id": "fd064ad3-e959-43d9-b9fd-9f4718b39ed9",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "type": "market_alert",
+      "title": "Kumbakonam Mandi Paddy Price Rise (+₹70/Qtl)",
+      "message": "Deluxe Ponni (CO 51) price surged to ₹2,540/Qtl due to high mill procurement demand.",
+      "priority": "MEDIUM",
+      "isRead": false,
+      "linkUrl": "/market",
+      "createdAt": "2026-11-07T11:59:55.793Z"
+    },
+    {
+      "id": "5ce1d7f1-ee77-45be-8a4d-2c85a36a2dd9",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "type": "weather_risk",
+      "title": "High Humidity Alert in Thanjavur",
+      "message": "Relative humidity exceeds 82%. Monitor CR 1009 Sub 1 plot for early neck blast symptoms.",
+      "priority": "HIGH",
+      "isRead": false,
+      "linkUrl": "/disease-detection",
+      "createdAt": "2026-11-07T12:41:33.220Z"
+    },
+    {
+      "id": "2eb46630-f2c4-4901-9f20-6d2b29c3795e",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "type": "scheme_deadline",
+      "title": "PM-KISAN e-KYC Verification",
+      "message": "Complete biometric e-KYC before 15th of next month to ensure uninterrupted 18th installment.",
+      "priority": "MEDIUM",
+      "isRead": false,
+      "linkUrl": "/schemes",
+      "createdAt": "2026-11-07T12:41:33.468Z"
+    },
+    {
+      "id": "4e4a47a0-d9b4-43dc-89a7-96765dd60269",
+      "userId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "type": "market_alert",
+      "title": "Kumbakonam Mandi Paddy Price Rise (+₹70/Qtl)",
+      "message": "Deluxe Ponni (CO 51) price surged to ₹2,540/Qtl due to high mill procurement demand.",
+      "priority": "MEDIUM",
+      "isRead": false,
+      "linkUrl": "/market",
+      "createdAt": "2026-11-07T12:41:33.586Z"
+    }
+  ],
+  "consultation": [
+    {
+      "id": "f5885540-f7a8-4809-b53d-2ad5f41bb435",
+      "farmerId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "expertId": "0daba062-8f1e-4a15-be5f-819dbb5f1a2c",
+      "topic": "Yellowing of leaf tips with undulating bacterial blight lesions",
+      "queryText": "{\"crop_name\":\"Paddy (CR 1009 Sub 1)\",\"description\":\"Tillering stage day 45. Leaf margins show water-soaked wavy lesions turning translucent yellow after heavy morning fog.\",\"photo_url\":null,\"urgency\":\"high\",\"prescribed_treatment\":\"Spray Streptocycline (1.5g) + Copper Oxychloride (25g) in 10 liters of water. Alternatively foliar spray Pseudomonas fluorescens (10g/L).\",\"preventive_measures\":\"Drain standing water for 48 hours to aerate soil (AWD cycle). Do not apply fresh urea until lesions stabilize.\",\"follow_up_days\":5}",
+      "status": "answered",
+      "responseAdvice": "Symptoms indicate early Bacterial Leaf Blight (BLB - Xanthomonas oryzae pv. oryzae). Avoid excessive nitrogen top dressing immediately.",
+      "scheduledTime": null,
+      "rating": 5,
+      "feedback": "Timely bactericide guidance arrested lesion spread within 4 days.",
+      "createdAt": "2026-11-07T11:59:58.410Z",
+      "updatedAt": "2026-11-07T11:59:58.410Z"
+    },
+    {
+      "id": "6aaa506b-316e-4169-818a-bac5e715f7ee",
+      "farmerId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "expertId": "0daba062-8f1e-4a15-be5f-819dbb5f1a2c",
+      "topic": "Optimal AWD irrigation schedule during active tillering",
+      "queryText": "{\"crop_name\":\"Paddy (CR 1009 Sub 1)\",\"description\":\"Porous water tube depth shows water level dropped 12cm below soil surface. Should we irrigate now or allow drying for 2 more days?\",\"photo_url\":null,\"urgency\":\"normal\",\"prescribed_treatment\":\"Pond 5cm canal water. Incorporate 25kg Muriate of Potash per acre during re-wetting.\",\"preventive_measures\":\"Inspect soil for hairline cracking; do not allow cracks deeper than 2mm during vegetative tillering.\",\"follow_up_days\":7}",
+      "status": "answered",
+      "responseAdvice": "Under TRRI Aduthurai AWD protocol, when water level drops to 15cm below ground, immediately re-flood to 5cm ponded depth. At 12cm, you can irrigate tomorrow morning to support vigorous panicle primordia initiation.",
+      "scheduledTime": null,
+      "rating": 5,
+      "feedback": "AWD water tube protocol worked precisely as advised.",
+      "createdAt": "2026-11-07T11:59:58.642Z",
+      "updatedAt": "2026-11-07T11:59:58.642Z"
+    },
+    {
+      "id": "fab4b39b-62b0-4eb2-9a46-7696e3b23edb",
+      "farmerId": "cdd4cd16-790a-4284-b098-91dbdc088cde",
+      "expertId": "0daba062-8f1e-4a15-be5f-819dbb5f1a2c",
+      "topic": "Yellow mosaic virus suspicion",
+      "queryText": "{\"crop_name\":\"Black Gram (VBN 8)\",\"description\":\"Chlorotic mottling observed on leaves during flowering phase.\",\"photo_url\":null,\"urgency\":\"high\",\"prescribed_treatment\":\"Dimethoate 30 EC + Yellow sticky traps (12/acre)\",\"preventive_measures\":\"Remove virus infected rogue plants immediately to halt secondary spread.\",\"follow_up_days\":4}",
+      "status": "answered",
+      "responseAdvice": "Vector whitefly (Bemisia tabaci) control required immediately. Spray Dimethoate 30 EC @ 200ml/acre.",
+      "scheduledTime": null,
+      "rating": null,
+      "feedback": null,
+      "createdAt": "2026-11-07T12:01:51.324Z",
+      "updatedAt": "2026-11-07T12:01:52.867Z"
+    },
+    {
+      "id": "c2efa832-d411-4681-a511-6d648e5fe00d",
+      "farmerId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "expertId": "0daba062-8f1e-4a15-be5f-819dbb5f1a2c",
+      "topic": "Yellowing of leaf tips with undulating bacterial blight lesions",
+      "queryText": "{\"crop_name\":\"Paddy (CR 1009 Sub 1)\",\"description\":\"Tillering stage day 45. Leaf margins show water-soaked wavy lesions turning translucent yellow after heavy morning fog.\",\"photo_url\":null,\"urgency\":\"high\",\"prescribed_treatment\":\"Spray Streptocycline (1.5g) + Copper Oxychloride (25g) in 10 liters of water. Alternatively foliar spray Pseudomonas fluorescens (10g/L).\",\"preventive_measures\":\"Drain standing water for 48 hours to aerate soil (AWD cycle). Do not apply fresh urea until lesions stabilize.\",\"follow_up_days\":5}",
+      "status": "answered",
+      "responseAdvice": "Symptoms indicate early Bacterial Leaf Blight (BLB - Xanthomonas oryzae pv. oryzae). Avoid excessive nitrogen top dressing immediately.",
+      "scheduledTime": null,
+      "rating": 5,
+      "feedback": "Timely bactericide guidance arrested lesion spread within 4 days.",
+      "createdAt": "2026-11-07T12:41:36.336Z",
+      "updatedAt": "2026-11-07T12:41:36.336Z"
+    },
+    {
+      "id": "6c57f69a-ef0a-409b-8523-eb6c647efc11",
+      "farmerId": "61ca404e-ec9b-49cd-b328-c2162d45ca61",
+      "expertId": "0daba062-8f1e-4a15-be5f-819dbb5f1a2c",
+      "topic": "Optimal AWD irrigation schedule during active tillering",
+      "queryText": "{\"crop_name\":\"Paddy (CR 1009 Sub 1)\",\"description\":\"Porous water tube depth shows water level dropped 12cm below soil surface. Should we irrigate now or allow drying for 2 more days?\",\"photo_url\":null,\"urgency\":\"normal\",\"prescribed_treatment\":\"Pond 5cm canal water. Incorporate 25kg Muriate of Potash per acre during re-wetting.\",\"preventive_measures\":\"Inspect soil for hairline cracking; do not allow cracks deeper than 2mm during vegetative tillering.\",\"follow_up_days\":7}",
+      "status": "answered",
+      "responseAdvice": "Under TRRI Aduthurai AWD protocol, when water level drops to 15cm below ground, immediately re-flood to 5cm ponded depth. At 12cm, you can irrigate tomorrow morning to support vigorous panicle primordia initiation.",
+      "scheduledTime": null,
+      "rating": 5,
+      "feedback": "AWD water tube protocol worked precisely as advised.",
+      "createdAt": "2026-11-07T12:41:36.575Z",
+      "updatedAt": "2026-11-07T12:41:36.575Z"
+    }
+  ],
+  "communityPost": [],
+  "aIConversation": [],
+  "knowledgeDocument": [],
+  "mLModelVersion": [
+    {
+      "id": "3c95a824-b567-4f48-9998-cb01f5c2b4bd",
+      "name": "AgroAI Crop Recommendation Ensemble",
+      "modelType": "classifier",
+      "version": "v2.4.0",
+      "accuracyScore": 0.984,
+      "f1Score": 0.982,
+      "mae": null,
+      "datasetName": "Crop_recommendation_Indian_Agro_Extended.csv",
+      "deployedAt": "2026-11-06T15:13:48.319Z",
+      "isActive": true
+    },
+    {
+      "id": "128997a4-ea90-4df1-8fb5-ff38a1d14820",
+      "name": "AgroAI District-Level Yield Regressor",
+      "modelType": "regressor",
+      "version": "v1.8.2",
+      "accuracyScore": 0.926,
+      "f1Score": null,
+      "mae": 142.5,
+      "datasetName": "APY_TN_District_Yield_TimeSeries.csv",
+      "deployedAt": "2026-11-06T15:13:48.561Z",
+      "isActive": true
+    },
+    {
+      "id": "298168ec-509e-42b5-8df3-0fa87394a0a3",
+      "name": "AgroAI MobileNetV3 Plant Pathology Detector",
+      "modelType": "cv_cnn",
+      "version": "v3.1.0",
+      "accuracyScore": 0.971,
+      "f1Score": 0.968,
+      "mae": null,
+      "datasetName": "PlantVillage_Rice_Cotton_Sugarcane_TN_Dataset",
+      "deployedAt": "2026-11-06T15:13:48.798Z",
+      "isActive": true
+    },
+    {
+      "id": "f59e01b6-c686-4e72-9984-00b59ab396c3",
+      "name": "AgroAI Crop Recommendation Ensemble",
+      "modelType": "classifier",
+      "version": "v2.4.0",
+      "accuracyScore": 0.984,
+      "f1Score": 0.982,
+      "mae": null,
+      "datasetName": "Crop_recommendation_Indian_Agro_Extended.csv",
+      "deployedAt": "2026-11-07T11:25:16.335Z",
+      "isActive": true
+    },
+    {
+      "id": "4cb7c51c-31b4-42bc-b952-528129f1cdd8",
+      "name": "AgroAI District-Level Yield Regressor",
+      "modelType": "regressor",
+      "version": "v1.8.2",
+      "accuracyScore": 0.926,
+      "f1Score": null,
+      "mae": 142.5,
+      "datasetName": "APY_TN_District_Yield_TimeSeries.csv",
+      "deployedAt": "2026-11-07T11:25:16.569Z",
+      "isActive": true
+    },
+    {
+      "id": "97202358-8caf-48c0-b7ad-6dc088a0242a",
+      "name": "AgroAI MobileNetV3 Plant Pathology Detector",
+      "modelType": "cv_cnn",
+      "version": "v3.1.0",
+      "accuracyScore": 0.971,
+      "f1Score": 0.968,
+      "mae": null,
+      "datasetName": "PlantVillage_Rice_Cotton_Sugarcane_TN_Dataset",
+      "deployedAt": "2026-11-07T11:25:16.800Z",
+      "isActive": true
+    },
+    {
+      "id": "3be06763-4fad-42d9-8bb4-8d474eb92088",
+      "name": "AgroAI Crop Recommendation Ensemble",
+      "modelType": "classifier",
+      "version": "v2.4.0",
+      "accuracyScore": 0.984,
+      "f1Score": 0.982,
+      "mae": null,
+      "datasetName": "Crop_recommendation_Indian_Agro_Extended.csv",
+      "deployedAt": "2026-11-07T11:37:36.739Z",
+      "isActive": true
+    },
+    {
+      "id": "ed94bcee-51b0-4bdb-a90b-39cba94799b7",
+      "name": "AgroAI District-Level Yield Regressor",
+      "modelType": "regressor",
+      "version": "v1.8.2",
+      "accuracyScore": 0.926,
+      "f1Score": null,
+      "mae": 142.5,
+      "datasetName": "APY_TN_District_Yield_TimeSeries.csv",
+      "deployedAt": "2026-11-07T11:37:36.970Z",
+      "isActive": true
+    },
+    {
+      "id": "d8118839-b086-4bd5-ba63-2b3af2879493",
+      "name": "AgroAI MobileNetV3 Plant Pathology Detector",
+      "modelType": "cv_cnn",
+      "version": "v3.1.0",
+      "accuracyScore": 0.971,
+      "f1Score": 0.968,
+      "mae": null,
+      "datasetName": "PlantVillage_Rice_Cotton_Sugarcane_TN_Dataset",
+      "deployedAt": "2026-11-07T11:37:37.200Z",
+      "isActive": true
+    },
+    {
+      "id": "e712200b-6000-4c63-acdf-4f2f821c8821",
+      "name": "AgroAI Crop Recommendation Ensemble",
+      "modelType": "classifier",
+      "version": "v2.4.0",
+      "accuracyScore": 0.984,
+      "f1Score": 0.982,
+      "mae": null,
+      "datasetName": "Crop_recommendation_Indian_Agro_Extended.csv",
+      "deployedAt": "2026-11-07T11:59:55.906Z",
+      "isActive": true
+    },
+    {
+      "id": "f2db1eed-aedc-482f-8998-70e0633580d6",
+      "name": "AgroAI District-Level Yield Regressor",
+      "modelType": "regressor",
+      "version": "v1.8.2",
+      "accuracyScore": 0.926,
+      "f1Score": null,
+      "mae": 142.5,
+      "datasetName": "APY_TN_District_Yield_TimeSeries.csv",
+      "deployedAt": "2026-11-07T11:59:56.132Z",
+      "isActive": true
+    },
+    {
+      "id": "0a25a5a6-d553-44b6-b673-13f1cd299cf5",
+      "name": "AgroAI MobileNetV3 Plant Pathology Detector",
+      "modelType": "cv_cnn",
+      "version": "v3.1.0",
+      "accuracyScore": 0.971,
+      "f1Score": 0.968,
+      "mae": null,
+      "datasetName": "PlantVillage_Rice_Cotton_Sugarcane_TN_Dataset",
+      "deployedAt": "2026-11-07T11:59:56.356Z",
+      "isActive": true
+    },
+    {
+      "id": "37c6bfcc-8d92-46a1-b6d9-3c71ff81f5d4",
+      "name": "AgroAI Crop Recommendation Ensemble",
+      "modelType": "classifier",
+      "version": "v2.4.0",
+      "accuracyScore": 0.984,
+      "f1Score": 0.982,
+      "mae": null,
+      "datasetName": "Crop_recommendation_Indian_Agro_Extended.csv",
+      "deployedAt": "2026-11-07T12:41:33.704Z",
+      "isActive": true
+    },
+    {
+      "id": "6c3d31fd-8234-4a42-903b-e983bfd83dfa",
+      "name": "AgroAI District-Level Yield Regressor",
+      "modelType": "regressor",
+      "version": "v1.8.2",
+      "accuracyScore": 0.926,
+      "f1Score": null,
+      "mae": 142.5,
+      "datasetName": "APY_TN_District_Yield_TimeSeries.csv",
+      "deployedAt": "2026-11-07T12:41:33.941Z",
+      "isActive": true
+    },
+    {
+      "id": "d15faa60-2e9c-4634-ab92-d2105245693f",
+      "name": "AgroAI MobileNetV3 Plant Pathology Detector",
+      "modelType": "cv_cnn",
+      "version": "v3.1.0",
+      "accuracyScore": 0.971,
+      "f1Score": 0.968,
+      "mae": null,
+      "datasetName": "PlantVillage_Rice_Cotton_Sugarcane_TN_Dataset",
+      "deployedAt": "2026-11-07T12:41:34.171Z",
+      "isActive": true
+    }
+  ],
+  "auditLog": [],
+  "systemSetting": [
+    {
+      "id": "6a86330b-e2f9-4897-9c6c-1d674ed59e8b",
+      "key": "ml_model_registry",
+      "value": {
+        "models": [
+          {
+            "id": "mdl-crop-rec",
+            "name": "Random Forest + XGBoost Agro-Ensemble",
+            "status": "PRODUCTION",
+            "f1Score": 0.982,
+            "category": "crop_recommendation",
+            "framework": "Scikit-Learn 1.4 + XGBoost 2.0",
+            "deployedAt": "2026-11-05T12:30:00Z",
+            "accuracyPct": 98.4,
+            "description": "Ensemble multi-class classifier predicting 22 regional crop varieties across NPK, pH, rainfall, and thermal profiles.",
+            "activeVersion": "v2.4.0",
+            "datasetVersion": "v2.4.0",
+            "lastRetrainedAt": "2026-11-05T12:00:00Z",
+            "previousVersion": "v2.3.0",
+            "trainingDataset": "Indian Agro-Climatic Crop Suitability Dataset",
+            "governanceStatus": "ICAR_TNAU_VERIFIED",
+            "inferenceLatencyMs": 14
+          },
+          {
+            "id": "mdl-crop-yield",
+            "mae": 1.62,
+            "name": "XGBoost Tamil Nadu District Yield Regressor",
+            "rmse": 2.14,
+            "status": "PRODUCTION",
+            "r2Score": 0.894,
+            "category": "yield_prediction",
+            "framework": "XGBoost Regressor + Optuna HPO",
+            "deployedAt": "2026-11-05T15:00:00Z",
+            "accuracyPct": 92.6,
+            "description": "Multivariate time-series regression model predicting harvest yields (quintals/acre) across 38 TN revenue districts.",
+            "activeVersion": "v1.8.2",
+            "datasetVersion": "v1.8.2",
+            "lastRetrainedAt": "2026-11-05T14:45:00Z",
+            "previousVersion": "v1.7.0",
+            "trainingDataset": "Tamil Nadu Regional Crop Yield Historical Time-Series",
+            "governanceStatus": "ICAR_TNAU_VERIFIED",
+            "inferenceLatencyMs": 18
+          },
+          {
+            "id": "mdl-disease-cv",
+            "name": "MobileNetV3 Leaf Pathology Classifier",
+            "status": "PRODUCTION",
+            "f1Score": 0.968,
+            "category": "disease_detection",
+            "framework": "PyTorch 2.2 + TorchVision + OpenCV",
+            "deployedAt": "2026-11-04T11:00:00Z",
+            "accuracyPct": 97.1,
+            "description": "Deep convolutional neural network recognizing Rice Blast, Bacterial Blight, Sheath Rot, and Cotton Bollworm symptoms.",
+            "activeVersion": "v3.1.0",
+            "datasetVersion": "v3.1.0",
+            "lastRetrainedAt": "2026-11-04T10:30:00Z",
+            "previousVersion": "v3.0.0",
+            "trainingDataset": "PlantVillage & Regional Leaf Pathology Corpus",
+            "governanceStatus": "ICAR_TNAU_VERIFIED",
+            "inferenceLatencyMs": 38
+          },
+          {
+            "id": "mdl-soil-diag",
+            "mae": 9.8,
+            "name": "STCR Soil Nutrient & Quality Regressor",
+            "rmse": 14.5,
+            "status": "PRODUCTION",
+            "r2Score": 0.912,
+            "category": "soil_health",
+            "framework": "Gradient Boosting Regressor",
+            "deployedAt": "2026-11-05T15:30:00Z",
+            "accuracyPct": 94.8,
+            "description": "Translates laboratory soil test values (N, P, K, pH, EC, Organic Carbon) into targeted fertilizer replenishment doses.",
+            "activeVersion": "v1.5.0",
+            "datasetVersion": "v1.5.0",
+            "lastRetrainedAt": "2026-11-05T15:15:00Z",
+            "previousVersion": "v1.4.0",
+            "trainingDataset": "Tamil Nadu Soil Fertility & STCR Diagnostic Benchmark",
+            "governanceStatus": "ICAR_TNAU_VERIFIED",
+            "inferenceLatencyMs": 12
+          }
+        ],
+        "candidates": [
+          {
+            "id": "cand-crop-rec-v250",
+            "notes": "Incorporated recent Navarai 2026 farmer soil sample verifications. Lower false positive rate on pulses.",
+            "status": "READY_FOR_DEPLOYMENT",
+            "f1Score": 0.988,
+            "modelId": "mdl-crop-rec",
+            "version": "v2.5.0-rc1",
+            "testedOn": "1,200 held-out test farms",
+            "accuracyPct": 98.9,
+            "improvementPct": 0.5,
+            "inferenceLatencyMs": 12
+          },
+          {
+            "id": "cand-yield-v190",
+            "mae": 1.41,
+            "rmse": 1.88,
+            "notes": "Trained on expanded monsoon precipitation logs. Significant error reduction for delta samba paddy.",
+            "status": "EVALUATION_PASSED",
+            "modelId": "mdl-crop-yield",
+            "r2Score": 0.918,
+            "version": "v1.9.0-candidate",
+            "testedOn": "380 district yield samples",
+            "accuracyPct": 93.4,
+            "improvementPct": 0.8,
+            "inferenceLatencyMs": 16
+          }
+        ]
+      },
+      "createdAt": "2026-11-07T12:01:04.730Z",
+      "updatedAt": "2026-11-07T12:41:36.691Z"
+    },
+    {
+      "id": "9c763578-54b9-4d4a-91b3-fc1ee756b9ec",
+      "key": "recommendation_rules",
+      "value": {
+        "rules": [
+          {
+            "id": "rule-stcr-npk-01",
+            "title": "TNAU Aduthurai Alluvial Nitrogen Adjustment",
+            "action": "Increase basal DAP by 15% and split Urea into 3 equal top-dressings at 21, 42, and 63 DAT.",
+            "status": "ACTIVE",
+            "version": "v2.1",
+            "category": "Soil Stoichiometry (STCR)",
+            "condition": "If Soil Available N < 200 kg/ha AND Crop is Samba Paddy",
+            "last_modified": "2026-10-15"
+          },
+          {
+            "id": "rule-awd-water-02",
+            "title": "Field Water Tube Critical Depletion Trigger",
+            "action": "Immediately re-irrigate to ponded depth of 5 cm to prevent panicle emergence desiccation.",
+            "status": "ACTIVE",
+            "version": "v1.4",
+            "category": "AWD Irrigation Protocol",
+            "condition": "If Water Drop Depth >= 15 cm below soil surface",
+            "last_modified": "2026-10-28"
+          },
+          {
+            "id": "rule-pest-et-03",
+            "title": "Rice Blast & Sheath Rot Early Warning Trigger",
+            "action": "Trigger alert recommending prophylactic Pseudomonas fluorescens foliar spray @ 10g/L.",
+            "status": "ACTIVE",
+            "version": "v3.0",
+            "category": "Integrated Pest Management",
+            "condition": "If Ambient Humidity > 85% for 48 consecutive hours AND Day Temp 22-28°C",
+            "last_modified": "2026-11-01"
+          }
+        ]
+      },
+      "createdAt": "2026-11-07T12:01:17.110Z",
+      "updatedAt": "2026-11-07T12:41:36.929Z"
+    },
+    {
+      "id": "6aeb4654-7b33-4b38-b451-ddc82364c24e",
+      "key": "cms_config",
+      "value": {
+        "draft": null,
+        "published": {
+          "footer": {
+            "columns": [
+              {
+                "id": "col-ai",
+                "links": [
+                  {
+                    "href": "/profit-optimizer",
+                    "label": "Crop Profit Optimizer",
+                    "allowedRoles": [
+                      "*"
+                    ]
+                  },
+                  {
+                    "href": "/crop-recommendation",
+                    "label": "AI Crop Recommendation",
+                    "allowedRoles": [
+                      "*"
+                    ]
+                  },
+                  {
+                    "href": "/yield-prediction",
+                    "label": "Yield Forecaster",
+                    "allowedRoles": [
+                      "*"
+                    ]
+                  },
+                  {
+                    "href": "/disease-detection",
+                    "label": "Disease Diagnostics",
+                    "allowedRoles": [
+                      "*"
+                    ]
+                  },
+                  {
+                    "href": "/soil-analysis",
+                    "label": "Soil Health & STCR",
+                    "allowedRoles": [
+                      "*"
+                    ]
+                  }
+                ],
+                "title": "AI & Cultivation",
+                "allowedRoles": [
+                  "*"
+                ]
+              },
+              {
+                "id": "col-schemes",
+                "links": [
+                  {
+                    "href": "/schemes",
+                    "label": "Schemes Directory",
+                    "allowedRoles": [
+                      "*"
+                    ]
+                  },
+                  {
+                    "href": "/schemes/1",
+                    "label": "PM-KISAN Samman Nidhi",
+                    "allowedRoles": [
+                      "*"
+                    ]
+                  },
+                  {
+                    "href": "/schemes/2",
+                    "label": "TN Micro-Irrigation 100% Subsidy",
+                    "allowedRoles": [
+                      "*"
+                    ]
+                  },
+                  {
+                    "href": "/schemes/3",
+                    "label": "Kalaignar All Village Agri Dev",
+                    "allowedRoles": [
+                      "*"
+                    ]
+                  }
+                ],
+                "title": "Govt Schemes",
+                "allowedRoles": [
+                  "*"
+                ]
+              }
+            ],
+            "description": "AgroAI is Tamil Nadu’s premier AI-powered decision support and crop profitability intelligence platform.",
+            "socialLinks": {
+              "github": "https://github.com/agroai",
+              "twitter": "https://twitter.com/AgroAIOfficial",
+              "youtube": "https://youtube.com/@AgroAIKisan"
+            },
+            "helplineText": "National Kisan Toll-Free & Agronomic Extension",
+            "copyrightText": "© 2026 AgroAI Platform. Built for Indian Farmers with ICAR & TNAU Grounded Agronomy.",
+            "helplinePhone": "1800-180-1551 (6:00 AM - 10:00 PM Daily)"
+          },
+          "navbar": [
+            {
+              "id": "nav-dash",
+              "href": "/dashboard",
+              "label": "Dashboard",
+              "order": 1,
+              "enabled": true,
+              "iconName": "LayoutDashboard",
+              "allowedRoles": [
+                "*"
+              ]
+            },
+            {
+              "id": "nav-profit",
+              "href": "/profit-optimizer",
+              "badge": "AI",
+              "label": "Profit Optimizer",
+              "order": 2,
+              "enabled": true,
+              "iconName": "Calculator",
+              "allowedRoles": [
+                "*"
+              ]
+            },
+            {
+              "id": "nav-market",
+              "href": "/market",
+              "label": "Market Intelligence",
+              "order": 3,
+              "enabled": true,
+              "iconName": "TrendingUp",
+              "allowedRoles": [
+                "*"
+              ]
+            },
+            {
+              "id": "nav-schemes",
+              "href": "/schemes",
+              "label": "Govt Schemes",
+              "order": 4,
+              "enabled": true,
+              "iconName": "Landmark",
+              "allowedRoles": [
+                "*"
+              ]
+            },
+            {
+              "id": "nav-assistant",
+              "href": "/assistant",
+              "label": "Tamil Voice Copilot",
+              "order": 5,
+              "enabled": true,
+              "iconName": "BotMessageSquare",
+              "allowedRoles": [
+                "*"
+              ]
+            }
+          ],
+          "status": "PUBLISHED",
+          "sidebar": [
+            {
+              "id": "grp-overview",
+              "items": [
+                {
+                  "id": "sb-dash",
+                  "href": "/dashboard",
+                  "label": "Dashboard",
+                  "order": 1,
+                  "enabled": true,
+                  "iconName": "LayoutDashboard",
+                  "isProtected": true,
+                  "allowedRoles": [
+                    "*"
+                  ]
+                }
+              ],
+              "order": 1,
+              "title": "OVERVIEW",
+              "enabled": true,
+              "allowedRoles": [
+                "*"
+              ]
+            },
+            {
+              "id": "grp-farm",
+              "items": [
+                {
+                  "id": "sb-farms",
+                  "href": "/farms",
+                  "label": "My Farms",
+                  "order": 1,
+                  "enabled": true,
+                  "iconName": "MapPin",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-plots",
+                  "href": "/plots",
+                  "label": "Plots",
+                  "order": 2,
+                  "enabled": true,
+                  "iconName": "MapPin",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-crops",
+                  "href": "/crops",
+                  "label": "Crop Management",
+                  "order": 3,
+                  "enabled": true,
+                  "iconName": "Sprout",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-diary",
+                  "href": "/diary",
+                  "label": "Farm Diary",
+                  "order": 4,
+                  "enabled": true,
+                  "iconName": "BookOpen",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-calendar",
+                  "href": "/crop-calendar",
+                  "label": "Crop Calendar",
+                  "order": 5,
+                  "enabled": true,
+                  "iconName": "CalendarDays",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-harvest",
+                  "href": "/harvest",
+                  "badge": "New",
+                  "label": "Harvest Planning",
+                  "order": 6,
+                  "enabled": true,
+                  "iconName": "LineChart",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                }
+              ],
+              "order": 2,
+              "title": "FARM MANAGEMENT",
+              "enabled": true,
+              "allowedRoles": [
+                "farmer",
+                "expert",
+                "admin",
+                "super_admin"
+              ]
+            },
+            {
+              "id": "grp-ai",
+              "items": [
+                {
+                  "id": "sb-crop-profit",
+                  "href": "/profit-optimizer",
+                  "badge": "AI ROI",
+                  "label": "Crop Profit Optimizer",
+                  "order": 1,
+                  "enabled": true,
+                  "iconName": "Calculator",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-crop-rec",
+                  "href": "/crop-recommendation",
+                  "badge": "Ensemble",
+                  "label": "Crop Recommendation",
+                  "order": 2,
+                  "enabled": true,
+                  "iconName": "Sprout",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-soil",
+                  "href": "/soil-analysis",
+                  "label": "Soil Analysis",
+                  "order": 3,
+                  "enabled": true,
+                  "iconName": "FlaskConical",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-disease",
+                  "href": "/disease-detection",
+                  "badge": "CV2",
+                  "label": "Disease Detection",
+                  "order": 4,
+                  "enabled": true,
+                  "iconName": "Activity",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-yield",
+                  "href": "/yield-prediction",
+                  "label": "Yield Prediction",
+                  "order": 5,
+                  "enabled": true,
+                  "iconName": "LineChart",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-water",
+                  "href": "/water-management",
+                  "label": "Water Management",
+                  "order": 6,
+                  "enabled": true,
+                  "iconName": "Droplets",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-fert",
+                  "href": "/fertilizer-guidance",
+                  "label": "Fertilizer Guidance",
+                  "order": 7,
+                  "enabled": true,
+                  "iconName": "Sprout",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-decision",
+                  "href": "/decision-center",
+                  "badge": "AI Core",
+                  "label": "Decision Center",
+                  "order": 8,
+                  "enabled": true,
+                  "iconName": "BrainCircuit",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-sim",
+                  "href": "/simulator",
+                  "label": "AI Farm Simulator",
+                  "order": 9,
+                  "enabled": true,
+                  "iconName": "Layers",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                }
+              ],
+              "order": 3,
+              "title": "AI AGRICULTURE",
+              "enabled": true,
+              "allowedRoles": [
+                "*"
+              ]
+            },
+            {
+              "id": "grp-market",
+              "items": [
+                {
+                  "id": "sb-market",
+                  "href": "/market",
+                  "badge": "AGMARK",
+                  "label": "Market Intelligence",
+                  "order": 1,
+                  "enabled": true,
+                  "iconName": "TrendingUp",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-schemes",
+                  "href": "/schemes",
+                  "label": "Government Schemes",
+                  "order": 2,
+                  "enabled": true,
+                  "iconName": "Landmark",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-docs",
+                  "href": "/documents",
+                  "badge": "Vault",
+                  "label": "Document Vault",
+                  "order": 3,
+                  "enabled": true,
+                  "iconName": "FolderLock",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-experts",
+                  "href": "/experts",
+                  "label": "Experts",
+                  "order": 4,
+                  "enabled": true,
+                  "iconName": "Stethoscope",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-comm",
+                  "href": "/community",
+                  "label": "Farmer Community",
+                  "order": 5,
+                  "enabled": true,
+                  "iconName": "Users",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                }
+              ],
+              "order": 4,
+              "title": "MARKET & SERVICES",
+              "enabled": true,
+              "allowedRoles": [
+                "*"
+              ]
+            },
+            {
+              "id": "grp-tools",
+              "items": [
+                {
+                  "id": "sb-expenses",
+                  "href": "/expenses",
+                  "label": "Expenses",
+                  "order": 1,
+                  "enabled": true,
+                  "iconName": "IndianRupee",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-inventory",
+                  "href": "/inventory",
+                  "label": "Inventory",
+                  "order": 2,
+                  "enabled": true,
+                  "iconName": "Boxes",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-reports",
+                  "href": "/reports",
+                  "label": "Reports",
+                  "order": 3,
+                  "enabled": true,
+                  "iconName": "FileText",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                },
+                {
+                  "id": "sb-assistant",
+                  "href": "/assistant",
+                  "badge": "Voice",
+                  "label": "AI Assistant",
+                  "order": 4,
+                  "enabled": true,
+                  "iconName": "BotMessageSquare",
+                  "allowedRoles": [
+                    "*"
+                  ]
+                }
+              ],
+              "order": 5,
+              "title": "TOOLS",
+              "enabled": true,
+              "allowedRoles": [
+                "*"
+              ]
+            },
+            {
+              "id": "grp-admin",
+              "items": [
+                {
+                  "id": "sb-admin-dash",
+                  "href": "/admin/dashboard",
+                  "label": "Admin Dashboard",
+                  "order": 1,
+                  "enabled": true,
+                  "iconName": "ShieldAlert",
+                  "allowedRoles": [
+                    "admin",
+                    "super_admin"
+                  ]
+                },
+                {
+                  "id": "sb-admin-cms",
+                  "href": "/admin/cms",
+                  "badge": "CMS",
+                  "label": "Website Customization CMS",
+                  "order": 2,
+                  "enabled": true,
+                  "iconName": "Palette",
+                  "allowedRoles": [
+                    "admin",
+                    "super_admin",
+                    "content_manager"
+                  ]
+                },
+                {
+                  "id": "sb-admin-datasets",
+                  "href": "/admin/datasets",
+                  "label": "Dataset Management",
+                  "order": 3,
+                  "enabled": true,
+                  "iconName": "Database",
+                  "allowedRoles": [
+                    "admin",
+                    "super_admin"
+                  ]
+                },
+                {
+                  "id": "sb-admin-models",
+                  "href": "/admin/models",
+                  "label": "AI Models & ML Ops",
+                  "order": 4,
+                  "enabled": true,
+                  "iconName": "BrainCircuit",
+                  "allowedRoles": [
+                    "super_admin"
+                  ]
+                },
+                {
+                  "id": "sb-admin-users",
+                  "href": "/admin/users",
+                  "label": "User Directory",
+                  "order": 5,
+                  "enabled": true,
+                  "iconName": "Users",
+                  "allowedRoles": [
+                    "admin",
+                    "super_admin"
+                  ]
+                },
+                {
+                  "id": "sb-admin-roles",
+                  "href": "/admin/roles",
+                  "label": "RBAC Matrix",
+                  "order": 6,
+                  "enabled": true,
+                  "iconName": "ShieldCheck",
+                  "allowedRoles": [
+                    "super_admin"
+                  ]
+                },
+                {
+                  "id": "sb-admin-audit",
+                  "href": "/admin/audit-logs",
+                  "label": "Audit Trail Logs",
+                  "order": 7,
+                  "enabled": true,
+                  "iconName": "Activity",
+                  "allowedRoles": [
+                    "super_admin"
+                  ]
+                }
+              ],
+              "order": 6,
+              "title": "ADMIN CONTROL",
+              "enabled": true,
+              "allowedRoles": [
+                "admin",
+                "super_admin",
+                "content_manager"
+              ]
+            }
+          ],
+          "version": 1,
+          "branding": {
+            "logoUrl": "/icons/icon-192.png",
+            "tagline": "Predict • Recommend • Guide • Grow",
+            "brandName": "AgroAI",
+            "faviconUrl": "/favicon.ico",
+            "fontFamily": "Inter",
+            "accentColor": "#00F5A0",
+            "primaryColor": "#168653",
+            "backgroundColor": "#0D1912"
+          },
+          "pageContent": {
+            "seo": {
+              "keywords": [
+                "AgroAI",
+                "Smart Agriculture",
+                "Tamil Nadu Farming",
+                "AGMARKNET",
+                "Crop Profit Optimizer"
+              ],
+              "metaTitle": "AgroAI — Smart Agriculture & Crop Profit Intelligence Platform",
+              "metaDescription": "AI-powered personalized farm planning, AGMARKNET market price tracking, and crop economics optimization for Tamil Nadu farmers."
+            },
+            "sections": [
+              {
+                "id": "sec-profit",
+                "title": "AI Crop Profit Optimizer",
+                "enabled": true,
+                "description": "Multi-scenario gross vs net margin calculator with break-even benchmarks",
+                "allowedRoles": [
+                  "*"
+                ]
+              },
+              {
+                "id": "sec-crop-rec",
+                "title": "Crop Recommendation & Yield Forecaster",
+                "enabled": true,
+                "description": "RandomForest & XGBoost agronomical ensemble for NPK, pH, and climate fit",
+                "allowedRoles": [
+                  "*"
+                ]
+              },
+              {
+                "id": "sec-mandi",
+                "title": "AGMARKNET Mandi Price Ribbon",
+                "enabled": true,
+                "description": "Live reporting mandi modal prices, arrival volumes, and inter-district arbitrage",
+                "allowedRoles": [
+                  "*"
+                ]
+              },
+              {
+                "id": "sec-disease",
+                "title": "Plant Pathology & Soil Health Suite",
+                "enabled": true,
+                "description": "Deep learning leaf disease classification and STCR stoichiometric fertilizer dosage",
+                "allowedRoles": [
+                  "*"
+                ]
+              },
+              {
+                "id": "sec-schemes",
+                "title": "Government Schemes & Subsidies",
+                "enabled": true,
+                "description": "Central and Tamil Nadu agricultural welfare directory with AI eligibility checks",
+                "allowedRoles": [
+                  "*"
+                ]
+              }
+            ],
+            "heroTitle": "Smart Agriculture & Crop Profit Intelligence",
+            "heroCtaLink": "/profit-optimizer",
+            "heroCtaText": "Optimize Crop Profit",
+            "heroSubtitle": "Maximise farm net margins with automated AGMARKNET mandi tracking, STCR soil health guidance, and AI-driven crop suitability.",
+            "heroAllowedRoles": [
+              "*"
+            ],
+            "announcementBanner": {
+              "link": "/market",
+              "text": "Paddy CO 51 modal rates up by ₹120/qtl in delta regulated markets. Check your net realization now.",
+              "badge": "Mandi Alert",
+              "enabled": true,
+              "allowedRoles": [
+                "*"
+              ]
+            }
+          },
+          "publishedAt": "2026-11-06T12:00:00Z"
+        },
+        "revisions": []
+      },
+      "createdAt": "2026-11-07T12:00:52.370Z",
+      "updatedAt": "2026-11-07T12:41:37.047Z"
+    }
+  ]
+}

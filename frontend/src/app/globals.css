@@ -1,0 +1,820 @@
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--font-body), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: var(--font-heading), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* 6 Master Palette Swatches */
+  --color-forest-dark: #0B1F17;
+  --color-nature-green: #16A34A;
+  --color-fresh-lime: #D9F99D;
+  --color-soft-white: #F8FAF5;
+  --color-harvest-gold: #EAB308;
+  --color-water-blue: #0EA5E9;
+
+  /* Extra Vibrant Cyber-Agri Dark Palette */
+  --color-cyber-emerald: #00F5A0;
+  --color-aurora-cyan: #06B6D4;
+  --color-neon-aqua: #22D3EE;
+  --color-neon-lime: #CCFF00;
+  --color-sunset-gold: #FFB703;
+  --color-ai-purple: #A855F7;
+  --color-ai-violet: #8B5CF6;
+  --color-coral-pink: #F43F5E;
+
+  /* Backward Compatibility Aliases */
+  --color-forest: #0B1F17;
+  --color-emerald: #16A34A;
+  --color-leaf: #84CC16;
+  --color-harvest: #EAB308;
+  --color-earth: #854D0E;
+  --color-aiblue: #0EA5E9;
+
+  --color-agro-bg: var(--background);
+  --color-agro-surface: var(--surface);
+  --color-agro-muted: var(--surface-muted);
+  --color-agro-elevated: var(--surface-elevated);
+  --color-agro-text: var(--text-primary);
+  --color-agro-subtext: var(--text-secondary);
+  --color-agro-border: var(--border);
+
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-secondary);
+  --color-accent-soft: var(--accent-soft);
+}
+
+:root {
+  /* ========================================================= */
+  /* PREMIUM WHITE / LIGHT THEME SPECIFICATION                 */
+  /* Soft White (#F8FAF5), Nature Green (#16A34A), Lime Accents */
+  /* ========================================================= */
+  --background: #F8FAF5;
+  --surface: #FFFFFF;
+  --surface-muted: #EEF5EA;
+  --surface-elevated: #FFFFFF;
+  --text-primary: #0B1F17;
+  --text-secondary: #476253;
+  --border: #DFE8DC;
+  --border-focus: #16A34A;
+
+  /* Master Color Palette */
+  --forest-dark: #0B1F17;
+  --nature-green: #16A34A;
+  --fresh-lime: #D9F99D;
+  --soft-white: #F8FAF5;
+  --harvest-gold: #EAB308;
+  --water-blue: #0EA5E9;
+
+  /* Extra Attractive Cyber-Agri Dark Accents */
+  --cyber-emerald: #00F5A0;
+  --aurora-cyan: #06B6D4;
+  --neon-aqua: #22D3EE;
+  --neon-lime: #CCFF00;
+  --sunset-gold: #FFB703;
+  --ai-purple: #A855F7;
+  --ai-violet: #8B5CF6;
+  --coral-pink: #F43F5E;
+
+  /* Status Colors */
+  --status-success: #16A34A;
+  --status-warning: #EAB308;
+  --status-danger: #EF4444;
+  --status-info: #0EA5E9;
+
+  /* Accent (Default: Nature Green) */
+  --accent-primary: #16A34A;
+  --accent-secondary: #15803D;
+  --accent-soft: rgba(22, 163, 74, 0.12);
+  --accent-glow: rgba(22, 163, 74, 0.24);
+
+  /* Multi-layer Refined Light Shadows */
+  --shadow-subtle: 0 1px 2px 0 rgba(11, 31, 23, 0.04);
+  --shadow-card: 0 4px 20px -2px rgba(11, 31, 23, 0.05), 0 2px 6px -1px rgba(11, 31, 23, 0.02);
+  --shadow-elevated: 0 16px 32px -4px rgba(11, 31, 23, 0.08), 0 4px 12px -2px rgba(11, 31, 23, 0.04);
+}
+
+html.dark {
+  /* ========================================================= */
+  /* FOREST DARK / CYBER-AGRI THEME SPECIFICATION              */
+  /* Forest Dark (#0B1F17), Nature Green (#16A34A), Lime (#D9F99D) */
+  /* ========================================================= */
+  --background: #0B1F17;
+  --surface: #11281E;
+  --surface-muted: #173629;
+  --surface-elevated: #1E4434;
+  --text-primary: #F8FAF5;
+  --text-secondary: #9DB4A6;
+  --border: #1E4434;
+  --border-focus: #16A34A;
+
+  /* Master Color Palette */
+  --forest-dark: #0B1F17;
+  --nature-green: #16A34A;
+  --fresh-lime: #D9F99D;
+  --soft-white: #F8FAF5;
+  --harvest-gold: #EAB308;
+  --water-blue: #0EA5E9;
+
+  /* Extra Attractive Cyber-Agri Dark Accents */
+  --cyber-emerald: #00F5A0;
+  --aurora-cyan: #06B6D4;
+  --neon-aqua: #22D3EE;
+  --neon-lime: #CCFF00;
+  --sunset-gold: #FFB703;
+  --ai-purple: #A855F7;
+  --ai-violet: #8B5CF6;
+  --coral-pink: #F43F5E;
+
+  /* Luminous Agri Status Colors */
+  --status-success: #16A34A;
+  --status-warning: #EAB308;
+  --status-danger: #F87171;
+  --status-info: #0EA5E9;
+
+  /* Accent (Electric Nature Green & Fresh Lime Accents) */
+  --accent-primary: #16A34A;
+  --accent-secondary: #D9F99D;
+  --accent-soft: rgba(22, 163, 74, 0.22);
+  --accent-glow: rgba(217, 249, 157, 0.3);
+
+  /* Multi-layer Luxury Dark Mode Shadows with Top-Light Specular */
+  --shadow-subtle: 0 1px 3px 0 rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 4px 24px -2px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(217, 249, 157, 0.08);
+  --shadow-elevated: 0 20px 48px -4px rgba(0, 0, 0, 0.85), inset 0 1px 0 0 rgba(22, 163, 74, 0.25);
+
+  color-scheme: dark;
+}
+
+/* User-Selectable Accent Presets */
+html[data-accent="forest"] {
+  --accent-primary: #16A34A;
+  --accent-secondary: #15803D;
+  --accent-soft: rgba(22, 163, 74, 0.12);
+  --accent-glow: rgba(22, 163, 74, 0.2);
+}
+html.dark[data-accent="forest"] {
+  --accent-primary: #16A34A;
+  --accent-secondary: #D9F99D;
+  --accent-soft: rgba(22, 163, 74, 0.22);
+  --accent-glow: rgba(217, 249, 157, 0.35);
+}
+
+html[data-accent="emerald"] {
+  --accent-primary: #16A34A;
+  --accent-secondary: #15803D;
+  --accent-soft: rgba(22, 163, 74, 0.14);
+  --accent-glow: rgba(22, 163, 74, 0.22);
+}
+html.dark[data-accent="emerald"] {
+  --accent-primary: #16A34A;
+  --accent-secondary: #22C55E;
+  --accent-soft: rgba(22, 163, 74, 0.2);
+  --accent-glow: rgba(217, 249, 157, 0.38);
+}
+
+html[data-accent="leaf"] {
+  --accent-primary: #65A30D;
+  --accent-secondary: #84CC16;
+  --accent-soft: rgba(132, 204, 22, 0.16);
+  --accent-glow: rgba(132, 204, 22, 0.24);
+}
+html.dark[data-accent="leaf"] {
+  --accent-primary: #D9F99D;
+  --accent-secondary: #A3E635;
+  --accent-soft: rgba(217, 249, 157, 0.2);
+  --accent-glow: rgba(217, 249, 157, 0.35);
+}
+
+html[data-accent="harvest"] {
+  --accent-primary: #CA8A04;
+  --accent-secondary: #EAB308;
+  --accent-soft: rgba(234, 179, 8, 0.16);
+  --accent-glow: rgba(234, 179, 8, 0.25);
+}
+html.dark[data-accent="harvest"] {
+  --accent-primary: #EAB308;
+  --accent-secondary: #FDE047;
+  --accent-soft: rgba(234, 179, 8, 0.22);
+  --accent-glow: rgba(234, 179, 8, 0.35);
+}
+
+html[data-accent="blue"] {
+  --accent-primary: #0284C7;
+  --accent-secondary: #0EA5E9;
+  --accent-soft: rgba(14, 165, 233, 0.14);
+  --accent-glow: rgba(14, 165, 233, 0.25);
+}
+html.dark[data-accent="blue"] {
+  --accent-primary: #0EA5E9;
+  --accent-secondary: #38BDF8;
+  --accent-soft: rgba(14, 165, 233, 0.22);
+  --accent-glow: rgba(14, 165, 233, 0.35);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--text-primary);
+  font-family: var(--font-body), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  min-height: 100dvh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading), var(--font-body), sans-serif;
+}
+
+/* Subtle Organic Grid & Ambient Radial Lighting */
+.agro-texture-grid {
+  background-image: radial-gradient(rgba(11, 31, 23, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+html.dark .agro-texture-grid {
+  background-image: radial-gradient(rgba(217, 249, 157, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.agro-texture-botanical {
+  background-image: radial-gradient(ellipse at 80% 0%, rgba(22, 163, 74, 0.08) 0%, transparent 60%),
+                    radial-gradient(ellipse at 10% 100%, rgba(234, 179, 8, 0.05) 0%, transparent 60%);
+}
+html.dark .agro-texture-botanical {
+  background-image: radial-gradient(ellipse at 80% 0%, rgba(22, 163, 74, 0.2) 0%, transparent 60%),
+                    radial-gradient(ellipse at 10% 100%, rgba(217, 249, 157, 0.08) 0%, transparent 60%);
+}
+
+/* Premium Glassmorphism Classes */
+.agro-glass {
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(223, 232, 220, 0.9);
+}
+html.dark .agro-glass {
+  background-color: rgba(17, 40, 30, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(30, 68, 52, 0.9);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+}
+
+.glass-agri {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(223, 232, 220, 0.8);
+}
+html.dark .glass-agri {
+  background: rgba(17, 40, 30, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(217, 249, 157, 0.15);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+}
+
+.glass-nature-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(22, 163, 74, 0.15);
+  box-shadow: 0 4px 20px -2px rgba(11, 31, 23, 0.05);
+}
+html.dark .glass-nature-card {
+  background: rgba(17, 40, 30, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(30, 68, 52, 0.9);
+  box-shadow: 0 8px 28px -4px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(217, 249, 157, 0.12);
+}
+
+/* Reusable UI Card Classes */
+.agro-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+html.dark .agro-card {
+  background-color: #11281E;
+  border-color: #1E4434;
+}
+
+.agro-card-elevated {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-elevated);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+html.dark .agro-card-elevated {
+  background-color: #1E4434;
+  border-color: #275642;
+}
+
+.agro-card-interactive:hover {
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-elevated);
+  transform: translateY(-1.5px);
+}
+html.dark .agro-card-interactive:hover {
+  border-color: rgba(217, 249, 157, 0.4);
+  box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.8), 0 0 16px -2px rgba(22, 163, 74, 0.25);
+}
+
+/* Extra Attractive Dark Mode Cyber-Agri Card Glows */
+.dark-glow-emerald {
+  border-color: rgba(0, 245, 160, 0.45) !important;
+  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.7), 0 0 18px -2px rgba(0, 245, 160, 0.3), inset 0 1px 0 0 rgba(0, 245, 160, 0.35) !important;
+}
+
+.dark-glow-cyan {
+  border-color: rgba(6, 182, 212, 0.45) !important;
+  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.7), 0 0 18px -2px rgba(6, 182, 212, 0.3), inset 0 1px 0 0 rgba(34, 211, 238, 0.35) !important;
+}
+
+.dark-glow-purple {
+  border-color: rgba(168, 85, 247, 0.45) !important;
+  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.7), 0 0 18px -2px rgba(168, 85, 247, 0.3), inset 0 1px 0 0 rgba(192, 132, 252, 0.35) !important;
+}
+
+.dark-glow-amber {
+  border-color: rgba(255, 183, 3, 0.45) !important;
+  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.7), 0 0 18px -2px rgba(255, 183, 3, 0.3), inset 0 1px 0 0 rgba(253, 224, 71, 0.35) !important;
+}
+
+.dark-glow-rose {
+  border-color: rgba(244, 63, 94, 0.45) !important;
+  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.7), 0 0 18px -2px rgba(244, 63, 94, 0.3), inset 0 1px 0 0 rgba(251, 113, 133, 0.35) !important;
+}
+
+.dark-aurora-mesh {
+  background-image: 
+    radial-gradient(ellipse at 10% 10%, rgba(0, 245, 160, 0.12) 0%, transparent 45%),
+    radial-gradient(ellipse at 90% 15%, rgba(6, 182, 212, 0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 85%, rgba(168, 85, 247, 0.08) 0%, transparent 45%),
+    radial-gradient(ellipse at 90% 90%, rgba(255, 183, 3, 0.08) 0%, transparent 40%);
+}
+
+/* Gradient Buttons */
+.agro-btn-primary {
+  background-color: #16A34A;
+  color: #FFFFFF;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.08);
+}
+html.dark .agro-btn-primary {
+  background: linear-gradient(135deg, #16A34A 0%, #15803D 100%);
+  color: #F8FAF5;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
+}
+.agro-btn-primary:hover {
+  background-color: #15803D;
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.3);
+  transform: translateY(-0.5px);
+}
+html.dark .agro-btn-primary:hover {
+  background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
+  box-shadow: 0 6px 20px rgba(217, 249, 157, 0.35);
+}
+.agro-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.agro-btn-secondary {
+  background-color: var(--surface-muted);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+html.dark .agro-btn-secondary {
+  background-color: #173629;
+  border-color: #1E4434;
+  color: #F8FAF5;
+}
+.agro-btn-secondary:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+html.dark .agro-btn-secondary:hover {
+  border-color: #D9F99D;
+  color: #D9F99D;
+  background-color: #1E4434;
+}
+
+/* Luminous Semantic Badges */
+.agro-badge-emerald {
+  background-color: rgba(22, 163, 74, 0.12);
+  color: #16A34A;
+  border: 1px solid rgba(22, 163, 74, 0.25);
+}
+html.dark .agro-badge-emerald {
+  background-color: rgba(22, 163, 74, 0.2);
+  color: #D9F99D;
+  border-color: rgba(217, 249, 157, 0.3);
+  box-shadow: 0 0 12px rgba(22, 163, 74, 0.2);
+}
+
+.agro-badge-harvest {
+  background-color: rgba(234, 179, 8, 0.14);
+  color: #B45309;
+  border: 1px solid rgba(234, 179, 8, 0.3);
+}
+html.dark .agro-badge-harvest {
+  background-color: rgba(234, 179, 8, 0.2);
+  color: #FDE047;
+  border-color: rgba(234, 179, 8, 0.35);
+  box-shadow: 0 0 12px rgba(234, 179, 8, 0.2);
+}
+
+.agro-badge-leaf {
+  background-color: rgba(132, 204, 22, 0.14);
+  color: #4D7E20;
+  border: 1px solid rgba(132, 204, 22, 0.3);
+}
+html.dark .agro-badge-leaf {
+  background-color: rgba(217, 249, 157, 0.18);
+  color: #D9F99D;
+  border-color: rgba(217, 249, 157, 0.35);
+  box-shadow: 0 0 12px rgba(217, 249, 157, 0.15);
+}
+
+.agro-badge-blue {
+  background-color: rgba(14, 165, 233, 0.14);
+  color: #0284C7;
+  border: 1px solid rgba(14, 165, 233, 0.3);
+}
+html.dark .agro-badge-blue {
+  background-color: rgba(14, 165, 233, 0.2);
+  color: #38BDF8;
+  border-color: rgba(14, 165, 233, 0.35);
+  box-shadow: 0 0 12px rgba(14, 165, 233, 0.2);
+}
+
+/* Precision Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(71, 98, 83, 0.3);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(71, 98, 83, 0.5);
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(157, 180, 166, 0.25);
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(22, 163, 74, 0.5);
+}
+
+/* ========================================================= */
+/* UNIVERSAL FORM CONTROLS & INPUT FIELD THEME SPECIFICATION */
+/* ========================================================= */
+
+/* Base form controls in Light Mode */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+textarea,
+select {
+  color-scheme: light;
+  background-color: #FFFFFF;
+  color: #0B1F17;
+  border-color: #DFE8DC;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]):focus,
+textarea:focus,
+select:focus {
+  border-color: #16A34A !important;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18) !important;
+  outline: none !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #728D7F;
+  opacity: 0.85;
+}
+
+/* Base form controls in Dark Mode */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+html.dark textarea,
+html.dark select {
+  color-scheme: dark;
+  background-color: #11281E !important;
+  color: #F8FAF5 !important;
+  border-color: #1E4434 !important;
+  caret-color: #00F5A0;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]):focus,
+html.dark textarea:focus,
+html.dark select:focus {
+  border-color: #00F5A0 !important;
+  box-shadow: 0 0 0 3px rgba(0, 245, 160, 0.22) !important;
+  outline: none !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #8CA496 !important;
+  opacity: 0.8;
+}
+
+/* Disabled input styling */
+input:disabled,
+textarea:disabled,
+select:disabled {
+  background-color: rgba(223, 232, 220, 0.4) !important;
+  color: #66746A !important;
+  border-color: rgba(223, 232, 220, 0.8) !important;
+  cursor: not-allowed !important;
+  opacity: 0.75;
+}
+
+html.dark input:disabled,
+html.dark textarea:disabled,
+html.dark select:disabled {
+  background-color: rgba(17, 40, 30, 0.45) !important;
+  color: #728D7F !important;
+  border-color: rgba(30, 68, 52, 0.5) !important;
+  cursor: not-allowed !important;
+  opacity: 0.65;
+}
+
+/* Chrome / Safari / Edge Autofill Fix in Light & Dark Mode */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0px 1000px #FFFFFF inset !important;
+  -webkit-text-fill-color: #0B1F17 !important;
+  caret-color: #16A34A !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+html.dark input:-webkit-autofill,
+html.dark input:-webkit-autofill:hover,
+html.dark input:-webkit-autofill:focus,
+html.dark textarea:-webkit-autofill,
+html.dark select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0px 1000px #11281E inset !important;
+  -webkit-text-fill-color: #F8FAF5 !important;
+  caret-color: #00F5A0 !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Select options in dropdown */
+select option {
+  background-color: #FFFFFF;
+  color: #0B1F17;
+}
+
+html.dark select option {
+  background-color: #0B1F17 !important;
+  color: #F8FAF5 !important;
+}
+
+html.dark select option:checked,
+html.dark select option:hover {
+  background-color: #16A34A !important;
+  color: #FFFFFF !important;
+}
+
+/* Checkboxes and Radios */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: #16A34A;
+  cursor: pointer;
+}
+
+html.dark input[type="checkbox"],
+html.dark input[type="radio"] {
+  accent-color: #00F5A0;
+}
+
+/* Native Calendar, Datepicker, and Search clear indicators */
+html.dark input::-webkit-calendar-picker-indicator {
+  filter: invert(0.85) sepia(1) hue-rotate(95deg) brightness(1.2);
+  cursor: pointer;
+}
+
+html.dark input::-webkit-clear-button,
+html.dark input::-webkit-search-cancel-button {
+  filter: invert(0.85);
+  cursor: pointer;
+}
+
+/* Global scrollbars - sleek and subtle */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cyber-emerald);
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(30, 68, 52, 0.6);
+  border-radius: 9999px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+}
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+/* Global Dark Theme Harmonization: Ensure no slate-900 / slate-800 navy clashing boxes */
+html.dark [class*="bg-slate-900"],
+html.dark [class*="dark:bg-slate-900"] {
+  background-color: var(--surface) !important;
+}
+html.dark [class*="bg-slate-800"],
+html.dark [class*="dark:bg-slate-800"] {
+  background-color: var(--surface-muted) !important;
+}
+html.dark [class*="border-slate-800"],
+html.dark [class*="dark:border-slate-800"],
+html.dark [class*="border-slate-700"],
+html.dark [class*="dark:border-slate-700"] {
+  border-color: var(--border) !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body, main, [data-scroll-container] {
+  scroll-behavior: smooth;
+}
+
+/* Micro-interaction Keyframes */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.6);
+  }
+  70% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 14px rgba(22, 163, 74, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+  }
+}
+
+@keyframes verify-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes verify-bounce-check {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18) rotate(3deg); }
+}
+
+@keyframes dropdown-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(-8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes page-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes subtle-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes glow-border {
+  0%, 100% {
+    border-color: rgba(22, 163, 74, 0.3);
+    box-shadow: 0 0 10px rgba(22, 163, 74, 0.1);
+  }
+  50% {
+    border-color: rgba(0, 245, 160, 0.6);
+    box-shadow: 0 0 18px rgba(0, 245, 160, 0.25);
+  }
+}
+
+@keyframes sound-wave {
+  0%, 100% { height: 6px; }
+  50% { height: 26px; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+.animate-verify-shimmer {
+  background-size: 200% 100%;
+  animation: verify-shimmer 3.5s linear infinite;
+}
+.animate-verify-check {
+  animation: verify-bounce-check 2.5s ease-in-out infinite;
+}
+.animate-dropdown-enter {
+  animation: dropdown-enter 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: top right;
+}
+.animate-page-enter {
+  animation: page-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-subtle-float {
+  animation: subtle-float 3s ease-in-out infinite;
+}
+.animate-glow-border {
+  animation: glow-border 2.5s ease-in-out infinite;
+}
+.animate-sound-wave-1 {
+  animation: sound-wave 1.2s ease-in-out infinite;
+}
+.animate-sound-wave-2 {
+  animation: sound-wave 1.2s ease-in-out infinite 0.2s;
+}
+.animate-sound-wave-3 {
+  animation: sound-wave 1.2s ease-in-out infinite 0.4s;
+}
+.animate-fade-in {
+  animation: fade-in 0.22s ease-out;
+}
+.animate-slide-up {
+  animation: slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

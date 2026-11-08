@@ -1,0 +1,67 @@
+[
+  {
+    "id": "paddy_blast",
+    "crop": "Paddy (Rice)",
+    "disease_name_en": "Rice Blast (Magnaporthe oryzae)",
+    "disease_name_ta": "நெல் குலை நோய் (பிளாஸ்ட்)",
+    "pathogen_type": "Fungus",
+    "symptoms_en": "Spindle-shaped diamond lesions on leaves with gray/white center and brown margin.",
+    "symptoms_ta": "இலைகளில் கதிர் வடிவில் நடுவில் சாம்பல் நிறமும் ஓரத்தில் பழுப்பு நிறமும் கொண்ட புள்ளிகள்.",
+    "preventive_measures_en": "Avoid excess Nitrogen fertilizer. Treat seeds with Tricyclazole 75 WP @ 2g/kg.",
+    "preventive_measures_ta": "அளவுக்கு அதிகமாக தழைச்சத்து (யூரியா) இடுவதை தவிர்க்கவும். டிரைசைக்ளோசோல் 75 WP 2 கிராம்/கிலோ விதை நேர்த்தி செய்யவும்.",
+    "biological_control": "Pseudomonas fluorescens seed treatment @ 10g/kg",
+    "chemical_control": "Spray Tricyclazole 75 WP @ 500g/ha or Isoprothiolane 40 EC @ 750ml/ha"
+  },
+  {
+    "id": "paddy_brown_spot",
+    "crop": "Paddy (Rice)",
+    "disease_name_en": "Brown Spot (Bipolaris oryzae)",
+    "disease_name_ta": "நெல் பழுப்பு இலைப்புள்ளி நோய்",
+    "pathogen_type": "Fungus",
+    "symptoms_en": "Circular to oval brown spots with yellow halo on leaf blades.",
+    "symptoms_ta": "இலைகளில் வட்ட வடிவ அல்லது நீள்வட்ட பழுப்பு நிற புள்ளிகள் சுற்றிலும் மஞ்சள் வளையத்துடன் தோன்றும்.",
+    "preventive_measures_en": "Apply balanced NPK with Potassium and organic manure.",
+    "preventive_measures_ta": "பொட்டாஷ் உரங்களை போதிய அளவில் இடவும். தொழு உரம் இட வேண்டும்.",
+    "biological_control": "Foliar spray of Trichoderma viride @ 2.5 kg/ha",
+    "chemical_control": "Spray Mancozeb 75 WP @ 1000g/ha or Carbendazim @ 500g/ha"
+  },
+  {
+    "id": "paddy_bacterial_blight",
+    "crop": "Paddy (Rice)",
+    "disease_name_en": "Bacterial Leaf Blight (Xanthomonas oryzae)",
+    "disease_name_ta": "நெல் பாக்டீரியா இலைக்கருகல் நோய்",
+    "pathogen_type": "Bacteria",
+    "symptoms_en": "Water-soaked lesions on leaf margins turning yellow-white and drying up like kresek.",
+    "symptoms_ta": "இலை ஓரங்களில் தண்ணீர் நனைந்தது போன்ற கோடுகள் தோன்றி, பின்னர் காய்ந்து வெண்மையாக மாறும்.",
+    "preventive_measures_en": "Do not clip seedling tips. Drain stagnant water during outbreak.",
+    "preventive_measures_ta": "நடவு செய்யும் போது நாற்றுகளின் நுனியை கிள்ளக் கூடாது. வயலில் தேங்கிய நீரை வடிக்கவும்.",
+    "biological_control": "Spray Cow dung extract 20% or Neem oil 3%",
+    "chemical_control": "Spray Streptomycin sulphate + Tetracycline @ 300g/ha + Copper Oxychloride @ 1.25 kg/ha"
+  },
+  {
+    "id": "cotton_leaf_curl",
+    "crop": "Cotton",
+    "disease_name_en": "Cotton Leaf Curl Virus (CLCuV)",
+    "disease_name_ta": "பருத்தி இலை சுருட்டு வைரஸ் நோய்",
+    "pathogen_type": "Virus (Whitefly vector)",
+    "symptoms_en": "Upward/downward curling of leaves, vein thickening and enation on lower surface.",
+    "symptoms_ta": "இலைகள் மேல்நோக்கி அல்லது கீழ்நோக்கி சுருண்டு, நரம்புகள் தடித்து இலை தடிப்புகளாக மாறும்.",
+    "preventive_measures_en": "Use resistant hybrids. Install yellow sticky traps for whitefly management.",
+    "preventive_measures_ta": "நோய் எதிர்ப்பு ரகங்களை பயிரிடவும். வெள்ளை ஈக்களை கட்டுப்படுத்த மஞ்சள் ஒட்டும் பொறிகள் வைக்கவும்.",
+    "biological_control": "Release Chrysoperla carnea predators @ 10,000/ha",
+    "chemical_control": "Spray Imidacloprid 17.8 SL @ 100ml/ha or Acetamiprid 20 SP @ 100g/ha"
+  },
+  {
+    "id": "banana_sigatoka",
+    "crop": "Banana",
+    "disease_name_en": "Sigatoka Leaf Spot (Mycosphaerella musicola)",
+    "disease_name_ta": "வாழை சிகடோகா இலைப்புள்ளி நோய்",
+    "pathogen_type": "Fungus",
+    "symptoms_en": "Light yellow-green streaks on leaves expanding into dark brown spots with sunken center.",
+    "symptoms_ta": "இலைகளில் மஞ்சள் நிற சிறிய கோடுகள் தோன்றி, பின்னர் கரும்பழுப்பு நிறமாக மாறி இலைகள் கருகும்.",
+    "preventive_measures_en": "Maintain proper field drainage and destroy infected dried leaves.",
+    "preventive_measures_ta": "வடிகால் வசதி செய்து, காய்ந்த நோய் தாக்கிய இலைகளை அறுத்து எரிக்கவும்.",
+    "biological_control": "Foliar spray of Bacillus subtilis @ 5g/liter",
+    "chemical_control": "Spray Propiconazole 25 EC @ 1ml/liter with mineral oil 10ml/liter"
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "name": "AgroAI - Smart Agriculture & Farm Management",
+  "short_name": "AgroAI",
+  "description": "Predict. Recommend. Guide. Grow. AI-powered smart agriculture platform.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B1F17",
+  "theme_color": "#168653",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+

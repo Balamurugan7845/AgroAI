@@ -1,0 +1,33 @@
+{
+  "name": "agroai-master",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AgroAI — AI-Powered Smart Agriculture & Farm Management SaaS Platform",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @agroai/web --filter @agroai/api dev",
+    "dev:frontend": "pnpm --filter @agroai/web dev",
+    "dev:backend": "pnpm --filter @agroai/api dev",
+    "build": "pnpm --recursive run build",
+    "build:frontend": "pnpm --filter @agroai/web build",
+    "build:backend": "pnpm --filter @agroai/api build",
+    "lint": "pnpm --recursive run lint",
+    "typecheck": "pnpm --recursive run typecheck",
+    "test": "pnpm --filter @agroai/api test",
+    "prisma:generate": "prisma generate --schema=backend/prisma/schema.prisma",
+    "prisma:push": "prisma db push --schema=backend/prisma/schema.prisma",
+    "prisma:seed": "tsx backend/prisma/seed.ts",
+    "db:backup": "pnpm --filter @agroai/api db:backup",
+    "db:clear": "pnpm --filter @agroai/api db:clear",
+    "db:seed": "pnpm --filter @agroai/api db:seed",
+    "db:check": "pnpm --filter @agroai/api db:check",
+    "db:all": "pnpm --filter @agroai/api db:all",
+    "db:reset": "pnpm --filter @agroai/api db:reset"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "prisma": "^5.14.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.4.5"
+  },
+  "packageManager": "pnpm@10.15.0"
+}

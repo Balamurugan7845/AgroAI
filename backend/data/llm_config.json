@@ -1,0 +1,16 @@
+{
+  "llm_provider": "gemini",
+  "gemini_api_key": "",
+  "gemini_model": "gemini-1.5-pro",
+  "openai_api_key": "",
+  "openai_model": "gpt-4o-mini",
+  "anthropic_api_key": "",
+  "anthropic_model": "claude-3-5-haiku-20241022",
+  "ollama_url": "http://localhost:11434",
+  "ollama_model": "qwen3:8b",
+  "enable_offline_fallback": true,
+  "system_prompt": "You are AgroAI Assistant, an agricultural copilot calibrated for Indian and Tamil Nadu farmers. Provide verified, accurate, and actionable agronomical advice based on TNAU and ICAR standards. When responding in Tamil, use natural, accessible agricultural terminology.",
+  "temperature": 0.3,
+  "max_tokens": 1024,
+  "timeout_ms": 10000
+}

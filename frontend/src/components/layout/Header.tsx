@@ -1,0 +1,749 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
+import { CommandMenu } from "@/components/CommandMenu";
+import {
+  Sprout,
+  LogOut,
+  ShieldCheck,
+  Sun,
+  Moon,
+  Laptop,
+  ShieldAlert,
+  Menu,
+  X,
+  Search,
+  LayoutDashboard,
+  Landmark,
+  Sparkles,
+  ListChecks,
+  MapPin,
+  FlaskConical,
+  CalendarDays,
+  CloudSun,
+  Bell,
+  IndianRupee,
+  Leaf,
+  History,
+  FileText,
+  BotMessageSquare,
+  Settings as SettingsIcon,
+  BrainCircuit,
+  PhoneCall,
+  FolderLock,
+  BookOpen,
+  Boxes,
+  TrendingUp,
+  Stethoscope,
+  SlidersHorizontal,
+  Activity,
+  Palette,
+  ChevronDown,
+  ArrowRight
+} from "lucide-react";
+
+export const Header: React.FC = () => {
+  const { user, logout } = useAuth();
+  const { language, setLanguage, t } = useI18n();
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const [theme, setTheme] = useState<"light" | "dark" | "system">("light");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const notificationRef = useRef<HTMLDivElement>(null);
+  const profileDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  // Initialize theme from storage
+  useEffect(() => {
+    const savedTheme = (localStorage.getItem("agroai_theme") as "light" | "dark" | "system") || "light";
+    setTheme(savedTheme);
+    applyTheme(savedTheme);
+  }, []);
+
+  const applyTheme = (mode: "light" | "dark" | "system") => {
+    const isDark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    if (isDark) {
+      document.documentElement.classList.add("dark");
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  };
+
+  const setThemeMode = (mode: "light" | "dark") => {
+    setTheme(mode);
+    localStorage.setItem("agroai_theme", mode);
+    applyTheme(mode);
+  };
+
+  const cycleTheme = () => {
+    const nextTheme: "light" | "dark" | "system" =
+      theme === "light" ? "dark" : theme === "dark" ? "system" : "light";
+    setTheme(nextTheme);
+    localStorage.setItem("agroai_theme", nextTheme);
+    applyTheme(nextTheme);
+  };
+
+  const handleLogout = () => {
+    logout();
+    router.replace("/");
+  };
+
+  const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const targetHref = user ? "/dashboard" : "/";
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.documentElement.scrollTo({ top: 0, behavior: "smooth" });
+      document.body.scrollTo({ top: 0, behavior: "smooth" });
+
+      const mainEl = document.querySelector("main");
+      if (mainEl) {
+        mainEl.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+    if (pathname === targetHref) {
+      e.preventDefault();
+    }
+  };
+
+  // Close mobile drawer, notifications, and profile menu on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setNotificationsOpen(false);
+    setProfileDropdownOpen(false);
+  }, [pathname]);
+
+  // Click outside to close notifications and profile dropdown
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (notificationRef.current && !notificationRef.current.contains(e.target as Node)) {
+        setNotificationsOpen(false);
+      }
+      if (profileDropdownRef.current && !profileDropdownRef.current.contains(e.target as Node)) {
+        setProfileDropdownOpen(false);
+      }
+    };
+    if (notificationsOpen || profileDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [notificationsOpen, profileDropdownOpen]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false);
+        setNotificationsOpen(false);
+        setProfileDropdownOpen(false);
+      }
+    };
+    if (mobileMenuOpen) {
+      window.addEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [mobileMenuOpen]);
+
+  const userRoleLower = (user?.role || "").toLowerCase().replace(/[\s-]/g, "_");
+  const isStaff = Boolean(
+    user && ["super_admin", "superadmin", "admin", "expert", "content_manager", "support_staff"].includes(userRoleLower)
+  );
+
+  const notifications = [
+    {
+      id: 1,
+      type: "alert",
+      title: "Cauvery Agrometeorology Alert",
+      message: "High ET0 water stress forecasted in Thanjavur delta. Consider AWD field recharging.",
+      time: "20 min ago",
+      link: "/weather",
+      icon: CloudSun,
+      iconColor: "text-[#D6A84B] bg-[#D6A84B]/10"
+    },
+    {
+      id: 2,
+      type: "inventory",
+      title: "Urea (46% N) Low Stock Warning",
+      message: "Current stock level (3 bags) below the safety threshold for upcoming panicle initiation stage.",
+      time: "2 hrs ago",
+      link: "/inventory",
+      icon: Boxes,
+      iconColor: "text-[#DC2626] bg-[#DC2626]/10"
+    },
+    {
+      id: 3,
+      type: "scheme",
+      title: "PMKSY Drip Irrigation Window Open",
+      message: "Department of Agriculture Tamil Nadu has opened online portal applications for 100% subsidy.",
+      time: "1 day ago",
+      link: "/schemes",
+      icon: Landmark,
+      iconColor: "text-[#168653] bg-[#168653]/10"
+    }
+  ];
+
+  const authNavCategories = [
+    {
+      title: "Farm Operations",
+      items: [
+        { name: t.dashboard, href: "/dashboard", icon: LayoutDashboard },
+        { name: "Decision Center", href: "/decision-center", icon: BrainCircuit },
+        { name: t.farms, href: "/farms", icon: MapPin },
+        { name: "Daily Farm Diary", href: "/diary", icon: BookOpen },
+        { name: "Input Inventory", href: "/inventory", icon: Boxes },
+        { name: t.calendar, href: "/calendar", icon: CalendarDays },
+        { name: t.expenses, href: "/expenses", icon: IndianRupee },
+      ]
+    },
+    {
+      title: "AI & Decision Science",
+      items: [
+        { name: "AI Predictions", href: "/predictions", icon: BrainCircuit },
+        { name: "Leaf Disease Detection", href: "/disease-detection", icon: Activity },
+        { name: "Crop Recommendation", href: "/crop-recommendation", icon: Sprout },
+        { name: "Soil Health Analysis", href: "/soil-analysis", icon: FlaskConical },
+        { name: "Weather Intelligence", href: "/weather", icon: CloudSun },
+        { name: "Water Management", href: "/water-management", icon: SlidersHorizontal },
+      ]
+    },
+    {
+      title: "Farmer Services & Schemes",
+      items: [
+        { name: "Secure Document Vault", href: "/documents", icon: FolderLock },
+        { name: "Mandi Market Prices", href: "/market", icon: TrendingUp },
+        { name: "Government Schemes", href: "/schemes", icon: Landmark },
+        { name: "AI Scheme Assistant", href: "/scheme-assistant", icon: Sparkles },
+        { name: "Expert Consultation", href: "/experts", icon: Stethoscope },
+        { name: "AgroAI Voice Copilot", href: "/assistant", icon: BotMessageSquare },
+        { name: t.settings, href: "/settings", icon: SettingsIcon },
+      ]
+    }
+  ];
+
+  if (isStaff) {
+    authNavCategories.push({
+      title: "Administration",
+      items: [
+        { name: "Admin Dashboard", href: "/admin/dashboard", icon: ShieldAlert },
+        { name: "Website Customization CMS", href: "/admin/cms", icon: Palette },
+        { name: "Dataset Management (Auto/Manual)", href: "/admin/datasets", icon: Boxes },
+        { name: "AI Assistant & RAG Setup", href: "/admin/assistant", icon: BotMessageSquare },
+        { name: "RBAC Permission Matrix", href: "/admin/roles", icon: ShieldCheck },
+        { name: "Schemes CMS", href: "/admin/schemes", icon: Landmark },
+        { name: "AI Models & Evaluation", href: "/admin/predictions", icon: BrainCircuit },
+        { name: "Audit Trail Logs", href: "/admin/audit-logs", icon: FileText },
+        { name: "User Management", href: "/admin/users", icon: ShieldCheck },
+      ]
+    });
+  }
+
+  const guestNavCategories = [
+    {
+      title: "Public Agricultural Portals",
+      items: [
+        { name: t.schemes, href: "/schemes", icon: Landmark },
+        { name: t.schemeAssistant, href: "/scheme-assistant", icon: Sparkles },
+        { name: "Mandi Market Prices", href: "/market", icon: TrendingUp },
+        { name: "Expert Agronomists", href: "/experts", icon: Stethoscope },
+        { name: t.assistant, href: "/assistant", icon: BotMessageSquare },
+        { name: t.weather, href: "/weather", icon: CloudSun },
+        { name: "Alerts & Advisories", href: "/alerts", icon: Bell },
+        { name: t.about, href: "/about", icon: Sprout },
+        { name: t.contact, href: "/contact", icon: PhoneCall },
+      ]
+    }
+  ];
+
+  const navCategories = user ? authNavCategories : guestNavCategories;
+
+  return (
+    <>
+      <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md shadow-xs">
+        <div className="flex h-14 sm:h-15 items-center justify-between px-3 sm:px-5 lg:px-6 max-w-[1600px] mx-auto w-full gap-2">
+          {/* Left: Mobile Toggle & Brand Logo */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Toggle Navigation Menu"
+              className="md:hidden p-1.5 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] transition-colors shrink-0"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5 text-[#168653]" /> : <Menu className="w-5 h-5" />}
+            </button>
+
+            <Link
+              href={user ? "/dashboard" : "/"}
+              onClick={handleLogoClick}
+              title="AgroAI Home & Scroll to Top"
+              className="flex items-center gap-2.5 group shrink-0 active:scale-98 transition-transform cursor-pointer"
+            >
+              <div className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-white dark:bg-[#101B14] border border-[var(--border)] dark:border-[#1A2E22] p-1 shadow-xs group-hover:scale-105 transition-all overflow-hidden shrink-0">
+                <Image
+                  src="/logo.png"
+                  alt="AgroAI Official Logo"
+                  width={36}
+                  height={36}
+                  priority
+                  className="object-contain w-full h-full"
+                />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-base sm:text-lg font-black tracking-tight text-[var(--text-primary)]">
+                    AgroAI
+                  </span>
+                  <span className="relative inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#168653]/15 dark:bg-[#10B981]/20 text-[#168653] dark:text-[#34D399] border border-[#168653]/30 dark:border-[#10B981]/40 overflow-hidden shadow-2xs group">
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/25 dark:via-[#00F5A0]/25 to-transparent animate-verify-shimmer" />
+                    <ShieldCheck className="w-2.5 h-2.5 mr-1 text-[#168653] dark:text-[#00F5A0] animate-verify-check shrink-0" />
+                    Verified
+                  </span>
+                </div>
+                <p className="text-[10px] text-[var(--text-secondary)] hidden 2xl:block truncate font-medium">
+                  Predict &bull; Recommend &bull; Guide &bull; Grow
+                </p>
+              </div>
+            </Link>
+          </div>
+
+          {/* Center: Global Search Trigger Button (Ctrl+K) */}
+          <button
+            onClick={() => setCommandOpen(true)}
+            className="hidden sm:flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-[var(--surface-muted)]/70 hover:bg-[var(--surface-muted)] border border-[var(--border)] text-xs text-[var(--text-secondary)] transition-all cursor-pointer shadow-2xs max-w-sm w-full mx-4"
+          >
+            <Search className="w-3.5 h-3.5 text-[#168653] shrink-0" />
+            <span className="flex-1 text-left font-medium truncate">Search AgroAI pages, tools, schemes...</span>
+            <kbd className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] shadow-2xs shrink-0">
+              Ctrl K
+            </kbd>
+          </button>
+
+          {/* Right Action Controls */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Admin shortcut badge if staff */}
+            {isStaff && (
+              <Link
+                href="/admin/dashboard"
+                className="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#D6A84B]/15 border border-[#D6A84B]/30 text-[#D6A84B] dark:text-[#E3BC6A] text-xs font-semibold hover:bg-[#D6A84B]/25 transition-all shrink-0"
+              >
+                <ShieldAlert className="w-3.5 h-3.5" />
+                <span>Admin Suite</span>
+              </Link>
+            )}
+
+            {/* Notification Bell */}
+            {user && (
+              <div className="relative" ref={notificationRef}>
+                <button
+                  onClick={() => setNotificationsOpen(!notificationsOpen)}
+                  aria-label="View notifications"
+                  title="Field & Scheme Notifications"
+                  className="relative p-2 rounded-xl border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                >
+                  <Bell className="w-4 h-4" />
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#EF4444] ring-2 ring-[var(--surface)] animate-pulse" />
+                </button>
+
+                {notificationsOpen && (
+                  <div className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-96 max-w-sm rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xl py-3 z-50 animate-fade-in">
+                    <div className="px-4 pb-2 border-b border-[var(--border)] flex items-center justify-between">
+                      <span className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                        <Bell className="w-3.5 h-3.5 text-[#168653]" />
+                        Agricultural Alerts ({notifications.length})
+                      </span>
+                      <span className="text-[10px] text-[#168653] font-semibold">
+                        Live Agrometeorology
+                      </span>
+                    </div>
+
+                    <div className="divide-y divide-[var(--border)] max-h-72 overflow-y-auto">
+                      {notifications.map((n) => (
+                        <Link
+                          key={n.id}
+                          href={n.link}
+                          onClick={() => setNotificationsOpen(false)}
+                          className="flex items-start gap-3 p-3 hover:bg-[var(--surface-muted)] transition-colors text-left"
+                        >
+                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${n.iconColor}`}>
+                            <n.icon className="w-4 h-4" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-bold text-[var(--text-primary)] truncate">
+                                {n.title}
+                              </span>
+                              <span className="text-[10px] text-[var(--text-secondary)] shrink-0">{n.time}</span>
+                            </div>
+                            <p className="text-[11px] text-[var(--text-secondary)] mt-0.5 line-clamp-2">
+                              {n.message}
+                            </p>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+
+                    <div className="px-4 pt-2 border-t border-[var(--border)] flex items-center justify-between text-xs">
+                      <Link
+                        href="/alerts"
+                        onClick={() => setNotificationsOpen(false)}
+                        className="text-[#168653] font-semibold hover:underline"
+                      >
+                        All Advisories &rarr;
+                      </Link>
+                      <button
+                        onClick={() => setNotificationsOpen(false)}
+                        className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-[11px] cursor-pointer"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Language Switcher */}
+            <div className="flex items-center rounded-xl bg-[var(--surface-muted)] p-0.5 border border-[var(--border)] text-xs font-medium shrink-0">
+              <button
+                onClick={() => setLanguage("en")}
+                className={`px-2 py-1 rounded-lg text-[11px] transition-all cursor-pointer ${
+                  language === "en"
+                    ? "bg-[#168653] text-white shadow-xs font-bold"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                EN
+              </button>
+              <button
+                onClick={() => setLanguage("ta")}
+                className={`px-2 py-1 rounded-lg text-[11px] transition-all cursor-pointer ${
+                  language === "ta"
+                    ? "bg-[#168653] text-white shadow-xs font-bold"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                தமிழ்
+              </button>
+            </div>
+
+            {/* User Profile with Dropdown (Authenticated) OR Guest Action Bar */}
+            {user ? (
+              <div className="relative" ref={profileDropdownRef}>
+                <button
+                  type="button"
+                  onClick={() => setProfileDropdownOpen((prev) => !prev)}
+                  aria-expanded={profileDropdownOpen}
+                  aria-haspopup="true"
+                  className={`flex items-center gap-2 p-1 sm:px-2.5 sm:py-1.5 rounded-xl border transition-all cursor-pointer group active:scale-95 shadow-2xs ${
+                    profileDropdownOpen
+                      ? "border-[#168653] bg-[var(--surface-muted)] ring-2 ring-[#168653]/25"
+                      : "border-[var(--border)] hover:border-[#168653]/40 bg-[var(--surface)] hover:bg-[var(--surface-muted)]"
+                  }`}
+                >
+                  <div className="relative">
+                    <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#123B2A] to-[#168653] text-white font-black flex items-center justify-center text-xs shadow-xs shrink-0 ring-1 ring-[#168653]/30 group-hover:scale-105 transition-transform">
+                      {user.full_name?.charAt(0).toUpperCase() || user.fullName?.charAt(0).toUpperCase() || "F"}
+                    </div>
+                    {/* Live Online Dot */}
+                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#10B981] ring-2 ring-[var(--surface)] animate-pulse" />
+                  </div>
+                  <div className="hidden sm:flex flex-col text-left">
+                    <span className="text-xs font-bold text-[var(--text-primary)] truncate max-w-[130px] group-hover:text-[#168653] transition-colors">
+                      {user.full_name || user.fullName || "Farmer"}
+                    </span>
+                    <span className="text-[10px] text-[#168653] dark:text-[#34D399] uppercase font-bold tracking-wider">
+                      {user.role?.replace(/_/g, " ")}
+                    </span>
+                  </div>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-[var(--text-secondary)] transition-transform duration-200 ${
+                      profileDropdownOpen ? "rotate-180 text-[#168653]" : "group-hover:translate-y-0.5"
+                    }`}
+                  />
+                </button>
+
+                {/* Profile Animated Dropdown Menu */}
+                {profileDropdownOpen && (
+                  <div className="absolute right-0 mt-2 w-72 sm:w-84 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-2xl py-2.5 z-50 animate-dropdown-enter divide-y divide-[var(--border)]">
+                    {/* User Header Details */}
+                    <div className="px-4 py-2">
+                      <div className="flex items-center gap-3">
+                        <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#123B2A] to-[#168653] text-white font-black flex items-center justify-center text-base shadow-sm ring-2 ring-[#168653]/30 shrink-0">
+                          {user.full_name?.charAt(0).toUpperCase() || user.fullName?.charAt(0).toUpperCase() || "F"}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <h4 className="text-xs font-black text-[var(--text-primary)] truncate">
+                              {user.full_name || user.fullName || "Farmer"}
+                            </h4>
+                          </div>
+                          <p className="text-[11px] text-[var(--text-secondary)] truncate">
+                            {user.email || "farmer@agroai.org"}
+                          </p>
+                          <div className="mt-1 flex items-center gap-1">
+                            <span className="relative inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-[#168653]/15 text-[#168653] dark:text-[#34D399] border border-[#168653]/30 overflow-hidden shadow-2xs">
+                              <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/20 dark:via-[#00F5A0]/20 to-transparent animate-verify-shimmer" />
+                              <ShieldCheck className="w-2.5 h-2.5 text-[#168653] dark:text-[#34D399] animate-verify-check shrink-0" />
+                              Verified {user.role?.replace(/_/g, " ")}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Quick Access Navigation Links */}
+                    <div className="py-2 px-2 space-y-0.5">
+                      <Link
+                        href="/dashboard"
+                        onClick={() => setProfileDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors group"
+                      >
+                        <LayoutDashboard className="w-4 h-4 text-[#168653] group-hover:scale-110 transition-transform" />
+                        <span>Farm Dashboard</span>
+                      </Link>
+                      <Link
+                        href="/farms"
+                        onClick={() => setProfileDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors group"
+                      >
+                        <MapPin className="w-4 h-4 text-[#168653] group-hover:scale-110 transition-transform" />
+                        <span>My Registered Plots</span>
+                      </Link>
+                      <Link
+                        href="/settings"
+                        onClick={() => setProfileDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors group"
+                      >
+                        <SettingsIcon className="w-4 h-4 text-[#168653] group-hover:scale-110 transition-transform" />
+                        <span>Settings & Regional Preferences</span>
+                      </Link>
+
+                      {isStaff && (
+                        <>
+                          <div className="pt-2 pb-1 px-3">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-[var(--text-secondary)]">
+                              Platform Controls
+                            </span>
+                          </div>
+                          <Link
+                            href="/admin/roles"
+                            onClick={() => setProfileDropdownOpen(false)}
+                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors group"
+                          >
+                            <ShieldCheck className="w-4 h-4 text-[#D6A84B] group-hover:scale-110 transition-transform" />
+                            <span>RBAC Roles & Permissions</span>
+                          </Link>
+                          <Link
+                            href="/admin/cms"
+                            onClick={() => setProfileDropdownOpen(false)}
+                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors group"
+                          >
+                            <Palette className="w-4 h-4 text-[#0EA5E9] group-hover:scale-110 transition-transform" />
+                            <span>Website CMS Customizer</span>
+                          </Link>
+                          <Link
+                            href="/admin/datasets"
+                            onClick={() => setProfileDropdownOpen(false)}
+                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors group"
+                          >
+                            <Boxes className="w-4 h-4 text-[#168653] group-hover:scale-110 transition-transform" />
+                            <span>Dataset Ingestion (Auto/Manual)</span>
+                          </Link>
+                        </>
+                      )}
+                    </div>
+
+                    {/* Theme Switcher Segmented Control */}
+                    <div className="p-3 bg-[var(--surface-muted)]/50">
+                      <div className="flex items-center justify-between mb-2 px-1">
+                        <span className="text-[11px] font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
+                          <Palette className="w-3.5 h-3.5 text-[#168653]" />
+                          Theme / தோற்றம்
+                        </span>
+                        <span className="text-[10px] font-semibold text-[#168653] uppercase">
+                          {theme}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-2xs">
+                        <button
+                          type="button"
+                          onClick={() => setThemeMode("light")}
+                          className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer active:scale-95 ${
+                            theme === "light"
+                              ? "bg-white text-[#0B1F17] shadow-xs border border-[#16A34A]/30 ring-1 ring-[#16A34A]/20"
+                              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+                          }`}
+                        >
+                          <Sun className={`w-3.5 h-3.5 ${theme === "light" ? "text-amber-500 fill-amber-500" : ""}`} />
+                          <span>Light</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setThemeMode("dark")}
+                          className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer active:scale-95 ${
+                            theme === "dark"
+                              ? "bg-gradient-to-r from-[#11281E] to-[#0A261D] text-[#00F5A0] shadow-sm border border-[#00F5A0]/50 ring-1 ring-[#00F5A0]/40"
+                              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+                          }`}
+                        >
+                          <Moon className={`w-3.5 h-3.5 ${theme === "dark" ? "text-[#00F5A0] fill-[#00F5A0]" : ""}`} />
+                          <span>Dark</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTheme("system");
+                            localStorage.setItem("agroai_theme", "system");
+                            applyTheme("system");
+                          }}
+                          className={`flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer active:scale-95 ${
+                            theme === "system"
+                              ? "bg-[#168653] text-white shadow-xs font-bold"
+                              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+                          }`}
+                        >
+                          <Laptop className="w-3.5 h-3.5" />
+                          <span>Auto</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Logout Option */}
+                    <div className="p-2">
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-[#DC2626] hover:bg-[#DC2626]/10 hover:border-[#DC2626]/20 border border-transparent transition-all cursor-pointer group active:scale-98"
+                      >
+                        <span className="flex items-center gap-2">
+                          <LogOut className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+                          <span>{t.logout || "Log Out"}</span>
+                        </span>
+                        <span className="text-[10px] text-[var(--text-secondary)] group-hover:text-[#DC2626] font-medium">
+                          Safe Disconnect &rarr;
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                {/* Guest Theme Toggle */}
+                <button
+                  type="button"
+                  onClick={cycleTheme}
+                  title="Toggle Display Theme"
+                  className="p-2 rounded-xl border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)] transition-all cursor-pointer active:scale-95 shadow-2xs"
+                >
+                  {theme === "dark" ? (
+                    <Sun className="w-4 h-4 text-amber-500" />
+                  ) : (
+                    <Moon className="w-4 h-4 text-[#168653]" />
+                  )}
+                </button>
+
+                <Link
+                  href="/login"
+                  className="px-4 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-[#123B2A] to-[#168653] hover:from-[#168653] hover:to-[#10B981] rounded-xl shadow-xs transition-all active:scale-95 flex items-center gap-1.5"
+                >
+                  <span>{t.login || "Login"}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Slide-out Mobile Navigation Sheet / Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          <div
+            onClick={() => setMobileMenuOpen(false)}
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity animate-fade-in"
+          />
+
+          <div className="relative w-4/5 max-w-xs bg-[var(--surface)] border-r border-[var(--border)] h-full flex flex-col justify-between p-4 z-10 shadow-2xl overflow-y-auto animate-slide-up">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-white dark:bg-[#16251B] border border-[var(--border)] p-1 flex items-center justify-center">
+                    <Image src="/logo.png" alt="AgroAI" width={28} height={28} className="object-contain" />
+                  </div>
+                  <span className="text-sm font-black text-[var(--text-primary)]">AgroAI</span>
+                </div>
+                <button
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="p-1 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-muted)]"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {navCategories.map((cat, cIdx) => (
+                <div key={cat.title || cIdx} className="space-y-1">
+                  <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                    {cat.title}
+                  </p>
+                  <div className="space-y-0.5">
+                    {cat.items.map((item) => {
+                      const isActive = pathname === item.href;
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setMobileMenuOpen(false)}
+                          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-all ${
+                            isActive
+                              ? "bg-[#168653] text-white font-bold"
+                              : "text-[var(--text-primary)] hover:bg-[var(--surface-muted)]"
+                          }`}
+                        >
+                          <item.icon className="w-4 h-4" />
+                          <span>{item.name}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-4 border-t border-[var(--border)] text-center text-[10px] text-[var(--text-secondary)]">
+              AgroAI &bull; Predict. Recommend. Guide. Grow.
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Global Command Menu Dialog (Ctrl+K) */}
+      <CommandMenu isOpen={commandOpen} onClose={() => setCommandOpen(false)} />
+    </>
+  );
+};
