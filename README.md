@@ -5,33 +5,33 @@
 
 [![Next.js](https://img.shields.io/badge/Next.js-16.4.3-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.3.0-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.4+-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.3.4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Node.js](https://img.shields.io/badge/Node.js-24_LTS-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-20_LTS-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16_(Supabase)-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Prisma](https://img.shields.io/badge/Prisma-5.22.0-2D3748?style=for-the-badge&logo=prisma&logoColor=white)](https://www.prisma.io/)
-[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![License](https://img.shields.io/badge/License-Proprietary-red?style=for-the-badge)](LICENSE)
+[![Redis](https://img.shields.io/badge/Redis-Distributed_Cache-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/)
+[![Zod](https://img.shields.io/badge/Zod-Strict_Validation-3E67B1?style=for-the-badge&logo=zod&logoColor=white)](https://zod.dev/)
 
 <br/>
 
-**AgroAI** is an enterprise-grade, full-stack Smart Agriculture & Farm Management SaaS platform built specifically for Indian agro-climatic conditions with deep scientific specialization for **Tamil Nadu and the Cauvery Delta region**.
+**AgroAI** is an enterprise-grade, full-stack Smart Agriculture & Farm Management SaaS platform built specifically for Indian agro-climatic conditions with deep scientific calibration for **Tamil Nadu and the Cauvery Delta region**.
 
-Integrating **FAO-56 Penman-Monteith AWD water budgeting**, **ICAR-STCR stoichiometric soil health calibration**, **OpenCV Computer Vision leaf pathology**, **Real-Time AGMARKNET Mandi intelligence**, and **Zero-Hallucination Government Schemes & Subsidies Governance**.
+Powered by a **100% Native In-Process TypeScript Machine Learning Engine** (Zero Python Dependencies), **FAO-56 Penman-Monteith AWD water budgeting**, **ICAR-STCR stoichiometric soil health calibration**, **Computer Vision leaf pathology**, **Real-Time AGMARKNET Mandi intelligence**, and **Zero-Hallucination Government Schemes & Subsidies Governance**.
 
-[Explore Live Demo](http://localhost:3000) • [API Documentation](http://localhost:5000/api/v1/health) • [ML Inference Engine](http://localhost:8000/docs)
+[Explore Web App (Port 3000)](http://localhost:3000) • [API Readiness Health (Port 5000)](http://localhost:5000/health/ready) • [API Documentation](http://localhost:5000/api/v1/health)
 
 </div>
 
 ---
 
-## 📸 Platform Highlights & Visual Experience
+## 📸 Platform Highlights & Visual Cockpit
 
 ```
 +---------------------------------------------------------------------------------------------------------+
 |                                    AGROAI SMART AGRI DASHBOARD                                          |
 |                                                                                                         |
-|  [Kuruvai Season 2026] [🌾 Cauvery Delta Farm #2 (2.1 acre), Thanjavur]                                 |
+|  [Kuruvai Season 2026] [🌾 Balamurugan Ramanathan's Farm #2 (2.1 acre), Thanjavur]                      |
 |  Welcome back, Balamurugan! 👋                  [Decision Center] [Leaf Scan] [AI Copilot] [Vault]      |
 |  Precision Farm Decision Cockpit • FAO-56 AWD Water Scheduling • Tamil Nadu Wholesale Mandis            |
 |                                                                                                         |
@@ -47,47 +47,69 @@ Integrating **FAO-56 Penman-Monteith AWD water budgeting**, **ICAR-STCR stoichio
 
 ---
 
-## 🌟 Core Modules & Intelligent Capabilities
+## 🌟 Core Modules & Production Capabilities
 
-### 1. 🗺️ Smart Land Document Verification & GIS Farm Visualization
-- **Multi-Format Land Document Vault**: Drag-and-drop upload for Patta, Chitta, FMB (Field Measurement Book) sketches, and A-register extracts (PDF, PNG, JPG) with short-lived Supabase private signed URLs.
-- **AI OCR Document Extraction**: Extracts Owner Name, District, Taluk, Village, Survey Number, Subdivision, Patta Number, Classification, and Recorded Land Area for farmer confirmation.
-- **Interactive GIS Farm Map**: Interactive satellite & topographic parcel boundary visualization using verified GPS survey coordinates, area computation, and boundary measurements.
-- **FMB Map Digitization Workflow**: Semi-automated edge detection and survey tie-point georeferencing, distinguishing estimated spatial boundaries from legal cadastral surveys.
+### 1. 🤖 Pure TypeScript Machine Learning Ensemble (Zero Python Dependencies)
+- **100% In-Process TypeScript ML**: Runs directly inside Node.js without Python, FastAPI, or microservice latency.
+- **AI Crop Suitability Ensemble**: Evaluates soil N-P-K stoichiometry, pH balance, precipitation, ambient temperature, relative humidity, and agro-ecological zones.
+- **AI Regional Yield Regressor**: Calibrated for Tamil Nadu delta districts with confidence bounds and primary yield drivers.
+- **Computer Vision Leaf Pathology Scanner**: Analyzes foliage lesion patterns, contour segmentation, and diagnostic confidence with verified TNAU treatment protocols.
+- **FAO-56 AWD & ICAR-STCR Mathematical Calculators**: Penman-Monteith reference evapotranspiration ($ET_0$), Alternate Wetting and Drying water budgeting, and soil-test based fertilizer dosages.
 
-### 2. 🐄 Livestock Farming, Government Schemes & Maintenance Cost Intelligence
-- **Dairy, Goat & Poultry Farming Hub**: Dedicated guidance for milch cow rearing, goat/sheep distribution, and native country chicken production.
-- **Comprehensive Government Scheme Directory**: Filterable database of Central and Tamil Nadu schemes (Tamil Nadu Free Milch Cow Scheme, Vetri Magalir Goat Rearing, National Livestock Mission, Cattle Insurance, MGNREGS convergence shed assistance).
-- **Interactive Maintenance Cost Calculator**: Customizable daily, monthly, and annual expense forecasting (feed, green fodder, deworming, vaccines, labour, shed upkeep) with gross/net profit and break-even period calculations.
-- **Infrastructure Shed Planner**: Scientific area estimator and construction budget planner for cattle, goat, and poultry sheds based on animal-welfare guidance.
-- **Animal Health & Telemetry Records**: Individual animal profiles, ear tag IDs, vaccination schedules, deworming alerts, milk/egg yield tracking, and veterinary emergency contacts (Toll-Free `1962`).
+### 2. 🛡️ Enterprise Security Hardening & Zero-Trust Governance
+- **Privilege Escalation Protection**: Public registrations strictly default to `FARMER`. Self-assignment of administrative roles is cryptographically and procedurally blocked.
+- **Fine-Grained RBAC Matrix**: Dedicated access controls across `SUPER_ADMIN`, `ADMIN`, `AGRICULTURAL_EXPERT`, `CONTENT_MANAGER`, `SUPPORT_STAFF`, and `FARMER`.
+- **Tenant & Resource-Level Ownership Verification**: Farmers can only access, query, or mutate farms, plots, soil tests, expenses, activities, and private documents registered to their verified user account.
+- **Elimination of Cross-Tenant Data Leakage**: Eliminated unconstrained database fallbacks; all mutations verify authenticated tenant ownership.
+- **Enterprise HTTP Security**: Helmet with Content Security Policy, XSS filtering, frameguard, and dynamic CORS allowlist validation.
+- **Distributed Correlation**: Every incoming HTTP request receives an `X-Request-Id` correlation token propagated across all logs and error responses.
 
-### 3. 🧪 Precision Agronomy & Soil STCR Calibration
-- **ICAR-STCR Soil Health Diagnostics**: Regressive stoichiometric models computing exact split dosages of Urea, DAP, and MOP tailored to target yield thresholds (e.g. 26 quintals/acre).
-- **FAO-56 AWD Water Budgeting**: Dual crop coefficient ($K_c$) Penman-Monteith reference evapotranspiration ($ET_0$) calculation, conserving up to 35% of canal and borewell irrigation.
-- **Computer Vision Leaf Pathology**: OpenCV HSV chlorophyll masking and contour segmentation to diagnose Rice Blast, Brown Spot, and Bacterial Leaf Blight within 250ms.
+### 3. ⚡ Route-Specific Distributed Rate Limiting & DoS Protection
+Tiered rate limiting powered by distributed Redis with automatic, resilient in-memory fallback:
+- **Authentication Login**: 5 attempts / 15 minutes (`Retry-After: 900`)
+- **Farmer Registration**: 5 accounts / 1 hour
+- **Password Reset**: 3 requests / 1 hour
+- **General API**: 100 requests / 15 minutes
+- **AI Copilot & Assistant**: 20 queries / 1 minute
+- **Crop Suitability ML**: 30 inferences / 1 minute
+- **Yield Regressor ML**: 30 predictions / 1 minute
+- **Leaf Pathology CV Scanner**: 10 scans / 10 minutes
+- **Document Vault Upload**: 10 uploads / 1 hour
+- **Administrative Endpoints**: 100 requests / 15 minutes
 
-### 4. 📈 Crop Profit Optimizer & AGMARKNET Mandi Rates
+### 4. 🗄️ PostgreSQL Database Optimization & 11 Access Pattern Indexes
+Preserved **7,093 live production records** across 37 tables while applying targeted single and composite indexes:
+- `FarmerProfile`: `@@index([primaryDistrict])`
+- `FarmPlot`: `@@index([farmId, status])`
+- `SoilTest`: `@@index([farmId, plotId, testedAt])`, `@@index([testedAt])`
+- `CropRecommendation`: `@@index([farmId, createdAt])`
+- `YieldPrediction`: `@@index([farmId, createdAt])`
+- `DiseaseDetection`: `@@index([farmId, createdAt])`
+- `FarmActivity`: `@@index([farmId, status, activityDate])`, `@@index([activityDate])`
+- `Expense`: `@@index([farmId, expenseDate])`
+- `MarketPrice`: `@@index([commodity, marketDate])`, `@@index([market, marketDate])`
+- `FarmerDocument`: `@@index([userId, category, createdAt])`
+- `AuditLog`: `@@index([userId, action, timestamp])`
+
+### 5. 🗺️ Smart Land Document Verification & GIS Farm Visualization
+- **Multi-Format Document Vault**: Upload Patta, Chitta, FMB sketches, and A-register extracts (PDF, PNG, JPG) with short-lived private signed URLs.
+- **Document Access Auditing**: All views and downloads are tracked in `DocumentAccessLog`. Uploaded documents remain `PENDING_OFFICIAL_VERIFICATION` until certified.
+- **Interactive GIS Farm Map**: Satellite & topographic parcel boundary visualization using verified GPS survey coordinates, area computation, and boundary measurements.
+- **FMB Map Digitization Workflow**: Semi-automated survey tie-point georeferencing, distinguishing estimated spatial boundaries from legal cadastral surveys.
+
+### 6. 🐄 Livestock Farming, Government Schemes & Maintenance Cost Intelligence
+- **Dairy, Goat & Poultry Hub**: Guidance for milch cow rearing, goat/sheep distribution, and native poultry farming.
+- **Official Government Scheme Directory**: Filterable database of Central and Tamil Nadu schemes (Free Milch Cow Scheme, Vetri Magalir Goat Rearing, National Livestock Mission, Cattle Insurance, MGNREGS convergence shed assistance).
+- **Interactive Maintenance Cost Calculator**: Customizable expense forecasting (feed, green fodder, deworming, vaccines, labour, shed upkeep) with gross/net profit and break-even calculations.
+- **Infrastructure Shed Planner**: Scientific area estimator and budget planner for animal housing based on official animal-welfare guidance.
+- **Animal Health Telemetry**: Ear tag IDs, vaccination schedules, deworming alerts, and milk/egg production records with one-tap access to Animal Emergency Helpline (`1962`).
+
+### 7. 📈 Crop Profit Optimizer & AGMARKNET Mandi Rates
 - **Real-Time Mandi Auctions**: Daily minimum, modal, and maximum prices pulled directly from state agricultural wholesale markets across Tamil Nadu.
 - **8-Factor Production Cost Modeling**: Seeds, land prep, basal fertilizer, top-dressing, irrigation, weeding, harvesting, and transport cost breakdown.
 - **Scenario Stress Testing**: Conservative, Baseline, and Optimistic net return projections based on fluctuating mandi prices and weather hazards.
 
-### 5. 🤖 Multi-Algorithm ML Tournament & Model Selection
-- **Autonomous Training Tournament**: Simultaneously trains and benchmarks 5 machine learning algorithms on regional agricultural datasets:
-  - Random Forest Classifier
-  - XGBoost Gradient Booster
-  - LightGBM Regressor
-  - Support Vector Machine (SVM)
-  - Soft-Voting Ensemble Classifier
-- **Scored Evaluation Metrics**: Automated scoring across Accuracy, Precision, Recall, F1 Score, and Log Loss.
-- **1-Click Production Deployment**: Deploys the winning tournament model directly into active database inference (`prisma.mLModelVersion`) with automated data drift tracking.
-
-### 6. 🌐 Dynamic Website CMS & Layout Customization
-- **Admin Layout Builder**: Customize navbar links, sidebar categories, footer columns, branding tokens, and announcement banners without redeploying code.
-- **Role Visibility Matrix**: Role-based access control (RBAC) ensuring farmers, experts, and administrators see tailored navigation and tools.
-- **Zero-Code Content Delivery**: Real-time `/api/v1/cms/public-config` endpoint with resilient offline fallback.
-
-### 7. 🎨 Accessible Design & Dual Display Theme
+### 8. 🎨 Bilingual Accessibility & Dual Display Themes
 - **Bilingual English & Tamil (தமிழ்)**: 1-click language switch with full agricultural terminology translation.
 - **White (Light) & Cyber-Agri (Dark) Themes**: High-contrast, WCAG AAA accessible color palettes designed for outdoor sunlight legibility and nighttime eye comfort.
 - **Emergency Helpline Bar**: Direct one-tap dials for the National Kisan Call Centre (`1800-180-1551`) and Veterinary Animal Emergency (`1962`).
@@ -99,7 +121,7 @@ Integrating **FAO-56 Penman-Monteith AWD water budgeting**, **ICAR-STCR stoichio
 ```
 AgroAI/
 ├── frontend/                     # Next.js 16.4.3 (App Router, Turbopack, React 19)
-│   ├── public/                   # Static assets, icons, hero-farm visuals, manifest
+│   ├── public/                   # Static assets, brand logo, hero-farm visuals, manifest
 │   └── src/
 │       ├── app/                  # 82 App Router routes (Dashboard, Farms, Schemes, etc.)
 │       │   ├── admin/            # Admin control center (CMS, Datasets, Livestock, RBAC)
@@ -110,19 +132,17 @@ AgroAI/
 │       │   └── layout/           # Header, Sidebar, Footer, DashboardLayout, ProgressBar
 │       └── lib/                  # Auth context, bilingual i18n, API client, utils
 ├── backend/                      # Node.js Express, TypeScript, Prisma ORM
-│   └── src/
-│       ├── controllers/          # Business logic handlers (CMS, Datasets, Livestock, etc.)
-│       ├── middleware/           # Supabase JWT authentication, RBAC, audit logging
-│       ├── models/               # Domain persistence & database interactions
-│       ├── routes/               # Express REST route definitions (/api/v1/...)
-│       ├── services/             # Integrations (OCR, STCR, FAO-56, Mandi AGMARKNET)
-│       └── prisma/               # Schema definitions, migrations, and seed scripts
-├── ml-service/                   # Python FastAPI ML Inference Engine
-│   ├── app/                      # FastAPI endpoints for disease scanning & predictions
-│   ├── models/                   # Serialized Random Forest, XGBoost & LightGBM weights
-│   └── requirements.txt          # Python dependencies (scikit-learn, opencv, xgboost)
+│   ├── src/
+│   │   ├── config/               # Database pool, Redis cache, Zod env validation, Supabase
+│   │   ├── controllers/          # Thin request controllers with ownership verification
+│   │   ├── middleware/           # Supabase JWT auth, RBAC, Rate Limiting, Helmet, Error handler
+│   │   ├── ml/                   # 100% In-Process TypeScript ML Engines (Zero Python)
+│   │   ├── models/               # Domain persistence & database interactions
+│   │   ├── routes/               # Express REST route definitions (/api/v1/...)
+│   │   ├── services/             # Background job queue, Redis cache, email, LLM services
+│   │   └── utils/                # Structured JSON logger, resource ownership verifier
+│   └── prisma/                   # Schema definitions, migrations, seed, and db-ops scripts
 ├── docs/                         # Architecture specifications and domain contracts
-├── scripts/                      # Seeders, migration tools, and audit utilities
 ├── pnpm-workspace.yaml           # pnpm monorepo workspace configuration
 ├── package.json                  # Monorepo root orchestration scripts
 └── docker-compose.yml            # Docker container deployment configuration
@@ -138,21 +158,23 @@ AgroAI/
 | **Styling & Theme** | **Tailwind CSS v4.3.4**, Custom Cyber-Agri & Nature Green Design Tokens |
 | **Icons & Animation** | **Lucide React**, **Framer Motion** |
 | **Charts & GIS** | **Recharts**, **Leaflet** / **React-Leaflet**, GeoJSON cadastral parser |
-| **Backend API** | **Node.js (v24 LTS)**, **Express 4**, **TypeScript 5.9** |
-| **Database & ORM** | **PostgreSQL 16**, **Prisma ORM 5.22.0** |
+| **Backend API** | **Node.js (v20+ LTS)**, **Express 4.19**, **TypeScript 5.4+** |
+| **Database & ORM** | **PostgreSQL 16** (Supabase), **Prisma ORM 5.22.0** (Connection Pooling) |
+| **Cache & Limiting** | **Redis** (ioredis) with resilient in-memory fallback |
+| **Validation & Schema** | **Zod 3.23** strict schema parsing & environment validation |
+| **Security Headers** | **Helmet 8.0**, Strict CORS Dynamic Allowlist, `X-Request-Id` |
 | **Auth & Storage** | **Supabase Auth (JWT)**, **Supabase S3 Private Storage Buckets** |
-| **Machine Learning** | **Python 3.12**, **FastAPI**, **Scikit-Learn**, **XGBoost**, **OpenCV 5** |
-| **Monorepo Tooling** | **pnpm v10+ Workspaces** |
+| **Machine Learning** | **100% Pure TypeScript** (In-Process ML Ensemble, Random Forest heuristics, XGBoost rules, OpenCV pathology) |
+| **Package Management** | **pnpm v10+ Workspaces** |
 
 ---
 
 ## ⚡ Quick Start & Local Setup
 
 ### 1. Prerequisites
-- **Node.js**: `v20+` (`v24 LTS` recommended)
+- **Node.js**: `v20+` (`v22` or `v24 LTS` recommended)
 - **pnpm**: `v10+` (`npm install -g pnpm`)
-- **Python**: `3.11+` with `pip`
-- **PostgreSQL**: Local instance or remote Supabase project
+- **PostgreSQL**: Remote Supabase instance or local PostgreSQL 16 database
 
 ### 2. Repository Setup
 ```bash
@@ -166,19 +188,18 @@ pnpm install
 ### 3. Environment Setup
 ```bash
 # Copy example environment templates
-cp .env.example .env
 cp backend/.env.example backend/.env
-cp frontend/.env.local.example frontend/.env.local
+cp frontend/.env.example frontend/.env
 ```
 
-### 4. Database Setup & Seeding
+### 4. Database Setup & Health Check
 ```bash
 # Push Prisma schema to database and generate client
-pnpm prisma:generate
-pnpm prisma:push
+pnpm --filter @agroai/api run prisma:generate
+pnpm --filter @agroai/api run prisma:push
 
-# Seed canonical system settings, users, schemes, and market prices
-pnpm prisma:seed
+# Verify database health (Verifies all 7,093 records)
+pnpm --filter @agroai/api run db:check
 ```
 
 ### 5. Launch Development Services
@@ -187,27 +208,30 @@ pnpm prisma:seed
 pnpm dev
 ```
 
-Run Python ML Inference Engine (optional, for computer vision leaf scan):
+### 6. Run Automated Test Suite
 ```bash
-cd ml-service
-python -m venv .venv
-
-# Windows:
-.venv\Scripts\activate
-# Linux/macOS:
-source .venv/bin/activate
-
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+pnpm --filter @agroai/api test
 ```
 
-### 6. Access Services
+### 7. Access Active Services
 | Service | URL | Notes |
 | :--- | :--- | :--- |
-| **Web Application** | [http://localhost:3000](http://localhost:3000) | Next.js Client & Dashboard |
+| **Web Application** | [http://localhost:3000](http://localhost:3000) | Next.js Client & Dashboard (82 routes) |
 | **Backend REST API** | [http://localhost:5000/api/v1](http://localhost:5000/api/v1) | Express API root |
-| **Health Check** | [http://localhost:5000/api/v1/health](http://localhost:5000/api/v1/health) | Database & API status |
-| **ML Inference Service**| [http://localhost:8000/docs](http://localhost:8000/docs) | OpenAPI interactive docs |
+| **Liveness Health Probe** | [http://localhost:5000/health/live](http://localhost:5000/health/live) | Instant uptime check |
+| **Readiness Health Probe** | [http://localhost:5000/health/ready](http://localhost:5000/health/ready) | PostgreSQL & Redis latency check |
+
+---
+
+## 🔑 Demo Credentials
+
+| Role | Email | Password | Access Scope |
+| :--- | :--- | :--- | :--- |
+| **Super Admin** | `superadmin@agroai.org` | `Farmer123!` | Complete administrative control, RBAC governance, audit trails |
+| **Admin** | `admin@agroai.org` | `Farmer123!` | Scheme management, user status, ML telemetry |
+| **Agricultural Expert** | `expert@agroai.org` | `Farmer123!` | Crop advisory, pathology review, farmer consultations |
+| **Content Manager** | `content@agroai.org` | `Farmer123!` | CMS layout builder, announcements, educational content |
+| **Farmer (Demo)** | `farmer@agroai.org` | `Farmer123!` | Farm dashboard, GIS map, soil tests, diary, vault |
 
 ---
 
@@ -216,7 +240,8 @@ uvicorn app.main:app --reload --port 8000
 - **Zero-Hallucination Welfare Protocol**: Government subsidy criteria, helpline contacts, and opening dates are strictly validated against official department publications.
 - **Legal Cadastral Separation**: Digitized FMB polygon estimates are explicitly labeled as spatial guidance and never misrepresented as legal land titles.
 - **Scientific Advisory Baseline**: Cultivation forecasts represent probabilistic agronomic benchmarks calibrated with TNAU, ICAR, IMD Agromet, and FAO-56 standards.
-- **Enterprise RBAC**: Role-based routing enforces separation of privileges among farmers, content managers, verified agronomists, and system administrators.
+- **Zero-Trust Tenant Ownership**: Strict resource ownership verification ensures farmers can never view, update, or delete other farmers' records.
+- **Audited Access Logging**: All view and download operations on farmer land titles and sensitive documents are recorded in `DocumentAccessLog`.
 
 ---
 

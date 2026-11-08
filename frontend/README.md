@@ -7,6 +7,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.3.4-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Turbopack](https://img.shields.io/badge/Turbopack-Ready-blueviolet?style=flat-square)](https://turbo.build/pack)
 [![Routes](https://img.shields.io/badge/App_Routes-82_Pages-168653?style=flat-square)](https://nextjs.org/docs/app)
+[![WCAG](https://img.shields.io/badge/WCAG_2.1-AAA_Accessible-success?style=flat-square)](https://www.w3.org/WAI/standards-guidelines/wcag/)
 
 </div>
 
@@ -29,11 +30,11 @@ Modern, accessible, bilingual (English & Tamil) Agricultural Decision Support Sa
 - **Animal Health Telemetry** (`/livestock/health`): Ear tag IDs, vaccination schedules, deworming alerts, and milk/egg production records.
 
 ### 3. 📈 Crop Profit Optimizer & AGMARKNET Rates (`/profit-optimizer`, `/market`)
-- Real-time Mandi market rates, price trends, and best market locator.
+- Real-time Mandi market rates, price trends, and best market locator across Tamil Nadu.
 - 8-factor crop production cost modeling and net profit margin analysis under Conservative, Baseline, and Optimistic scenarios.
 
 ### 4. 🧪 Agronomic Intelligence Suite
-- **Crop Recommendation** (`/crop-recommendation`): ML ensemble model evaluating N, P, K, soil pH, temperature, humidity, and rainfall.
+- **Crop Recommendation** (`/crop-recommendation`): In-process ML ensemble model evaluating N, P, K, soil pH, temperature, humidity, and rainfall.
 - **Leaf Disease Scanner** (`/disease-detection`): Computer vision diagnosis isolating healthy vs infected tissue with verified TNAU treatment protocols.
 - **Soil Health & STCR** (`/soil-analysis`): ICAR-STCR stoichiometric fertilizer dosage equations for targeted yield thresholds.
 - **AWD Smart Water Scheduling** (`/water-management`): FAO-56 dual crop coefficient Penman-Monteith water budgeting.
@@ -58,8 +59,10 @@ Modern, accessible, bilingual (English & Tamil) Agricultural Decision Support Sa
 frontend/
 ├── public/                     # Static assets, brand logo, hero-farm visuals, manifest
 │   ├── hero-farm.jpg           # Cauvery Delta paddy sunrise landscape
+│   ├── hero-farm.webp          # Optimized WebP hero backdrop
 │   ├── logo.png                # AgroAI custom brand logo
 │   ├── favicon.ico             # Multi-size browser favicon
+│   ├── icon.png                # App icon
 │   └── manifest.json           # PWA progressive web app configuration
 ├── src/
 │   ├── app/                    # 82 Next.js App Router pages
@@ -88,7 +91,10 @@ cd frontend
 # Run development server with Turbopack (Port 3000)
 pnpm dev
 
-# Run TypeScript type-checking and production build
+# Type-check TypeScript codebase
+pnpm typecheck
+
+# Run production build
 pnpm build
 
 # Start production server
@@ -100,12 +106,11 @@ pnpm lint
 
 ---
 
-## 🎨 Color Palette Tokens
+## 🔑 Demo Access & Testing
 
-- **Forest Dark**: `#0B1F17` (Default dark background)
-- **Nature Green**: `#16A34A` (Primary agri brand accent)
-- **Cyber Emerald**: `#00F5A0` (Vibrant telemetry highlights)
-- **Fresh Lime**: `#D9F99D` (Status badges & indicators)
-- **Soft White**: `#F8FAF5` (Light mode background)
-- **Harvest Gold**: `#EAB308` (Financials & alert highlights)
-- **Water Blue**: `#0EA5E9` (FAO-56 AWD irrigation metrics)
+The web application connects seamlessly to the backend API on port 5000. You can log in using any of the verified demo accounts:
+- **Super Admin**: `superadmin@agroai.org` / `Farmer123!`
+- **Admin**: `admin@agroai.org` / `Farmer123!`
+- **Farmer**: `farmer@agroai.org` / `Farmer123!`
+- **Expert**: `expert@agroai.org` / `Farmer123!`
+- **Content Manager**: `content@agroai.org` / `Farmer123!`
