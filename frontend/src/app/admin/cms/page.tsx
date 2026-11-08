@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { AdminControlCenterHeader } from "@/components/admin/AdminControlCenterHeader";
 import { apiRequest } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import {
@@ -172,6 +173,23 @@ export default function WebsiteCustomizationCMSPage() {
     }
   };
 
+  const handleResetToDefault = async () => {
+    if (!confirm("Are you sure you want to reset all CMS and layout customization to the canonical AgroAI defaults?")) return;
+    try {
+      setLoading(true);
+      const res = await apiRequest<any>("/admin/cms/reset-default", { method: "POST" });
+      setConfig(res.config);
+      setDraft(JSON.parse(JSON.stringify(res.config)));
+      setMessage(res.message || "Reset to defaults successfully applied.");
+      await loadCMSData();
+      setTimeout(() => setMessage(null), 3000);
+    } catch (err: any) {
+      alert(err.message || "Failed to reset to default layout");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   if (loading || !draft) {
     return (
       <DashboardLayout>
@@ -194,6 +212,8 @@ export default function WebsiteCustomizationCMSPage() {
   return (
     <DashboardLayout>
       <div className="space-y-6 pb-20">
+        <AdminControlCenterHeader activeTab="cms" />
+
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
           <div>
@@ -220,6 +240,15 @@ export default function WebsiteCustomizationCMSPage() {
             >
               <Eye className="w-4 h-4" />
               {previewMode ? "Exit Preview" : "Live Preview"}
+            </button>
+
+            <button
+              onClick={handleResetToDefault}
+              className="px-3.5 py-2 text-xs font-bold rounded-xl bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-white hover:border-amber-500/60 flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Reset all navigation & layout to default AgroAI structure"
+            >
+              <RotateCcw className="w-4 h-4 text-amber-400" />
+              <span>Reset Defaults</span>
             </button>
 
             <button

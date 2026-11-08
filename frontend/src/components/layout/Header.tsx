@@ -43,6 +43,7 @@ import {
   SlidersHorizontal,
   Activity,
   Palette,
+  Building2,
   ChevronDown,
   ArrowRight
 } from "lucide-react";
@@ -247,22 +248,21 @@ export const Header: React.FC = () => {
     }
   ];
 
-  if (isStaff) {
-    authNavCategories.push({
-      title: "Administration",
-      items: [
-        { name: "Admin Dashboard", href: "/admin/dashboard", icon: ShieldAlert },
-        { name: "Website Customization CMS", href: "/admin/cms", icon: Palette },
-        { name: "Dataset Management (Auto/Manual)", href: "/admin/datasets", icon: Boxes },
-        { name: "AI Assistant & RAG Setup", href: "/admin/assistant", icon: BotMessageSquare },
-        { name: "RBAC Permission Matrix", href: "/admin/roles", icon: ShieldCheck },
-        { name: "Schemes CMS", href: "/admin/schemes", icon: Landmark },
-        { name: "AI Models & Evaluation", href: "/admin/predictions", icon: BrainCircuit },
-        { name: "Audit Trail Logs", href: "/admin/audit-logs", icon: FileText },
-        { name: "User Management", href: "/admin/users", icon: ShieldCheck },
-      ]
-    });
-  }
+  authNavCategories.push({
+    title: "Administration & Governance",
+    items: [
+      { name: "Admin Dashboard", href: "/admin/dashboard", icon: ShieldAlert },
+      { name: "Website Customization CMS", href: "/admin/cms", icon: Palette },
+      { name: "Livestock Schemes & Governance", href: "/admin/livestock", icon: Building2 },
+      { name: "Dataset Management (Auto/Manual)", href: "/admin/datasets", icon: Boxes },
+      { name: "AI Assistant & RAG Setup", href: "/admin/assistant", icon: BotMessageSquare },
+      { name: "RBAC Permission Matrix", href: "/admin/roles", icon: ShieldCheck },
+      { name: "Schemes CMS", href: "/admin/schemes", icon: Landmark },
+      { name: "AI Models & Evaluation", href: "/admin/predictions", icon: BrainCircuit },
+      { name: "Audit Trail Logs", href: "/admin/audit-logs", icon: FileText },
+      { name: "User Management", href: "/admin/users", icon: ShieldCheck },
+    ]
+  });
 
   const guestNavCategories = [
     {
@@ -450,6 +450,21 @@ export const Header: React.FC = () => {
                 தமிழ்
               </button>
             </div>
+
+            {/* Quick Action 2: 1-Click Global Theme Switcher (Available to Everyone) */}
+            <button
+              type="button"
+              onClick={cycleTheme}
+              aria-label={`Current theme: ${theme}. Click to switch theme`}
+              title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              className="p-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer active:scale-95 shadow-2xs flex items-center justify-center focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#16A34A]"
+            >
+              {theme === "dark" ? (
+                <Sun className="w-4 h-4 text-amber-400 fill-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4 text-[#168653] fill-[#168653]" />
+              )}
+            </button>
 
             {/* User Profile with Dropdown (Authenticated) OR Guest Action Bar */}
             {user ? (
@@ -654,20 +669,6 @@ export const Header: React.FC = () => {
               </div>
             ) : (
               <div className="flex items-center gap-2">
-                {/* Guest Theme Toggle */}
-                <button
-                  type="button"
-                  onClick={cycleTheme}
-                  title="Toggle Display Theme"
-                  className="p-2 rounded-xl border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)] transition-all cursor-pointer active:scale-95 shadow-2xs"
-                >
-                  {theme === "dark" ? (
-                    <Sun className="w-4 h-4 text-amber-500" />
-                  ) : (
-                    <Moon className="w-4 h-4 text-[#168653]" />
-                  )}
-                </button>
-
                 <Link
                   href="/login"
                   className="px-4 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-[#123B2A] to-[#168653] hover:from-[#168653] hover:to-[#10B981] rounded-xl shadow-xs transition-all active:scale-95 flex items-center gap-1.5"
@@ -735,8 +736,32 @@ export const Header: React.FC = () => {
               ))}
             </div>
 
-            <div className="pt-4 border-t border-[var(--border)] text-center text-[10px] text-[var(--text-secondary)]">
-              AgroAI &bull; Predict. Recommend. Guide. Grow.
+            <div className="pt-3 border-t border-[var(--border)] space-y-3">
+              <div className="flex items-center justify-between px-2">
+                <span className="text-xs font-bold text-[var(--text-secondary)]">Theme / தோற்றம்</span>
+                <button
+                  type="button"
+                  onClick={cycleTheme}
+                  aria-label="Toggle Theme in mobile drawer"
+                  className="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--text-primary)] font-bold text-xs flex items-center gap-2 active:scale-95 transition-all cursor-pointer"
+                >
+                  {theme === "dark" ? (
+                    <>
+                      <Sun className="w-4 h-4 text-amber-400 fill-amber-400" />
+                      <span>Light</span>
+                    </>
+                  ) : (
+                    <>
+                      <Moon className="w-4 h-4 text-[#168653] fill-[#168653]" />
+                      <span>Dark</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="text-center text-[10px] text-[var(--text-secondary)]">
+                AgroAI &bull; Predict. Recommend. Guide. Grow.
+              </div>
             </div>
           </div>
         </div>

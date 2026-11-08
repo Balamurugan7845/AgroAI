@@ -126,10 +126,13 @@ export class AuthService {
       throw new Error('Full name is required (at least 2 characters).');
     }
 
+    // Security Hardening: Public registrations cannot self-elevate to administrative roles
     let userRole: RoleEnum = RoleEnum.FARMER;
-    const rawRole = (dto.role || '').toUpperCase().replace(/[\s-]/g, '_');
-    if (rawRole && Object.values(RoleEnum).includes(rawRole as RoleEnum)) {
-      userRole = rawRole as RoleEnum;
+    const requestedRole = (dto.role || '').toUpperCase().replace(/[\s-]/g, '_');
+    if (requestedRole === RoleEnum.EXPERT) {
+      userRole = RoleEnum.EXPERT;
+    } else {
+      userRole = RoleEnum.FARMER;
     }
 
     const existing = await prisma.user.findUnique({ where: { email } });

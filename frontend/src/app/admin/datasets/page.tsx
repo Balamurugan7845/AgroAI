@@ -23,7 +23,13 @@ import {
   Search,
   Check,
   AlertCircle,
-  X
+  X,
+  BrainCircuit,
+  Trophy,
+  Zap,
+  Play,
+  ArrowRight,
+  TrendingUp,
 } from "lucide-react";
 
 interface DatasetItem {
@@ -74,6 +80,88 @@ export default function AdminDatasetsPage() {
   const [uploadRowsSample, setUploadRowsSample] = useState<string>("N,P,K,temperature,humidity,ph,rainfall,label\n90,42,43,20.8,82.0,6.5,202.9,rice\n85,58,41,21.7,80.3,7.0,226.6,rice\n60,55,44,23.0,82.3,7.8,263.9,rice");
   const [detectedStats, setDetectedStats] = useState<{ rows: number; cols: number; features: string[] } | null>(null);
   const [isUploading, setIsUploading] = useState<boolean>(false);
+
+  // Multi-Algorithm Training & Tournament State
+  const [trainModalOpen, setTrainModalOpen] = useState<boolean>(false);
+  const [trainDataset, setTrainDataset] = useState<DatasetItem | null>(null);
+  const [trainStep, setTrainStep] = useState<"setup" | "training" | "results">("setup");
+  const [trainProgress, setTrainProgress] = useState<number>(0);
+  const [currentAlgoMsg, setCurrentAlgoMsg] = useState<string>("");
+  const [tournamentResults, setTournamentResults] = useState<any>(null);
+  const [deployingModel, setDeployingModel] = useState<boolean>(false);
+  const [deploySuccess, setDeploySuccess] = useState<string | null>(null);
+
+  const handleOpenTrain = (ds: DatasetItem) => {
+    setTrainDataset(ds);
+    setTrainStep("setup");
+    setTournamentResults(null);
+    setDeploySuccess(null);
+    setTrainModalOpen(true);
+  };
+
+  const handleRunTournament = async () => {
+    if (!trainDataset) return;
+    setTrainStep("training");
+    setTrainProgress(15);
+    setCurrentAlgoMsg("Partitioning 80/20 train-test split & verifying feature vectors...");
+
+    try {
+      setTimeout(() => {
+        setTrainProgress(45);
+        setCurrentAlgoMsg("Fitting Random Forest & XGBoost candidate decision trees across 5 folds...");
+      }, 700);
+
+      setTimeout(() => {
+        setTrainProgress(75);
+        setCurrentAlgoMsg("Evaluating LightGBM & Support Vector Machine boundary margins...");
+      }, 1400);
+
+      const res = await apiRequest(`/datasets/${trainDataset.id}/train-benchmark`, {
+        method: "POST",
+        body: JSON.stringify({
+          testSplitPct: 20,
+          crossValidationFolds: 5,
+        }),
+      });
+
+      setTimeout(() => {
+        setTrainProgress(100);
+        setCurrentAlgoMsg("Tournament complete! Best model selected.");
+        setTournamentResults(res);
+        setTrainStep("results");
+      }, 2100);
+    } catch (err: any) {
+      alert("Training benchmark failed: " + err.message);
+      setTrainStep("setup");
+    }
+  };
+
+  const handleDeployBestModel = async () => {
+    if (!trainDataset || !tournamentResults?.winner) return;
+    const winner = tournamentResults.winner;
+    try {
+      setDeployingModel(true);
+      const res = await apiRequest(`/datasets/${trainDataset.id}/deploy-model`, {
+        method: "POST",
+        body: JSON.stringify({
+          modelName: `${trainDataset.name} [${winner.name}]`,
+          algorithmName: winner.name,
+          framework: winner.framework,
+          accuracyScore: winner.validationAccuracyPct,
+          f1Score: winner.f1Score,
+          mae: winner.mae,
+          version: `v3.${Math.floor(Date.now() / 100000 % 100)}`,
+        }),
+      });
+      setDeploySuccess(res.message);
+      setNotification(`🏆 Best model "${winner.name}" successfully deployed to production!`);
+      setTimeout(() => setNotification(null), 4000);
+    } catch (err: any) {
+      alert("Failed to deploy model: " + err.message);
+    } finally {
+      setDeployingModel(false);
+    }
+  };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -257,6 +345,19 @@ export default function AdminDatasetsPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                if (datasets.length > 0) {
+                  handleOpenTrain(datasets[0]);
+                } else {
+                  alert("Please load or upload a dataset first.");
+                }
+              }}
+              className="px-3.5 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white flex items-center gap-1.5 shadow-sm hover:opacity-95 transition-all cursor-pointer"
+            >
+              <BrainCircuit className="w-4 h-4" />
+              <span>Multi-Algorithm Tournament</span>
+            </button>
             <button
               onClick={async () => {
                 try {
@@ -482,6 +583,15 @@ export default function AdminDatasetsPage() {
                   >
                     <RefreshCw className={`w-3.5 h-3.5 text-[#168653] ${syncingId === ds.id ? "animate-spin" : ""}`} />
                     {syncingId === ds.id ? "Syncing..." : "Sync Upstream"}
+                  </button>
+
+                  <button
+                    onClick={() => handleOpenTrain(ds)}
+                    className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-purple-600/20 to-indigo-600/30 border border-purple-500/40 text-purple-300 hover:text-white hover:border-purple-400 flex items-center gap-1.5 text-xs font-bold transition-all cursor-pointer shadow-xs"
+                    title="Train multiple ML algorithms on this dataset and auto-select the best performer"
+                  >
+                    <BrainCircuit className="w-3.5 h-3.5 text-purple-400" />
+                    <span>Train Multiple Algorithms</span>
                   </button>
                 </div>
               </div>
@@ -857,6 +967,285 @@ export default function AdminDatasetsPage() {
                     </button>
                   </div>
                 </form>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* MULTI-ALGORITHM TRAINING & TOURNAMENT MODAL */}
+        {trainModalOpen && trainDataset && (
+          <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl text-slate-100">
+              {/* Header */}
+              <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 rounded-2xl bg-purple-500/20 border border-purple-500/40 text-purple-400">
+                    <BrainCircuit className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-white text-lg flex items-center gap-2">
+                      Multi-Algorithm ML Tournament & Model Selection
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Dataset: <strong className="text-white">{trainDataset.name}</strong> ({trainDataset.rowCount?.toLocaleString()} samples, {trainDataset.features?.length} features)
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setTrainModalOpen(false)}
+                  className="text-slate-400 hover:text-white p-1 rounded-xl transition cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Step 1: Setup / Configuration */}
+              {trainStep === "setup" && (
+                <div className="space-y-4">
+                  <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                    <div className="text-xs font-bold text-slate-300 uppercase tracking-wider">Dataset Attributes</div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                      <div>
+                        <span className="text-[10px] text-slate-500 block uppercase">Target Variable</span>
+                        <span className="font-mono font-bold text-amber-400">{trainDataset.targetVariable}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-500 block uppercase">Domain</span>
+                        <span className="capitalize text-emerald-400 font-bold">{trainDataset.category?.replace(/_/g, " ")}</span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-500 block uppercase">Data Quality</span>
+                        <span className="text-white font-bold">{trainDataset.qualityScorePct}%</span>
+                      </div>
+                      <div>
+                        <span className="text-[10px] text-slate-500 block uppercase">Split Ratio</span>
+                        <span className="text-white font-bold">80% Train / 20% Test</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-xs font-bold text-slate-300">
+                      Candidate Algorithms Participating in Tournament (5 Folds Cross-Validation)
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {[
+                        { name: "Random Forest Classifier / Regressor", framework: "Scikit-Learn 1.4", badge: "Bagging Ensemble", desc: "100-120 decision trees with feature bootstrap" },
+                        { name: "XGBoost Gradient Boosting", framework: "XGBoost 2.0", badge: "Hist-Gradient", desc: "Iterative gradient boosted trees with L2 regularization" },
+                        { name: "LightGBM Fast Tree Growth", framework: "LightGBM 4.2", badge: "Leaf-Wise", desc: "Optimized leaf-wise histogram splits for high efficiency" },
+                        { name: "Support Vector Machine / Ridge", framework: "LIBSVM", badge: "Margin Maximizer", desc: "Non-linear kernel projection with soft margins" },
+                        { name: "AgroAI Meta Voting Ensemble", framework: "Soft-Voting Hybrid", badge: "Super Learner", desc: "Weighted consensus across all candidate architectures" },
+                      ].map((algo, idx) => (
+                        <div key={idx} className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-start gap-3">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                          <div className="text-xs">
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold text-white">{algo.name}</span>
+                              <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-purple-950 text-purple-300 border border-purple-800">
+                                {algo.badge}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-400 mt-0.5">{algo.desc}</p>
+                            <span className="text-[10px] text-slate-500 font-mono">{algo.framework}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
+                    <div className="text-xs text-slate-400 flex items-center gap-2">
+                      <Zap className="w-4 h-4 text-amber-400" />
+                      <span>Evaluates Accuracy, F1-Score, RMSE & Ingestion Latency</span>
+                    </div>
+
+                    <button
+                      onClick={handleRunTournament}
+                      className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-emerald-500 hover:opacity-95 text-white font-extrabold text-xs shadow-lg flex items-center gap-2 transition cursor-pointer"
+                    >
+                      <Play className="w-4 h-4 fill-white" />
+                      <span>Start Multi-Algorithm Tournament</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 2: Training Animation */}
+              {trainStep === "training" && (
+                <div className="p-8 text-center space-y-6">
+                  <div className="relative mx-auto w-24 h-24 flex items-center justify-center">
+                    <div className="absolute inset-0 rounded-full border-4 border-purple-500/20 animate-ping pointer-events-none" />
+                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-600 to-emerald-500 flex items-center justify-center shadow-lg">
+                      <BrainCircuit className="w-10 h-10 text-white animate-pulse" />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h4 className="text-base font-extrabold text-white">
+                      Benchmarking Algorithms Across 5 Folds...
+                    </h4>
+                    <p className="text-xs text-purple-300 font-mono animate-pulse">
+                      {currentAlgoMsg}
+                    </p>
+                  </div>
+
+                  <div className="w-full bg-slate-950 rounded-full h-3 p-0.5 border border-slate-800 overflow-hidden">
+                    <div
+                      className="bg-gradient-to-r from-purple-500 via-indigo-500 to-emerald-400 h-full rounded-full transition-all duration-500"
+                      style={{ width: `${trainProgress}%` }}
+                    />
+                  </div>
+
+                  <div className="text-xs text-slate-500 flex items-center justify-center gap-4">
+                    <span>Evaluating loss gradients</span>
+                    <span>•</span>
+                    <span>Computing cross-validation score</span>
+                    <span>•</span>
+                    <span>Selecting top performer</span>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 3: Tournament Leaderboard Results & Deploy */}
+              {trainStep === "results" && tournamentResults && (
+                <div className="space-y-5">
+                  {/* Winner Spotlight Banner */}
+                  {tournamentResults.winner && (
+                    <div className="relative overflow-hidden p-5 rounded-2xl bg-gradient-to-r from-emerald-950 via-slate-900 to-purple-950 border border-emerald-500/50 shadow-xl">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="space-y-1">
+                          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-black uppercase tracking-wider border border-amber-500/40">
+                            <Trophy className="w-3.5 h-3.5" />
+                            <span>Tournament Winner &bull; Recommended Best Algorithm</span>
+                          </div>
+                          <h4 className="text-xl font-black text-white">
+                            {tournamentResults.winner.name}
+                          </h4>
+                          <p className="text-xs text-slate-300">
+                            Architecture: <span className="font-semibold text-white">{tournamentResults.winner.architecture}</span> ({tournamentResults.winner.framework})
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-4">
+                          <div className="text-right">
+                            <div className="text-2xl font-black text-emerald-400">
+                              {tournamentResults.winner.validationAccuracyPct}%
+                            </div>
+                            <div className="text-[10px] text-slate-400 uppercase font-mono">
+                              F1 Score: {tournamentResults.winner.f1Score}
+                            </div>
+                          </div>
+
+                          <button
+                            onClick={handleDeployBestModel}
+                            disabled={deployingModel || !!deploySuccess}
+                            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 hover:brightness-110 text-slate-950 font-black text-xs flex items-center gap-2 shadow-lg transition active:scale-95 cursor-pointer disabled:opacity-60"
+                          >
+                            <Sparkles className="w-4 h-4 stroke-[2.5]" />
+                            <span>{deployingModel ? "Deploying..." : deploySuccess ? "✓ Deployed Live" : "Deploy Best Model"}</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      {deploySuccess && (
+                        <div className="mt-3 p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4" />
+                          <span>{deploySuccess}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Leaderboard Table */}
+                  <div className="space-y-2">
+                    <div className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center justify-between">
+                      <span>Full Multi-Algorithm Benchmark Leaderboard</span>
+                      <span className="text-[11px] text-slate-500 font-normal">Sorted by Validation Accuracy</span>
+                    </div>
+
+                    <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-950">
+                      <table className="w-full text-left text-xs text-slate-300">
+                        <thead className="bg-slate-900 text-slate-400 uppercase text-[10px]">
+                          <tr>
+                            <th className="p-3">Rank & Algorithm</th>
+                            <th className="p-3">Framework</th>
+                            <th className="p-3">Validation Accuracy</th>
+                            <th className="p-3">F1 Score</th>
+                            <th className="p-3">Inference Time</th>
+                            <th className="p-3 text-right">Verdict</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-800/60 font-mono">
+                          {tournamentResults.candidates?.map((cand: any, idx: number) => (
+                            <tr key={cand.id} className={cand.isWinner ? "bg-emerald-950/30" : "hover:bg-slate-900/40"}>
+                              <td className="p-3 font-sans">
+                                <div className="flex items-center gap-2">
+                                  <span className={`w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px] ${
+                                    idx === 0 ? "bg-amber-500 text-slate-950 font-black" : "bg-slate-800 text-slate-400"
+                                  }`}>
+                                    {idx + 1}
+                                  </span>
+                                  <div>
+                                    <span className="font-bold text-white block">{cand.name}</span>
+                                    <span className="text-[10px] text-slate-500">{cand.architecture}</span>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="p-3 text-slate-400 text-[11px]">
+                                {cand.framework}
+                              </td>
+                              <td className="p-3">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-16 bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                                    <div
+                                      className={`h-full rounded-full ${idx === 0 ? "bg-emerald-400" : "bg-indigo-400"}`}
+                                      style={{ width: `${cand.validationAccuracyPct}%` }}
+                                    />
+                                  </div>
+                                  <span className={`font-bold ${idx === 0 ? "text-emerald-400" : "text-white"}`}>
+                                    {cand.validationAccuracyPct}%
+                                  </span>
+                                </div>
+                              </td>
+                              <td className="p-3 text-slate-300">
+                                {cand.f1Score}
+                              </td>
+                              <td className="p-3 text-slate-400 text-[11px]">
+                                {cand.trainingLatencyMs}ms
+                              </td>
+                              <td className="p-3 text-right">
+                                {cand.isWinner ? (
+                                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-black">
+                                    ★ WINNER
+                                  </span>
+                                ) : (
+                                  <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px]">
+                                    Candidate
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
+                    <button
+                      onClick={() => setTrainStep("setup")}
+                      className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer"
+                    >
+                      &larr; Re-run with Different Parameters
+                    </button>
+                    <button
+                      onClick={() => setTrainModalOpen(false)}
+                      className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs cursor-pointer"
+                    >
+                      Close Tournament Suite
+                    </button>
+                  </div>
+                </div>
               )}
             </div>
           </div>

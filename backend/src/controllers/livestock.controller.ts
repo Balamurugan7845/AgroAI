@@ -816,10 +816,203 @@ export class LivestockController {
     try {
       const adminKey = 'livestock_admin_applications';
       const setting = await prisma.systemSetting.findUnique({ where: { key: adminKey } });
-      const apps = (setting?.value as any[]) || [];
+      let apps = (setting?.value as any[]) || [];
+
+      if (!apps || apps.length === 0) {
+        apps = [
+          {
+            id: 'app-seed-01',
+            userId: 'usr-demo-01',
+            schemeId: 'sch-cow-01',
+            schemeCode: 'TN-FREE-COW-2026',
+            applicantName: 'Balamurugan Ramanathan',
+            mobileNumber: '9840123456',
+            district: 'Thanjavur',
+            animalCount: 1,
+            notes: 'Small farmer in Cauvery delta; requests milch cow under Tamil Nadu Free Milch Cow Scheme.',
+            submittedAt: '2026-04-10T09:30:00.000Z',
+            status: 'UNDER_REVIEW',
+            officerRemarks: 'Land documents verified via Tamil Nadu e-Services Patta extract.',
+            trackingNumber: 'AGRO-TN-748291',
+          },
+          {
+            id: 'app-seed-02',
+            userId: 'usr-demo-02',
+            schemeId: 'sch-goat-01',
+            schemeCode: 'TN-GOAT-50-2026',
+            applicantName: 'Meenakshi Sundaram',
+            mobileNumber: '9443123890',
+            district: 'Madurai',
+            animalCount: 4,
+            notes: 'Women beneficiary applicant for Vetri Magalir Goat rearing distribution.',
+            submittedAt: '2026-04-12T11:15:00.000Z',
+            status: 'FIELD_VERIFICATION_PENDING',
+            officerRemarks: 'Assigned to Veterinary Assistant Surgeon, Usilampatti Block.',
+            trackingNumber: 'AGRO-TN-592810',
+          },
+          {
+            id: 'app-seed-03',
+            userId: 'usr-demo-03',
+            schemeId: 'sch-poultry-01',
+            schemeCode: 'TN-POULTRY-100-2026',
+            applicantName: 'Arumugam Kandasamy',
+            mobileNumber: '9842189021',
+            district: 'Salem',
+            animalCount: 100,
+            notes: 'Requesting 100 country chicks with night shelter shed assistance.',
+            submittedAt: '2026-04-15T14:20:00.000Z',
+            status: 'VERIFIED_ELIGIBLE',
+            officerRemarks: 'Verified small farmer. Eligible for ₹18,000 back-ended subsidy.',
+            trackingNumber: 'AGRO-TN-381924',
+          },
+          {
+            id: 'app-seed-04',
+            userId: 'usr-demo-04',
+            schemeId: 'sch-shed-01',
+            schemeCode: 'NLM-SHED-2026',
+            applicantName: 'Selvi Muthuvel',
+            mobileNumber: '9789012345',
+            district: 'Tiruchirappalli',
+            animalCount: 2,
+            notes: 'MGNREGS cattle shed convergence request for 2 milch cows with concrete floor and drainage channel.',
+            submittedAt: '2026-04-18T16:45:00.000Z',
+            status: 'DISBURSED',
+            officerRemarks: '100% grant ₹35,000 sanctioned and construction stage 1 verified.',
+            trackingNumber: 'AGRO-TN-610293',
+          },
+          {
+            id: 'app-seed-05',
+            userId: 'usr-demo-05',
+            schemeId: 'sch-ins-01',
+            schemeCode: 'TN-CATTLE-INS-2026',
+            applicantName: 'Sundaram Vadivelu',
+            mobileNumber: '9944112233',
+            district: 'Erode',
+            animalCount: 3,
+            notes: 'Comprehensive cattle ear-tag insurance subsidy registration.',
+            submittedAt: '2026-04-20T10:00:00.000Z',
+            status: 'SUBMITTED_TO_EXTENSION_OFFICE',
+            officerRemarks: 'Awaiting digital ear tag photos and health certificate from local dispensary.',
+            trackingNumber: 'AGRO-TN-829104',
+          },
+        ];
+
+        await prisma.systemSetting.upsert({
+          where: { key: adminKey },
+          update: { value: apps },
+          create: { key: adminKey, value: apps },
+        });
+      }
+
       return res.json({ success: true, count: apps.length, applications: apps });
     } catch (err: any) {
       return res.status(500).json({ error: err.message || 'Failed to list admin applications' });
+    }
+  }
+
+  /**
+   * PATCH /api/v1/livestock/admin/applications/:id/status
+   * Admin: Update beneficiary application status, add inspection notes & approval details
+   */
+  static async updateApplicationStatus(req: AuthRequest, res: Response) {
+    try {
+      const { id } = req.params;
+      const { status, officerRemarks } = req.body;
+
+      if (!status) {
+        return res.status(400).json({ error: 'Status is required' });
+      }
+
+      const adminKey = 'livestock_admin_applications';
+      const setting = await prisma.systemSetting.findUnique({ where: { key: adminKey } });
+      const apps = (setting?.value as any[]) || [];
+
+      const appIdx = apps.findIndex((a) => a.id === id || a.trackingNumber === id);
+      if (appIdx === -1) {
+        return res.status(404).json({ error: 'Beneficiary application not found' });
+      }
+
+      apps[appIdx].status = status;
+      if (officerRemarks !== undefined) {
+        apps[appIdx].officerRemarks = officerRemarks;
+      }
+      apps[appIdx].updatedAt = new Date().toISOString();
+      apps[appIdx].updatedBy = req.user?.email || 'admin@agroai.org';
+
+      await prisma.systemSetting.upsert({
+        where: { key: adminKey },
+        update: { value: apps },
+        create: { key: adminKey, value: apps },
+      });
+
+      // Also update farmer's personal copy if userId is present
+      const userId = apps[appIdx].userId;
+      if (userId) {
+        const userKey = `livestock_applications_${userId}`;
+        const userSetting = await prisma.systemSetting.findUnique({ where: { key: userKey } });
+        if (userSetting && Array.isArray(userSetting.value)) {
+          const userApps = (userSetting.value as any[]);
+          const uIdx = userApps.findIndex((a) => a.id === id || a.trackingNumber === id);
+          if (uIdx !== -1) {
+            userApps[uIdx].status = status;
+            if (officerRemarks) userApps[uIdx].officerRemarks = officerRemarks;
+            userApps[uIdx].updatedAt = apps[appIdx].updatedAt;
+            await prisma.systemSetting.update({
+              where: { key: userKey },
+              data: { value: userApps },
+            });
+          }
+        }
+      }
+
+      // Record in audit log
+      try {
+        await prisma.auditLog.create({
+          data: {
+            userId: req.user?.id,
+            action: 'LIVESTOCK_BENEFICIARY_STATUS_UPDATED',
+            targetEntity: 'LivestockApplication',
+            targetId: apps[appIdx].trackingNumber,
+            details: {
+              trackingNumber: apps[appIdx].trackingNumber,
+              newStatus: status,
+              officerRemarks,
+              applicantName: apps[appIdx].applicantName,
+            },
+          },
+        });
+      } catch {}
+
+      return res.json({
+        success: true,
+        message: `Application ${apps[appIdx].trackingNumber} updated to ${status}.`,
+        application: apps[appIdx],
+      });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message || 'Failed to update application status' });
+    }
+  }
+
+  /**
+   * DELETE /api/v1/livestock/admin/schemes/:id
+   * Admin: Unpublish or delete a scheme from directory
+   */
+  static async deleteScheme(req: AuthRequest, res: Response) {
+    try {
+      const { id } = req.params;
+      const setting = await prisma.systemSetting.findUnique({ where: { key: 'livestock_schemes_directory' } });
+      let schemes = (setting?.value as any[]) || [];
+
+      const filtered = schemes.filter((s) => s.id !== id && s.code !== id);
+      await prisma.systemSetting.upsert({
+        where: { key: 'livestock_schemes_directory' },
+        update: { value: filtered },
+        create: { key: 'livestock_schemes_directory', value: filtered },
+      });
+
+      return res.json({ success: true, message: 'Livestock scheme removed from active registry.' });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message || 'Failed to delete scheme' });
     }
   }
 }

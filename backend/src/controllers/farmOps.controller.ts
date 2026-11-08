@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { prisma } from '../config/db';
 import { AuthRequest } from '../middleware/auth';
+import { isPrivilegedRole } from '../utils/ownership';
 
 export class FarmOpsController {
   /**
@@ -69,12 +70,7 @@ export class FarmOpsController {
       }
 
       if (!targetFarmId) {
-        const anyFarm = await prisma.farm.findFirst();
-        targetFarmId = anyFarm?.id;
-      }
-
-      if (!targetFarmId) {
-        return res.status(400).json({ error: 'No active farm exists in database. Please create a farm first.' });
+        return res.status(400).json({ error: 'Please register or select your farm before recording activities.' });
       }
 
       const parsedLabourHours = labourHours ? Number(labourHours) : (hours_spent ? Number(hours_spent) : 0);
@@ -122,7 +118,7 @@ export class FarmOpsController {
   /**
    * PATCH /api/v1/farm-ops/:id
    */
-  static async updateActivity(req: Request, res: Response) {
+  static async updateActivity(req: AuthRequest, res: Response) {
     const { status } = req.body;
     const { id } = req.params;
     try {
@@ -133,20 +129,25 @@ export class FarmOpsController {
             ...(isNaN(Number(id)) ? [] : [{ id }]),
           ],
         },
+        include: { farm: true },
       });
 
-      if (existing) {
-        const updated = await prisma.farmActivity.update({
-          where: { id: existing.id },
-          data: {
-            status: status === 'COMPLETED' || status === 'completed' ? 'COMPLETED' : 'IN_PROGRESS',
-            completedAt: status === 'COMPLETED' || status === 'completed' ? new Date() : null,
-          },
-        });
-        return res.json(updated);
+      if (!existing) {
+        return res.status(404).json({ error: 'Activity not found in database' });
       }
 
-      res.status(404).json({ error: 'Activity not found in database' });
+      if (req.user?.id && existing.farm.userId !== req.user.id && !isPrivilegedRole(req.user?.role)) {
+        return res.status(403).json({ error: 'Forbidden: You can only update activities for your own farm.' });
+      }
+
+      const updated = await prisma.farmActivity.update({
+        where: { id: existing.id },
+        data: {
+          status: status === 'COMPLETED' || status === 'completed' ? 'COMPLETED' : 'IN_PROGRESS',
+          completedAt: status === 'COMPLETED' || status === 'completed' ? new Date() : null,
+        },
+      });
+      return res.json(updated);
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Failed to update activity in database' });
     }
@@ -155,7 +156,7 @@ export class FarmOpsController {
   /**
    * DELETE /api/v1/farm-ops/:id
    */
-  static async deleteActivity(req: Request, res: Response) {
+  static async deleteActivity(req: AuthRequest, res: Response) {
     const { id } = req.params;
     try {
       const existing = await prisma.farmActivity.findFirst({
@@ -165,16 +166,21 @@ export class FarmOpsController {
             ...(isNaN(Number(id)) ? [] : [{ id }]),
           ],
         },
+        include: { farm: true },
       });
 
-      if (existing) {
-        await prisma.farmActivity.delete({
-          where: { id: existing.id },
-        });
-        return res.json({ success: true, message: 'Activity removed successfully from database' });
+      if (!existing) {
+        return res.status(404).json({ error: 'Activity not found in database' });
       }
 
-      res.status(404).json({ error: 'Activity not found in database' });
+      if (req.user?.id && existing.farm.userId !== req.user.id && !isPrivilegedRole(req.user?.role)) {
+        return res.status(403).json({ error: 'Forbidden: You can only delete activities from your own farm.' });
+      }
+
+      await prisma.farmActivity.delete({
+        where: { id: existing.id },
+      });
+      return res.json({ success: true, message: 'Activity removed successfully from database' });
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Failed to delete activity from database' });
     }
@@ -185,7 +191,18 @@ export class FarmOpsController {
    */
   static async getExpenses(req: AuthRequest, res: Response) {
     try {
+      const where: any = {};
+      if (req.user?.id && !isPrivilegedRole(req.user?.role)) {
+        const userFarms = await prisma.farm.findMany({
+          where: { userId: req.user.id },
+          select: { id: true },
+        });
+        where.farmId = { in: userFarms.map((f) => f.id) };
+      }
+
       const expenses = await prisma.expense.findMany({
+        where,
+        take: 100,
         orderBy: { expenseDate: 'desc' },
       });
 

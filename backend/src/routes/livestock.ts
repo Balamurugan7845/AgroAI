@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { LivestockController } from '../controllers/livestock.controller';
-import { authenticateToken } from '../middleware/auth';
+import { authenticateToken, requireRoles } from '../middleware/auth';
+import { RoleEnum } from '@prisma/client';
 
 export const livestockRouter = Router();
 
@@ -23,6 +24,8 @@ livestockRouter.get('/animals', authenticateToken, LivestockController.listAnima
 livestockRouter.post('/animals', authenticateToken, LivestockController.addAnimal);
 livestockRouter.delete('/animals/:id', authenticateToken, LivestockController.deleteAnimal);
 
-// Admin Routes
-livestockRouter.get('/admin/applications', authenticateToken, LivestockController.listAdminApplications);
+// Administrative Routes with Strict RBAC Guards
+livestockRouter.get('/admin/applications', authenticateToken, requireRoles([RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN]), LivestockController.listAdminApplications);
+livestockRouter.patch('/admin/applications/:id/status', authenticateToken, requireRoles([RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN]), LivestockController.updateApplicationStatus);
+livestockRouter.delete('/admin/schemes/:id', authenticateToken, requireRoles([RoleEnum.ADMIN, RoleEnum.SUPER_ADMIN]), LivestockController.deleteScheme);
 

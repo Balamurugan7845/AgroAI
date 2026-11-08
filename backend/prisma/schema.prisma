@@ -154,6 +154,8 @@ model FarmerProfile {
   updatedAt               DateTime @updatedAt
 
   schemeEligibilities     SchemeEligibility[]
+
+  @@index([primaryDistrict])
 }
 
 // 5. Agricultural Expert Profile
@@ -240,6 +242,7 @@ model FarmPlot {
   farmActivities      FarmActivity[]
 
   @@index([farmId])
+  @@index([farmId, status])
 }
 
 // 8. Crop & Variety
@@ -305,6 +308,8 @@ model SoilTest {
   soilAnalyses              SoilAnalysis[]
 
   @@index([farmId])
+  @@index([farmId, plotId, testedAt])
+  @@index([testedAt])
 }
 
 model SoilAnalysis {
@@ -359,6 +364,7 @@ model CropRecommendation {
   createdAt        DateTime @default(now())
 
   @@index([farmId])
+  @@index([farmId, createdAt])
 }
 
 // 12. AI Yield Prediction
@@ -380,6 +386,7 @@ model YieldPrediction {
   createdAt          DateTime @default(now())
 
   @@index([farmId])
+  @@index([farmId, createdAt])
 }
 
 // 13. Plant Disease Detection
@@ -403,6 +410,7 @@ model DiseaseDetection {
   createdAt                   DateTime @default(now())
 
   @@index([farmId])
+  @@index([farmId, createdAt])
 }
 
 // 14. Irrigation & Fertilizer Records
@@ -454,6 +462,8 @@ model FarmActivity {
   createdAt    DateTime       @default(now())
 
   @@index([farmId])
+  @@index([farmId, status, activityDate])
+  @@index([activityDate])
 }
 
 // 16. Expense & Inventory Management
@@ -470,6 +480,7 @@ model Expense {
   createdAt    DateTime @default(now())
 
   @@index([farmId])
+  @@index([farmId, expenseDate])
 }
 
 model InventoryItem {
@@ -541,6 +552,8 @@ model MarketPrice {
   lastUpdated        DateTime @default(now())
 
   @@index([commodity, district])
+  @@index([commodity, marketDate])
+  @@index([market, marketDate])
   @@index([marketDate])
 }
 
@@ -605,6 +618,7 @@ model FarmerDocument {
   accessLogs         DocumentAccessLog[]
 
   @@index([userId])
+  @@index([userId, category, createdAt])
 }
 
 model DocumentAccessLog {
@@ -731,6 +745,7 @@ model AuditLog {
   @@index([userId])
   @@index([action])
   @@index([targetEntity])
+  @@index([userId, action, timestamp])
 }
 
 model SystemSetting {

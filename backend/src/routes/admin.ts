@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { authenticateToken, requireRoles } from '../middleware/auth';
 import { RoleEnum } from '@prisma/client';
 import { AdminController } from '../controllers/admin.controller';
+import { rateLimiters } from '../middleware/rateLimiter';
 
 export const adminRouter = Router();
 
@@ -15,14 +16,13 @@ export {
   getRoleMatrixFromDB,
 } from '../controllers/admin.controller';
 
-// Global Admin Middleware Guard
+// Global Admin Middleware Guard & Rate Limiting
+adminRouter.use(rateLimiters.adminApi);
 adminRouter.use(authenticateToken);
 adminRouter.use(
   requireRoles([
     RoleEnum.SUPER_ADMIN,
     RoleEnum.ADMIN,
-    RoleEnum.FARMER,
-    RoleEnum.EXPERT,
     RoleEnum.CONTENT_MANAGER,
     RoleEnum.SUPPORT_STAFF,
   ])
@@ -32,18 +32,18 @@ adminRouter.use(
 adminRouter.get('/overview', AdminController.getOverview);
 adminRouter.get('/dashboard', AdminController.getDashboard);
 
-// 2. User Directory & Management
+// 2. User Directory & Management (Requires Full Admin Privileges)
 adminRouter.get('/users', AdminController.getUsers);
 adminRouter.get('/users/:id', AdminController.getUserById);
-adminRouter.patch('/users/:id/role', AdminController.updateUserRole);
-adminRouter.patch('/users/:id/suspend', AdminController.updateUserStatus);
+adminRouter.patch('/users/:id/role', requireRoles([RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN]), AdminController.updateUserRole);
+adminRouter.patch('/users/:id/suspend', requireRoles([RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN]), AdminController.updateUserStatus);
 
-// 3. RBAC Matrix & Role Management
+// 3. RBAC Matrix & Role Management (Requires Super Admin / Admin)
 adminRouter.get('/roles', AdminController.getRoles);
-adminRouter.post('/roles/reset-defaults', AdminController.resetRoleDefaults);
-adminRouter.put('/roles/:role/permissions', AdminController.updateRolePermissions);
-adminRouter.post('/roles', AdminController.createRole);
-adminRouter.delete('/roles/:role', AdminController.deleteRole);
+adminRouter.post('/roles/reset-defaults', requireRoles([RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN]), AdminController.resetRoleDefaults);
+adminRouter.put('/roles/:role/permissions', requireRoles([RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN]), AdminController.updateRolePermissions);
+adminRouter.post('/roles', requireRoles([RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN]), AdminController.createRole);
+adminRouter.delete('/roles/:role', requireRoles([RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN]), AdminController.deleteRole);
 
 // 4. Audit Trail Logs
 adminRouter.get('/audit-logs', AdminController.getAuditLogs);

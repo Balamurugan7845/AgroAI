@@ -154,10 +154,7 @@ export class SoilController {
     try {
       let farm = req.user?.id ? await prisma.farm.findFirst({ where: { userId: req.user.id } }) : null;
       if (!farm) {
-        farm = await prisma.farm.findFirst();
-      }
-      if (!farm) {
-        return res.status(400).json({ error: 'No active farm exists in database. Please create a farm first.' });
+        return res.status(400).json({ error: 'No active farm registered to your farmer account. Please create a farm first.' });
       }
 
       const created = await prisma.soilTest.create({

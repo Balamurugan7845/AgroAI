@@ -1,31 +1,111 @@
-# AgroAI Frontend
+# 🌾 AgroAI Frontend — Precision AgriTech Client
 
-Modern, accessible, bilingual (English & Tamil) Agricultural Decision Support SaaS interface built with Next.js 15 (App Router), React 19, TypeScript, and Tailwind CSS.
+<div align="center">
 
-## Features
-- **Bilingual Interface**: Seamless instant toggle between English and Tamil (தமிழ்) across all agricultural terms, navigation menus, and AI assistant advice.
-- **Agricultural Command Center**: Live stat cards, weather status, active cultivation plans, task completion checklist, and urgent agrometeorological alerts.
-- **Farm & Plot Boundary Management**: Register multiple farms and plots with automatic unit conversions across Acres, Hectares, Cents, and Square Metres.
-- **Soil Health Diagnostics**: Interactive visual pH indicator spectrum with remediation advice (lime/gypsum) and NPK rating gauges against ICAR standards.
-- **Guided Cultivation Planning Wizard**: Formulate plot plans with FAO-56 irrigation demands, commercial fertilizer split schedules, and suitability ratings.
-- **Interactive Calendar**: Stage-by-stage task tracking from basal fertilization to harvest with status management (Completed, Pending, In Progress).
-- **Agrometeorology Dashboard**: 7-day meteorological forecast cards and agro-advisories for heat stress, downpours, and spray drift hazards.
-- **Cultivation Economics Tracker**: Input expense ledger, cost per acre, break-even price per quintal, and 3 risk scenarios (Conservative, Baseline, Optimistic).
-- **Green Skills Scorecard**: 4-pillar eco-ratings with actionable agro-ecological conservation practices.
-- **AI Agronomist Assistant**: Conversational assistant grounded in farm context with quick suggestion chips and verified research citations.
+[![Next.js](https://img.shields.io/badge/Next.js-16.4.3-black?style=flat-square&logo=next.js)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19.3.0-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.3.4-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Turbopack](https://img.shields.io/badge/Turbopack-Ready-blueviolet?style=flat-square)](https://turbo.build/pack)
+[![Routes](https://img.shields.io/badge/App_Routes-82_Pages-168653?style=flat-square)](https://nextjs.org/docs/app)
 
-## Running Locally
+</div>
+
+Modern, accessible, bilingual (English & Tamil) Agricultural Decision Support SaaS interface built with **Next.js 16 (App Router with Turbopack)**, **React 19**, **TypeScript**, and **Tailwind CSS v4**.
+
+---
+
+## 🚀 Key Frontend Features
+
+### 1. 🌾 Smart Land & GIS Farm Map (`/land-records`)
+- **Document Drag-and-Drop**: Upload Patta, Chitta, FMB sketches, and cadastral survey records.
+- **Interactive GIS Map**: Parcel visualization with verified coordinates, satellite/standard toggle, area calculation, and boundary measurements.
+- **FMB Digitization**: Georeference survey points and calculate parcel polygons with clear visual separation of estimated vs official boundaries.
+
+### 2. 🐄 Livestock Management & Welfare Hub (`/livestock`)
+- Dedicated modules for **Dairy / Cow Farming**, **Goat & Sheep Rearing**, and **Native Country Chicken Farming**.
+- **Government Scheme Finder** (`/livestock/schemes`): Searchable directory of Free Milch Cow, Vetri Magalir Goat Rearing, National Livestock Mission, and MGNREGS convergence schemes.
+- **Livestock Maintenance Cost Calculator** (`/livestock/calculator`): Detailed input expense modeling (feed, green fodder, deworming, vaccines, labour, shed upkeep) with gross/net profit and break-even calculations.
+- **Animal Shed Construction Planner** (`/livestock/shed-planner`): Area requirements and budget estimators based on official animal-welfare guidance.
+- **Animal Health Telemetry** (`/livestock/health`): Ear tag IDs, vaccination schedules, deworming alerts, and milk/egg production records.
+
+### 3. 📈 Crop Profit Optimizer & AGMARKNET Rates (`/profit-optimizer`, `/market`)
+- Real-time Mandi market rates, price trends, and best market locator.
+- 8-factor crop production cost modeling and net profit margin analysis under Conservative, Baseline, and Optimistic scenarios.
+
+### 4. 🧪 Agronomic Intelligence Suite
+- **Crop Recommendation** (`/crop-recommendation`): ML ensemble model evaluating N, P, K, soil pH, temperature, humidity, and rainfall.
+- **Leaf Disease Scanner** (`/disease-detection`): Computer vision diagnosis isolating healthy vs infected tissue with verified TNAU treatment protocols.
+- **Soil Health & STCR** (`/soil-analysis`): ICAR-STCR stoichiometric fertilizer dosage equations for targeted yield thresholds.
+- **AWD Smart Water Scheduling** (`/water-management`): FAO-56 dual crop coefficient Penman-Monteith water budgeting.
+
+### 5. 🛡️ Administrator Governance Console (`/admin/*`)
+- **Admin Control Center** (`/admin/dashboard`): Platform health, active schemes, and quick actions.
+- **Livestock Schemes Governance** (`/admin/livestock`): Add/edit schemes, set eligibility rules, and manage beneficiary applications with officer approval workflows.
+- **Website CMS Customizer** (`/admin/cms`): Visual builder for navigation links, sidebar categories, footer columns, and announcement banners.
+- **ML Model Tournament** (`/admin/datasets`): Multi-algorithm training and benchmark tournament (Random Forest, XGBoost, LightGBM, SVM, Voting Ensemble) with 1-click production deployment.
+- **System Audit Trail** (`/admin/audit-logs`): Full chronological audit log of all administrative actions and security events.
+
+### 6. 🌐 Dual Theme & Bilingual Accessibility
+- **Dual Display Themes**: 1-click toggle between **White / Nature Green** (light mode) and **Cyber-Agri Forest** (dark mode), calibrated for outdoor sunlight and night visibility.
+- **Bilingual Interface**: 1-click toggle between **English** and **Tamil (தமிழ்)** across all 82 routes.
+- **Emergency Helpline Bar**: Direct one-tap dials for Kisan Call Centre (`1800-180-1551`) and Veterinary Animal Emergency (`1962`).
+
+---
+
+## 📁 Directory Structure
+
+```
+frontend/
+├── public/                     # Static assets, brand logo, hero-farm visuals, manifest
+│   ├── hero-farm.jpg           # Cauvery Delta paddy sunrise landscape
+│   ├── logo.png                # AgroAI custom brand logo
+│   ├── favicon.ico             # Multi-size browser favicon
+│   └── manifest.json           # PWA progressive web app configuration
+├── src/
+│   ├── app/                    # 82 Next.js App Router pages
+│   │   ├── admin/              # Administrator governance suite
+│   │   ├── land-records/       # Land document upload & GIS map
+│   │   ├── livestock/          # Livestock management & calculators
+│   │   ├── profit-optimizer/   # Crop profit optimizer & economics
+│   │   ├── dashboard/          # Primary farmer decision cockpit
+│   │   └── page.tsx            # High-conversion landing page
+│   ├── components/             # Reusable React components
+│   │   ├── admin/              # Admin control center headers & modals
+│   │   ├── layout/             # Header, Sidebar, Footer, DashboardLayout
+│   │   └── ui/                 # Accessible buttons, badges, inputs
+│   └── lib/                    # Authentication, i18n, API client, utilities
+└── next.config.ts              # Next.js Turbopack configuration & API proxy
+```
+
+---
+
+## 💻 Development Commands
+
 ```bash
-# Navigate to frontend
+# Navigate to frontend package
 cd frontend
 
-# Run development server
-npm run dev
-```
-Open `http://localhost:3000` in your browser.
+# Run development server with Turbopack (Port 3000)
+pnpm dev
 
-## Production Build
-```bash
-npm run build
+# Run TypeScript type-checking and production build
+pnpm build
+
+# Start production server
+pnpm start
+
+# Run ESLint linter
+pnpm lint
 ```
-Generates a static and server-optimized production bundle.
+
+---
+
+## 🎨 Color Palette Tokens
+
+- **Forest Dark**: `#0B1F17` (Default dark background)
+- **Nature Green**: `#16A34A` (Primary agri brand accent)
+- **Cyber Emerald**: `#00F5A0` (Vibrant telemetry highlights)
+- **Fresh Lime**: `#D9F99D` (Status badges & indicators)
+- **Soft White**: `#F8FAF5` (Light mode background)
+- **Harvest Gold**: `#EAB308` (Financials & alert highlights)
+- **Water Blue**: `#0EA5E9` (FAO-56 AWD irrigation metrics)

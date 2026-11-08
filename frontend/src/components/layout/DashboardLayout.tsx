@@ -113,7 +113,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           <div className="flex-1 animate-page-enter">
             {children}
           </div>
-          <div className="mt-10 -mx-3 sm:-mx-5 lg:-mx-6 -mb-3 sm:-mb-5 lg:-mb-6">
+          <div className="mt-4 sm:mt-6 -mx-3 sm:-mx-5 lg:-mx-6 -mb-3 sm:-mb-5 lg:-mb-6">
             <Footer />
           </div>
         </main>

@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { prisma } from '../config/db';
 import { mlClient } from '../services/mlClient';
 import { AuthRequest } from '../middleware/auth';
+import { isPrivilegedRole } from '../utils/ownership';
+import { logger } from '../utils/logger';
 
 const cropRecSchema = z.object({
   nitrogen: z.number().min(0).max(300),
@@ -181,12 +183,24 @@ export class PredictionsController {
    */
   static async getHistory(req: AuthRequest, res: Response, next: NextFunction) {
     try {
+      const where: any = {};
+      if (req.user?.id && !isPrivilegedRole(req.user?.role)) {
+        const userFarms = await prisma.farm.findMany({
+          where: { userId: req.user.id },
+          select: { id: true },
+        });
+        const farmIds = userFarms.map((f) => f.id);
+        where.farmId = { in: farmIds };
+      }
+
       const recommendations = await prisma.cropRecommendation.findMany({
-        take: 10,
+        where,
+        take: 20,
         orderBy: { createdAt: 'desc' },
       });
       const yieldPredictions = await prisma.yieldPrediction.findMany({
-        take: 10,
+        where,
+        take: 20,
         orderBy: { createdAt: 'desc' },
       });
       res.json({ recommendations, yieldPredictions });

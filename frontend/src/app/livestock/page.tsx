@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api-client";
 import { useI18n } from "@/lib/i18n";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import LivestockSchemeFinder from "@/components/livestock/LivestockSchemeFinder";
 import LivestockCostCalculator from "@/components/livestock/LivestockCostCalculator";
 import LivestockShedPlanner from "@/components/livestock/LivestockShedPlanner";
@@ -59,7 +60,8 @@ export default function LivestockDashboardPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-6 lg:p-8 space-y-8">
+    <DashboardLayout>
+      <div className="space-y-8 pb-10">
       {/* Header Banner */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-950/80 via-slate-900 to-[#0F2F1D] border border-emerald-800/40 p-6 sm:p-8 shadow-2xl">
         <div className="absolute -right-12 -bottom-12 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
@@ -514,7 +516,8 @@ export default function LivestockDashboardPage() {
 
       {/* TAB: HEALTH & VACCINATIONS */}
       {activeTab === "health" && <LivestockHealthManager />}
-    </div>
+      </div>
+    </DashboardLayout>
   );
 }
 

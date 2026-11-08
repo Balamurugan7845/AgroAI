@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useAuth } from "@/lib/auth-context";
 import { useI18n } from "@/lib/i18n";
+import { apiRequest } from "@/lib/api-client";
 import {
   Sprout,
   Landmark,
@@ -21,37 +22,185 @@ import {
   CloudSun,
   IndianRupee,
   Leaf,
-  FileText,
   History,
   Languages,
-  CheckCircle2,
   Users,
   Scale,
   Activity,
   ArrowUp,
   Layers,
   Sliders,
-  FileCheck2
+  FileCheck2,
+  LifeBuoy,
+  Sun,
+  Moon
 } from "lucide-react";
+
+interface FooterLink {
+  label: string;
+  href: string;
+}
+
+interface FooterColumn {
+  id: string;
+  title: string;
+  allowedRoles?: string[];
+  links: FooterLink[];
+}
+
+const DEFAULT_FOOTER_COLUMNS: FooterColumn[] = [
+  {
+    id: "col-farm",
+    title: "Farm Management",
+    links: [
+      { label: "Farmer Dashboard", href: "/dashboard" },
+      { label: "My Land & Farm Map", href: "/land-records" },
+      { label: "Livestock Management", href: "/livestock" },
+      { label: "My Farms & Plots", href: "/farms" },
+      { label: "Crop Management", href: "/crops" },
+      { label: "Farm Diary & Journal", href: "/diary" },
+    ],
+  },
+  {
+    id: "col-ai",
+    title: "AI Agri Intelligence",
+    links: [
+      { label: "Crop Profit Optimizer", href: "/profit-optimizer" },
+      { label: "Crop Recommendation", href: "/crop-recommendation" },
+      { label: "Leaf Pathology Scanner", href: "/disease-detection" },
+      { label: "Soil Health & STCR", href: "/soil-analysis" },
+      { label: "AWD Smart Irrigation", href: "/water-management" },
+      { label: "Yield & Harvest Forecast", href: "/yield-prediction" },
+    ],
+  },
+  {
+    id: "col-schemes",
+    title: "Schemes & Markets",
+    links: [
+      { label: "Government Schemes", href: "/schemes" },
+      { label: "Livestock Subsidies", href: "/livestock/schemes" },
+      { label: "Livestock Cost Calculator", href: "/livestock/calculator" },
+      { label: "Animal Shed Planner", href: "/livestock/shed-planner" },
+      { label: "AGMARKNET Mandi Rates", href: "/market" },
+      { label: "Land & Patta Vault", href: "/documents" },
+    ],
+  },
+  {
+    id: "col-support",
+    title: "Support & Legal",
+    links: [
+      { label: "Multilingual Voice AI", href: "/assistant" },
+      { label: "Farmer Community", href: "/community" },
+      { label: "Agri & Vet Experts", href: "/experts" },
+      { label: "Weather Forecast", href: "/weather" },
+      { label: "Terms & Scientific Basis", href: "/about" },
+      { label: "Contact & Support", href: "/contact" },
+    ],
+  },
+];
+
+const TAMIL_LABELS: Record<string, string> = {
+  "Farm Management": "பண்ணை மேலாண்மை",
+  "AI Agri Intelligence": "AI வேளாண்மை",
+  "AI Agronomy": "AI வேளாண்மை",
+  "Schemes & Markets": "அரசு திட்டங்கள் & சந்தை",
+  "Support & Legal": "உதவி & ஆதரவு",
+  "Admin Governance": "நிர்வாகக் கட்டுப்பாடு",
+
+  "Farmer Dashboard": "உழவர் முகப்பு பலகை",
+  "My Land & Farm Map": "நில ஆவணங்கள் & வரைபடம்",
+  "Livestock Management": "கால்நடை மேலாண்மை",
+  "My Farms & Plots": "பண்ணைகள் & நிலங்கள்",
+  "Crop Management": "பயிர் மேலாண்மை",
+  "Farm Diary & Journal": "பண்ணை நாட்குறிப்பு",
+  "Farm Diary": "பண்ணை நாட்குறிப்பு",
+  "Crop Profit Optimizer": "பயிர் லாபக் கணிப்பான்",
+  "Crop Recommendation": "AI பயிர் பரிந்துரை",
+  "AI Crop Recommendation": "AI பயிர் பரிந்துரை",
+  "Ensemble Crop Recommendation": "AI பயிர் பரிந்துரை",
+  "Leaf Pathology Scanner": "இலை நோய் கண்டறிதல்",
+  "Soil Health & STCR": "மண் வளம் & STCR உரம்",
+  "Soil Health & NPK Analysis": "மண் வளம் & STCR உரம்",
+  "AWD Smart Irrigation": "AWD துல்லிய பாசனம்",
+  "AWD Smart Water Scheduling": "AWD துல்லிய பாசனம்",
+  "Yield & Harvest Forecast": "விளைச்சல் & அறுவடை",
+  "Yield & Harvest Prediction": "விளைச்சல் கணிப்பு",
+  "Government Schemes": "அரசு நலத்திட்டங்கள்",
+  "Official Government Schemes": "அரசு நலத்திட்டங்கள்",
+  "Livestock Subsidies": "கால்நடை நலத்திட்டங்கள்",
+  "Livestock Subsidies & Benefits": "கால்நடை நலத்திட்டங்கள்",
+  "Livestock Cost Calculator": "கால்நடை பராமரிப்பு செலவு",
+  "Maintenance Cost Calculator": "பராமரிப்பு செலவுக் கணக்கு",
+  "Animal Shed Planner": "கொட்டகை திட்டமிடல்",
+  "Cattle & Poultry Shed Planner": "கொட்டகை திட்டமிடல்",
+  "AGMARKNET Mandi Rates": "மண்டி சந்தை விலைகள்",
+  "Land & Patta Vault": "பட்டா ஆவண பெட்டகம்",
+  "Secure Land & Patta Vault": "பட்டா ஆவண பெட்டகம்",
+  "Multilingual Voice AI": "குரல் AI உதவியாளர்",
+  "Farmer Community": "விவசாயிகள் சமூகம்",
+  "Farmer Community Forum": "விவசாயிகள் சமூகம்",
+  "Agri & Vet Experts": "வேளாண் நிபுணர்கள்",
+  "Veterinary & Agri Experts": "கால்நடை நிபுணர்கள்",
+  "Weather Forecast": "வானிலை முன்னறிவிப்பு",
+  "Agrometeorology Weather": "வானிலை முன்னறிவிப்பு",
+  "Terms & Scientific Basis": "விதிமுறைகள் & நோக்கம்",
+  "Terms of Service & Scientific Basis": "விதிமுறைகள்",
+  "Terms of Service & Disclaimer": "விதிமுறைகள்",
+  "Contact & Support": "தொடர்பு & உதவி",
+  "Privacy & Land Security Support": "பாதுகாப்பு & தொடர்பு",
+  "Privacy & Land Data Security": "பாதுகாப்பு & தொடர்பு",
+};
 
 export const Footer: React.FC = () => {
   const { user } = useAuth();
   const { language, setLanguage } = useI18n();
-  const [currentYear, setCurrentYear] = React.useState("2026");
+  const [currentYear, setCurrentYear] = useState("2026");
+  const [cmsFooter, setCmsFooter] = useState<any>(null);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
 
-  React.useEffect(() => {
+  useEffect(() => {
     setCurrentYear(new Date().getFullYear().toString());
+
+    if (typeof window !== "undefined") {
+      const isDark = document.documentElement.classList.contains("dark");
+      setTheme(isDark ? "dark" : "light");
+
+      const observer = new MutationObserver(() => {
+        setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
+      });
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+      return () => observer.disconnect();
+    }
   }, []);
 
-  const isTamil = language === "ta";
+  const toggleTheme = () => {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    setTheme(nextTheme);
+    localStorage.setItem("agroai_theme", nextTheme);
+    if (nextTheme === "dark") {
+      document.documentElement.classList.add("dark");
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  };
 
-  // Role resolution
+  const isTamil = language === "ta";
   const role: string = user?.role || "guest";
   const isAdmin = role === "admin" || role === "super_admin";
-  const isExpert = role === "expert";
-  const isContentManager = role === "content_manager";
-  const isFarmer = role === "farmer";
-  const isStaff = isAdmin || isExpert || isContentManager;
+
+  useEffect(() => {
+    apiRequest<any>(`/cms/public-config?role=${role}`)
+      .then((data) => {
+        if (data?.footer) {
+          setCmsFooter(data.footer);
+        }
+      })
+      .catch(() => {
+        // Fallback silently
+      });
+  }, [role]);
 
   const handleScrollToTop = () => {
     if (typeof window !== "undefined") {
@@ -65,399 +214,316 @@ export const Footer: React.FC = () => {
     }
   };
 
+  const getLinkIcon = (href: string) => {
+    if (href.includes("land-records")) return <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />;
+    if (href.includes("livestock")) return <Heart className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />;
+    if (href.includes("profit-optimizer") || href.includes("market") || href.includes("calculator"))
+      return <IndianRupee className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />;
+    if (href.includes("crop-recommendation") || href.includes("yield-prediction"))
+      return <BrainCircuit className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />;
+    if (href.includes("disease-detection")) return <FlaskConical className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />;
+    if (href.includes("soil")) return <Sprout className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />;
+    if (href.includes("water")) return <Droplets className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />;
+    if (href.includes("schemes")) return <Landmark className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />;
+    if (href.includes("documents")) return <FileCheck2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />;
+    if (href.includes("assistant")) return <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />;
+    if (href.includes("community") || href.includes("experts"))
+      return <Users className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />;
+    if (href.includes("weather")) return <CloudSun className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />;
+    if (href.includes("diary")) return <Calendar className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />;
+    if (href.includes("about")) return <Scale className="w-3.5 h-3.5 text-slate-500 dark:text-slate-300" />;
+    if (href.includes("contact")) return <PhoneCall className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />;
+    return <Leaf className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />;
+  };
+
+  const footerColumns: FooterColumn[] =
+    cmsFooter?.columns && cmsFooter.columns.length > 0 ? cmsFooter.columns : DEFAULT_FOOTER_COLUMNS;
+
   return (
-    <footer className="mt-auto border-t border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] transition-colors pb-24 md:pb-8">
-      {/* 1. Agricultural Support & Kisan Helpline Banner */}
-      <div className="bg-gradient-to-r from-emerald-900 via-teal-950 to-emerald-950 text-white px-4 py-3.5 sm:px-6 lg:px-8 border-b border-emerald-800/40">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4">
-          <div className="flex items-center gap-3 text-center md:text-left">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0">
-              <PhoneCall className="w-4 h-4 text-emerald-300" />
+    <footer
+      role="contentinfo"
+      aria-label="AgroAI Platform Footer"
+      className="mt-auto border-t border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] dark:bg-[#06180F] dark:text-slate-200 transition-colors pb-16 md:pb-4 text-xs select-none"
+    >
+      {/* 1. Accessible Emergency Ribbon */}
+      <div className="bg-gradient-to-r from-emerald-900 via-teal-950 to-emerald-950 text-white px-3 sm:px-6 py-2 border-b border-emerald-800/50 shadow-xs">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 text-xs">
+            <div className="w-6 h-6 rounded-md bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0">
+              <PhoneCall className="w-3.5 h-3.5 text-emerald-300 animate-pulse" />
             </div>
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300 block">
-                {isTamil ? "உழவர் இலவச உதவி மையம் & அரசு வழிகாட்டல்" : "National Kisan Toll-Free & Agronomic Extension"}
-              </span>
-              <p className="text-xs text-emerald-100/90 font-medium">
-                {isTamil
-                  ? "விவசாய சந்தேகங்களுக்கு: 1800-180-1551 (காலை 6 மணி முதல் இரவு 10 மணி வரை அனைத்து நாட்களும்)"
-                  : "National Kisan Call Centre: 1800-180-1551 (6:00 AM - 10:00 PM Daily)"}
-              </p>
-            </div>
+            <span className="font-bold text-emerald-300 uppercase tracking-wide text-[11px]">
+              {isTamil ? "உழவர் உதவி & அவசர அழைப்பு:" : "Kisan Emergency Toll-Free:"}
+            </span>
+            <span className="text-emerald-100 font-bold text-xs">1800-180-1551</span>
+            <span className="text-emerald-700 mx-1 hidden sm:inline">•</span>
+            <span className="text-teal-300 font-medium text-xs hidden sm:inline">
+              {isTamil ? "கால்நடை மருத்துவம்: 1962" : "Veterinary Animal Emergency: 1962"}
+            </span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="flex items-center gap-2 text-xs">
             <a
               href="tel:18001801551"
-              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-xs active:scale-95"
+              aria-label="Call National Kisan Call Centre Toll Free at 1800-180-1551"
+              className="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
             >
-              <PhoneCall className="w-3 h-3" />
+              <PhoneCall className="w-3.5 h-3.5" />
               <span>1800-180-1551</span>
+            </a>
+            <a
+              href="tel:1962"
+              aria-label="Call Veterinary Animal Emergency at 1962"
+              className="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 active:bg-teal-700 text-white font-bold text-xs transition-all flex items-center gap-1.5 shadow-sm active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
+            >
+              <LifeBuoy className="w-3.5 h-3.5 text-teal-200" />
+              <span>1962</span>
             </a>
             <a
               href="https://agritech.tnau.ac.in"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3 py-1.5 rounded-lg bg-emerald-950/80 hover:bg-emerald-800 border border-emerald-700/60 text-emerald-200 text-xs font-medium transition-all flex items-center gap-1"
+              aria-label="Open TNAU Agritech portal in a new tab"
+              className="px-2.5 py-1 rounded-lg bg-emerald-950/80 hover:bg-emerald-800 border border-emerald-700/60 text-emerald-200 font-medium text-xs transition-all hidden md:flex items-center gap-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
-              <span>TNAU Agritech</span>
+              <span>TNAU</span>
               <ExternalLink className="w-3 h-3 text-emerald-400" />
             </a>
             <a
               href="https://www.tnagrisnet.tn.gov.in"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3 py-1.5 rounded-lg bg-emerald-950/80 hover:bg-emerald-800 border border-emerald-700/60 text-emerald-200 text-xs font-medium transition-all flex items-center gap-1"
+              aria-label="Open TN Agrisnet portal in a new tab"
+              className="px-2.5 py-1 rounded-lg bg-emerald-950/80 hover:bg-emerald-800 border border-emerald-700/60 text-emerald-200 font-medium text-xs transition-all hidden md:flex items-center gap-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
-              <span>TN Agrisnet</span>
+              <span>Agrisnet</span>
               <ExternalLink className="w-3 h-3 text-emerald-400" />
             </a>
           </div>
         </div>
       </div>
 
-      {/* 2. Main Role-Based Navigation Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-8">
-          {/* Col 1 & 2: Branding & Role Status Profile */}
-          <div className="lg:col-span-2 space-y-4">
-            <button
-              type="button"
-              onClick={handleScrollToTop}
-              title="AgroAI Home & Scroll to Top"
-              className="flex items-center gap-2.5 group cursor-pointer text-left active:scale-98 transition-transform"
-            >
-              <div className="relative w-10 h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1 shadow-xs flex items-center justify-center overflow-hidden group-hover:scale-105 transition-transform">
-                <Image
-                  src="/logo.png"
-                  alt="AgroAI Logo"
-                  width={38}
-                  height={38}
-                  className="object-contain"
-                />
-              </div>
-              <span className="text-xl font-black text-slate-900 dark:text-white tracking-tight group-hover:text-emerald-600 transition-colors">
-                Agro<span className="text-emerald-600">AI</span>
-              </span>
-            </button>
+      {/* 2. Accessible High-Contrast Navigation Grid */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-5 md:py-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5 lg:gap-6">
+          {/* Col 1: AgroAI Branding & Quick Access */}
+          <div className="space-y-3 sm:col-span-2 lg:col-span-1 pr-1">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleScrollToTop}
+                aria-label="AgroAI Home and scroll to top"
+                className="flex items-center gap-2 group cursor-pointer text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-lg"
+              >
+                <div className="w-8 h-8 rounded-lg bg-white dark:bg-slate-900 border border-emerald-500/30 dark:border-emerald-600/50 p-1 flex items-center justify-center group-hover:scale-105 transition-transform shadow-xs">
+                  <Image
+                    src="/logo.png"
+                    alt="AgroAI Logo"
+                    width={28}
+                    height={28}
+                    className="object-contain"
+                  />
+                </div>
+                <div>
+                  <span className="text-lg font-black text-slate-900 dark:text-white tracking-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors block leading-none">
+                    Agro<span className="text-emerald-600 dark:text-emerald-400">AI</span>
+                  </span>
+                  <span className="text-[10px] text-emerald-700 dark:text-emerald-400/90 font-mono font-semibold">Smart Agri OS</span>
+                </div>
+              </button>
+            </div>
 
-            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400 max-w-sm">
-              {isTamil
-                ? "தமிழ்நாடு மற்றும் இந்திய விவசாயிகளுக்கான AI பண்ணைத் திட்டமிடல், அரசு திட்டங்கள் வழிகாட்டுதல், FAO-56 பாசனம் மற்றும் ICAR-STCR மண் உர மேலாண்மை தளம்."
-                : "Intelligent agricultural decision support system providing personalized cultivation plans, government schemes application guidance, FAO-56 water scheduling, and ICAR-STCR stoichiometric soil health recommendations."}
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
+              {cmsFooter?.description ||
+                (isTamil
+                  ? "தமிழ்நாடு மற்றும் இந்திய விவசாயிகளுக்கான AI சாகுபடி திட்டம், நேரடி மண்டி விலை, மற்றும் அரசு மானிய வழிகாட்டி."
+                  : "Intelligent agricultural decision support system with FAO-56 AWD irrigation, mandi rates, and verified government welfare.")}
             </p>
 
-            {/* Dynamic Role Badge */}
-            <div className="space-y-2 pt-1">
-              {isAdmin && (
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-[11px] font-bold text-amber-800 dark:text-amber-300">
-                  <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
-                  <span>
-                    {isTamil
-                      ? "நிர்வாகக் கட்டுப்பாட்டு அணுகல் • மாதிரி கண்காணிப்பு செயலில் உள்ளது"
-                      : "Administrator Console • ML Model Governance Active"}
-                  </span>
-                </div>
-              )}
+            {/* Accessible Voice AI Quick Launch Pill */}
+            <div>
+              <Link
+                href="/assistant"
+                aria-label="Launch Multilingual Voice AI Assistant"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 dark:bg-emerald-950/80 dark:hover:bg-emerald-850 dark:border-emerald-500/50 dark:text-emerald-200 font-semibold text-xs transition-all group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 group-hover:rotate-12 transition-transform" />
+                <span>{isTamil ? "குரல் AI உதவியாளர்" : "Launch Voice AI"}</span>
+              </Link>
+            </div>
 
-              {isExpert && (
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 dark:bg-purple-950/40 border border-purple-300 dark:border-purple-800 text-[11px] font-bold text-purple-800 dark:text-purple-300">
-                  <FlaskConical className="w-3.5 h-3.5 text-purple-600" />
-                  <span>
-                    {isTamil
-                      ? "வேளாண் நிபுணர் சுயவிவரம் • அறிவியல் சரிபார்ப்பு செயலில் உள்ளது"
-                      : "Agricultural Expert • Scientific Validation Console Active"}
-                  </span>
-                </div>
-              )}
-
-              {isFarmer && (
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>
-                    {isTamil
-                      ? "உழவர் கணக்கு • இலவச அரசு திட்ட வழிகாட்டுதல் செயலில் உள்ளது"
-                      : "Verified Farmer Account • Free Government Scheme Advisory Active"}
-                  </span>
-                </div>
-              )}
-
-              {!user && (
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-                  <span className="w-2 h-2 rounded-full bg-slate-400" />
-                  <span>
-                    {isTamil ? "பொது வேளாண்மை வழிகாட்டி" : "Public Agricultural Portal"}
-                  </span>
-                </div>
-              )}
-
-              <div className="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                <ShieldCheck className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                <span>Calibrated with TNAU, ICAR, IMD Agromet, and FAO-56 standards</span>
-              </div>
+            <div className="flex items-center gap-2 text-[11px] text-emerald-800 dark:text-emerald-300/80 pt-0.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>TNAU • ICAR • FAO-56 Calibrated</span>
             </div>
           </div>
 
-          {/* Col 3: AI & Cultivation Planning (Visible to all) */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-200">
-              {isTamil ? "AI & சாகுபடி திட்டமிடல்" : "AI & Cultivation"}
-            </h4>
-            <ul className="space-y-2 text-xs">
-              <li>
-                <Link
-                  href="/predictions"
-                  className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5"
-                >
-                  <BrainCircuit className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>{isTamil ? "AI கணிப்பு & பரிந்துரைகள்" : "AI Prediction Engine"}</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/planning"
-                  className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5"
-                >
-                  <Sprout className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>{isTamil ? "சாகுபடி திட்டம்" : "Cultivation Planner"}</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/soil"
-                  className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5"
-                >
-                  <FlaskConical className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>{isTamil ? "மண் பரிசோதனை & உரம்" : "Soil Health & STCR"}</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/calendar"
-                  className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5"
-                >
-                  <Calendar className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>{isTamil ? "பண்ணை நாட்காட்டி" : "Farm Calendar"}</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/assistant"
-                  className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-purple-600" />
-                  <span>{isTamil ? "குரல் AI உதவியாளர்" : "Multilingual Voice AI"}</span>
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Col 4: Government Schemes (Tailored based on role) */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-200">
-              {isTamil ? "அரசு திட்டங்கள்" : "Govt Schemes"}
-            </h4>
-            <ul className="space-y-2 text-xs">
-              <li>
-                <Link
-                  href="/schemes"
-                  className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5"
-                >
-                  <Landmark className="w-3.5 h-3.5 text-amber-600" />
-                  <span>{isTamil ? "அனைத்து அரசு திட்டங்கள்" : "Schemes Directory"}</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/scheme-assistant"
-                  className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                  <span>{isTamil ? "திட்ட வழிகாட்டி AI" : "Scheme AI Assistant"}</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/scheme-tracker"
-                  className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5 text-amber-600" />
-                  <span>{isTamil ? "விண்ணப்ப கண்காணிப்பு" : "Application Tracker"}</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/schemes?state=Tamil+Nadu"
-                  className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5"
-                >
-                  <ExternalLink className="w-3.5 h-3.5 text-amber-600" />
-                  <span>{isTamil ? "தமிழ்நாடு திட்டங்கள்" : "Tamil Nadu Subsidies"}</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/schemes?ministry=central"
-                  className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5"
-                >
-                  <ExternalLink className="w-3.5 h-3.5 text-amber-600" />
-                  <span>{isTamil ? "மத்திய அரசு திட்டங்கள்" : "Central Schemes (PM-KISAN)"}</span>
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Col 5: ROLE-BASED CONDITIONAL COLUMN */}
-          {isAdmin ? (
-            /* ADMIN SPECIFIC COLUMN */
-            <div className="space-y-3 p-3.5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/60">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
-                <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
-                <span>{isTamil ? "நிர்வாகக் கட்டுப்பாட்டகம்" : "Admin Governance"}</span>
+          {/* Columns 2, 3, 4: Dynamic Navigation Links with high-contrast text */}
+          {footerColumns.slice(0, 3).map((col) => (
+            <div key={col.id} className="space-y-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400 flex items-center gap-1.5 pb-1 border-b border-emerald-200 dark:border-emerald-900/50">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
+                <span>{isTamil && TAMIL_LABELS[col.title] ? TAMIL_LABELS[col.title] : col.title}</span>
               </h4>
-              <ul className="space-y-2 text-xs">
+              <ul className="space-y-1">
+                {col.links.map((link, idx) => {
+                  const label = isTamil && TAMIL_LABELS[link.label] ? TAMIL_LABELS[link.label] : link.label;
+                  return (
+                    <li key={`${col.id}-${idx}`}>
+                      <Link
+                        href={link.href}
+                        aria-label={label}
+                        className="group flex items-center gap-2 px-1.5 py-1 rounded-md text-[12px] font-medium text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 dark:text-slate-200 dark:hover:text-emerald-300 dark:hover:bg-emerald-500/15 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 transition-all"
+                      >
+                        <span className="p-1 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 group-hover:border-emerald-400 dark:bg-emerald-950/80 dark:border-emerald-800/60 dark:text-emerald-400 dark:group-hover:border-emerald-500/70 transition-colors shrink-0">
+                          {getLinkIcon(link.href)}
+                        </span>
+                        <span className="leading-snug break-words">
+                          {label}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+
+          {/* Column 5: Support or Admin Governance */}
+          {isAdmin ? (
+            <div className="space-y-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-600/40">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300 flex items-center gap-1.5 pb-1 border-b border-amber-300 dark:border-amber-800/50">
+                <ShieldAlert className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                <span>{isTamil ? "நிர்வாகம்" : "Admin Governance"}</span>
+              </h4>
+              <ul className="space-y-1">
                 <li>
                   <Link
                     href="/admin/dashboard"
-                    className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-300"
+                    aria-label="Open Admin Control Center"
+                    className="group flex items-center gap-2 px-1.5 py-1 rounded-md text-[12px] font-semibold text-amber-900 dark:text-amber-200 hover:text-amber-950 hover:bg-amber-100 dark:hover:text-white dark:hover:bg-amber-600/20 active:bg-amber-600/30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 transition-all"
                   >
-                    <Activity className="w-3.5 h-3.5 text-amber-600" />
-                    <span>Admin Dashboard</span>
+                    <span className="p-1 rounded bg-amber-100 dark:bg-amber-950 border border-amber-300 dark:border-amber-700/60 shrink-0">
+                      <Activity className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                    </span>
+                    <span>Admin Control Center</span>
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/admin/predictions"
-                    className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors flex items-center gap-1.5"
+                    href="/admin/livestock"
+                    aria-label="Manage Livestock Schemes and Beneficiaries"
+                    className="group flex items-center gap-2 px-1.5 py-1 rounded-md text-[12px] font-medium text-amber-800 dark:text-amber-100/90 hover:text-amber-950 hover:bg-amber-100 dark:hover:text-white dark:hover:bg-amber-600/20 active:bg-amber-600/30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 transition-all"
                   >
-                    <BrainCircuit className="w-3.5 h-3.5 text-amber-600" />
-                    <span>AI Model Suite & Drift</span>
+                    <span className="p-1 rounded bg-amber-100 dark:bg-amber-950 border border-amber-300 dark:border-amber-700/60 shrink-0">
+                      <Heart className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                    </span>
+                    <span>Livestock Schemes</span>
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/admin/schemes"
-                    className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors flex items-center gap-1.5"
+                    href="/admin/cms"
+                    aria-label="Website CMS and Layout Customizer"
+                    className="group flex items-center gap-2 px-1.5 py-1 rounded-md text-[12px] font-medium text-amber-800 dark:text-amber-100/90 hover:text-amber-950 hover:bg-amber-100 dark:hover:text-white dark:hover:bg-amber-600/20 active:bg-amber-600/30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 transition-all"
                   >
-                    <FileCheck2 className="w-3.5 h-3.5 text-amber-600" />
-                    <span>Schemes CMS Review</span>
+                    <span className="p-1 rounded bg-amber-100 dark:bg-amber-950 border border-amber-300 dark:border-amber-700/60 shrink-0">
+                      <Sliders className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                    </span>
+                    <span>Website CMS Customizer</span>
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/admin/users"
-                    className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors flex items-center gap-1.5"
+                    href="/admin/datasets"
+                    aria-label="ML Model Tournament and Drift"
+                    className="group flex items-center gap-2 px-1.5 py-1 rounded-md text-[12px] font-medium text-amber-800 dark:text-amber-100/90 hover:text-amber-950 hover:bg-amber-100 dark:hover:text-white dark:hover:bg-amber-600/20 active:bg-amber-600/30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 transition-all"
                   >
-                    <Users className="w-3.5 h-3.5 text-amber-600" />
-                    <span>User Roles & RBAC</span>
+                    <span className="p-1 rounded bg-amber-100 dark:bg-amber-950 border border-amber-300 dark:border-amber-700/60 shrink-0">
+                      <BrainCircuit className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                    </span>
+                    <span>ML Model Tournament</span>
                   </Link>
                 </li>
                 <li>
                   <Link
                     href="/admin/audit-logs"
-                    className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors flex items-center gap-1.5"
+                    aria-label="Security Audit Trail Logs"
+                    className="group flex items-center gap-2 px-1.5 py-1 rounded-md text-[12px] font-medium text-amber-800 dark:text-amber-100/90 hover:text-amber-950 hover:bg-amber-100 dark:hover:text-white dark:hover:bg-amber-600/20 active:bg-amber-600/30 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 transition-all"
                   >
-                    <History className="w-3.5 h-3.5 text-amber-600" />
-                    <span>Security Audit Logs</span>
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          ) : isExpert ? (
-            /* EXPERT SPECIFIC COLUMN */
-            <div className="space-y-3 p-3.5 rounded-2xl bg-purple-50/60 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900/60">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300 flex items-center gap-1.5">
-                <FlaskConical className="w-3.5 h-3.5 text-purple-600" />
-                <span>{isTamil ? "நிபுணர் சரிபார்ப்பு" : "Expert Review"}</span>
-              </h4>
-              <ul className="space-y-2 text-xs">
-                <li>
-                  <Link
-                    href="/admin/schemes"
-                    className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors flex items-center gap-1.5"
-                  >
-                    <FileCheck2 className="w-3.5 h-3.5 text-purple-600" />
-                    <span>Scheme Technical Audit</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/admin/predictions"
-                    className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors flex items-center gap-1.5"
-                  >
-                    <Scale className="w-3.5 h-3.5 text-purple-600" />
-                    <span>Agronomic Safety Rules</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/soil"
-                    className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors flex items-center gap-1.5"
-                  >
-                    <FlaskConical className="w-3.5 h-3.5 text-purple-600" />
-                    <span>Soil STCR Diagnostics</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/reports"
-                    className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors flex items-center gap-1.5"
-                  >
-                    <FileText className="w-3.5 h-3.5 text-purple-600" />
-                    <span>Farm Dossier Review</span>
+                    <span className="p-1 rounded bg-amber-100 dark:bg-amber-950 border border-amber-300 dark:border-amber-700/60 shrink-0">
+                      <History className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                    </span>
+                    <span>Audit Trail Logs</span>
                   </Link>
                 </li>
               </ul>
             </div>
           ) : (
-            /* FARMER / PUBLIC ECONOMICS & SUSTAINABILITY COLUMN */
-            <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-200">
-                {isTamil ? "பொருளாதாரம் & சூழல்" : "Economics & Eco"}
+            <div className="space-y-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400 flex items-center gap-1.5 pb-1 border-b border-emerald-200 dark:border-emerald-900/50">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0" />
+                <span>{isTamil ? "உதவி & ஆதரவு" : "Support & Legal"}</span>
               </h4>
-              <ul className="space-y-2 text-xs">
+              <ul className="space-y-1">
                 <li>
                   <Link
-                    href="/weather"
-                    className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5"
+                    href="/assistant"
+                    aria-label="Voice AI Assistant"
+                    className="group flex items-center gap-2 px-1.5 py-1 rounded-md text-[12px] font-medium text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 dark:text-slate-200 dark:hover:text-emerald-300 dark:hover:bg-emerald-500/15 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 transition-all"
                   >
-                    <CloudSun className="w-3.5 h-3.5 text-sky-600" />
-                    <span>{isTamil ? "வானிலை முன்னறிவிப்பு" : "Agrometeorology"}</span>
+                    <span className="p-1 rounded bg-purple-50 border border-purple-200 text-purple-700 dark:bg-emerald-950/80 dark:border-emerald-800/60 dark:text-purple-400 shrink-0">
+                      <Sparkles className="w-3.5 h-3.5" />
+                    </span>
+                    <span>{isTamil ? "குரல் AI உதவியாளர்" : "Voice AI Assistant"}</span>
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/expenses"
-                    className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5"
+                    href="/community"
+                    aria-label="Farmer Community Forum"
+                    className="group flex items-center gap-2 px-1.5 py-1 rounded-md text-[12px] font-medium text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 dark:text-slate-200 dark:hover:text-emerald-300 dark:hover:bg-emerald-500/15 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 transition-all"
                   >
-                    <IndianRupee className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>{isTamil ? "செலவு & லாபக் கணக்கு" : "Expenses & Profitability"}</span>
+                    <span className="p-1 rounded bg-indigo-50 border border-indigo-200 text-indigo-700 dark:bg-emerald-950/80 dark:border-emerald-800/60 dark:text-indigo-400 shrink-0">
+                      <Users className="w-3.5 h-3.5" />
+                    </span>
+                    <span>{isTamil ? "விவசாயிகள் சமூகம்" : "Farmer Community"}</span>
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/sustainability"
-                    className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5"
+                    href="/experts"
+                    aria-label="Agricultural and Veterinary Experts"
+                    className="group flex items-center gap-2 px-1.5 py-1 rounded-md text-[12px] font-medium text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 dark:text-slate-200 dark:hover:text-emerald-300 dark:hover:bg-emerald-500/15 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 transition-all"
                   >
-                    <Leaf className="w-3.5 h-3.5 text-green-600" />
-                    <span>{isTamil ? "பசுமை விவசாயம்" : "Green Skills & Carbon"}</span>
+                    <span className="p-1 rounded bg-teal-50 border border-teal-200 text-teal-700 dark:bg-emerald-950/80 dark:border-emerald-800/60 dark:text-teal-400 shrink-0">
+                      <Users className="w-3.5 h-3.5" />
+                    </span>
+                    <span>{isTamil ? "வேளாண் நிபுணர்கள்" : "Agri & Vet Experts"}</span>
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/reports"
-                    className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5"
+                    href="/about"
+                    aria-label="About AgroAI and Scientific Standards"
+                    className="group flex items-center gap-2 px-1.5 py-1 rounded-md text-[12px] font-medium text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 dark:text-slate-200 dark:hover:text-emerald-300 dark:hover:bg-emerald-500/15 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 transition-all"
                   >
-                    <FileText className="w-3.5 h-3.5 text-teal-600" />
-                    <span>{isTamil ? "பண்ணை ஆவணம் & பதிவிறக்கம்" : "Farm Dossiers"}</span>
+                    <span className="p-1 rounded bg-slate-100 border border-slate-200 text-slate-600 dark:bg-emerald-950/80 dark:border-emerald-800/60 dark:text-slate-300 shrink-0">
+                      <Scale className="w-3.5 h-3.5" />
+                    </span>
+                    <span>{isTamil ? "விதிமுறைகள் & நோக்கம்" : "About & Standards"}</span>
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/history"
-                    className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5"
+                    href="/contact"
+                    aria-label="Contact and Farmer Support"
+                    className="group flex items-center gap-2 px-1.5 py-1 rounded-md text-[12px] font-medium text-slate-700 hover:text-emerald-700 hover:bg-emerald-50 dark:text-slate-200 dark:hover:text-emerald-300 dark:hover:bg-emerald-500/15 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500 transition-all"
                   >
-                    <History className="w-3.5 h-3.5 text-slate-500" />
-                    <span>{isTamil ? "பண்ணை வரலாறு" : "Farm History"}</span>
+                    <span className="p-1 rounded bg-teal-50 border border-teal-200 text-teal-700 dark:bg-emerald-950/80 dark:border-emerald-800/60 dark:text-teal-400 shrink-0">
+                      <PhoneCall className="w-3.5 h-3.5" />
+                    </span>
+                    <span>{isTamil ? "தொடர்பு & உதவி மையம்" : "Contact & Support"}</span>
                   </Link>
                 </li>
               </ul>
@@ -465,44 +531,87 @@ export const Footer: React.FC = () => {
           )}
         </div>
 
-        {/* 3. Scientific Agronomic Disclaimer */}
-        <div className="mt-8 pt-5 border-t border-slate-200/80 dark:border-slate-800/80">
-          <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-            <strong className="text-slate-700 dark:text-slate-300 font-semibold">
-              {isTamil ? "அறிவியல் வேளாண்மை மறுப்புரை: " : "Agronomic Reliability Disclaimer: "}
+        {/* 3. Accessible Agronomic Notice */}
+        <div className="mt-4 pt-3 border-t border-[var(--border)] dark:border-emerald-900/50 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+          <p>
+            <strong className="text-emerald-800 dark:text-emerald-300 font-semibold">
+              {isTamil ? "அறிவியல் வேளாண்மை மறுப்புரை: " : "Agronomic Reliability Notice: "}
             </strong>
             {isTamil
-              ? "அக்ரோ ஏஐ (AgroAI) வழங்கும் சாகுபடி கணிப்புகள், நீர் தேவைகள் மற்றும் பொருளாதார காட்சிகள் ஆகியவை FAO-56, ICAR-STCR மற்றும் தமிழ்நாடு வேளாண் பல்கலைக்கழகத்தின் (TNAU) அறிவியல் பரிந்துரைகளின்படி கணக்கிடப்படுகின்றன. இவை கள அளவிலான அறிவியல் ஆலோசனைகளே அன்றி வணிக உத்தரவாதங்கள் அல்ல. தீவிர பூச்சி மேலாண்மைக்கு உங்கள் வட்டார வேளாண்மை உதவி இயக்குநர் (ADA) அலுவலகத்தை அணுகவும்."
-              : "Cultivation predictions, water requirements, and financial forecasts provided by AgroAI are generated using validated deterministic scientific models including FAO-56 Penman-Monteith, ICAR-STCR stoichiometry, and TNAU Crop Production Guides. These represent probabilistic agronomic benchmarks, not commercial yield or price guarantees. For critical chemical pest interventions, always consult your local Agricultural Extension Officer."}
+              ? "AgroAI வழங்கும் சாகுபடி மற்றும் செலவு கணிப்புகள் FAO-56, ICAR-STCR மற்றும் TNAU வழிகாட்டுதல்களின்படியான அறிவியல் பரிந்துரைகளே. தீவிர பூச்சி மேலாண்மை மற்றும் அவசர சிகிச்சைக்காக உங்கள் வட்டார வேளாண்மை உதவி இயக்குநர் அல்லது கால்நடை மருத்துவரை அணுகவும்."
+              : "Cultivation models and cost projections are probabilistic agronomic benchmarks based on FAO-56, ICAR-STCR, and TNAU guidelines. For critical chemical or veterinary interventions, consult your local Agricultural Extension Officer or Veterinary Surgeon."}
           </p>
         </div>
 
-        {/* 4. Bottom Bar: Copyright & Language Toggle */}
-        <div className="mt-6 pt-4 border-t border-slate-200/60 dark:border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-          <div className="flex items-center gap-1">
-            <span>© {currentYear} AgroAI Platform. Built with</span>
-            <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500" />
-            <span>for Farmers in Tamil Nadu & India.</span>
+        {/* 4. Bottom Accessible Controls */}
+        <div className="mt-3 pt-3 border-t border-[var(--border)] dark:border-emerald-900/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-300">
+          <div className="flex items-center gap-1.5">
+            <span>{cmsFooter?.copyrightText || `© ${currentYear} AgroAI Platform.`}</span>
+            <span className="hidden sm:inline">Built with</span>
+            <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 inline shrink-0" />
+            <span className="hidden sm:inline">{isTamil ? "விவசாயிகளுக்காக." : "for Indian Farmers."}</span>
           </div>
 
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => setLanguage(isTamil ? "en" : "ta")}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 font-medium transition-all"
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <Link
+              href="/about"
+              aria-label="View Terms and Conditions"
+              className="hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-600 dark:text-slate-300 font-medium transition-colors focus-visible:outline-hidden focus-visible:underline"
             >
-              <Languages className="w-3.5 h-3.5 text-emerald-600" />
-              <span>{isTamil ? "Switch to English" : "தமிழுக்கு மாற்றவும்"}</span>
+              {isTamil ? "விதிமுறைகள்" : "Terms"}
+            </Link>
+            <span className="text-slate-300 dark:text-emerald-900">•</span>
+            <Link
+              href="/contact"
+              aria-label="Contact Customer Support"
+              className="hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-600 dark:text-slate-300 font-medium transition-colors focus-visible:outline-hidden focus-visible:underline"
+            >
+              {isTamil ? "தொடர்பு" : "Contact"}
+            </Link>
+            <span className="text-slate-300 dark:text-emerald-900">•</span>
+
+            {/* Language Toggle */}
+            <button
+              type="button"
+              onClick={() => setLanguage(isTamil ? "en" : "ta")}
+              aria-label={isTamil ? "Switch language to English" : "தமிழுக்கு மாற்றவும்"}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 dark:bg-emerald-950/80 dark:hover:bg-emerald-850 dark:border-emerald-600/50 dark:text-emerald-200 font-semibold text-xs transition-all active:scale-95 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              <Languages className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <span>{isTamil ? "English" : "தமிழ்"}</span>
             </button>
+
+            {/* Theme Toggle (Light / Dark) */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 dark:bg-emerald-950/80 dark:hover:bg-emerald-850 dark:border-emerald-600/50 dark:text-emerald-200 font-semibold text-xs transition-all active:scale-95 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              {theme === "dark" ? (
+                <>
+                  <Sun className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+                  <span>Light</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-3.5 h-3.5 text-emerald-700 fill-emerald-700" />
+                  <span>Dark</span>
+                </>
+              )}
+            </button>
+
+            {/* Scroll Back to Top */}
             <button
               type="button"
               onClick={handleScrollToTop}
-              title="Scroll back to top"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 font-bold text-xs transition-all active:scale-95 cursor-pointer shadow-2xs"
+              aria-label="Scroll back to top of the page"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:text-slate-950 font-bold text-xs transition-all active:scale-95 cursor-pointer shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white"
             >
               <ArrowUp className="w-3.5 h-3.5" />
-              <span>{isTamil ? "மேலே செல்லவும்" : "Back to Top"}</span>
+              <span>{isTamil ? "மேலே" : "Top"}</span>
             </button>
-            <span className="text-[11px] font-mono">v2.5 Hybrid Edition</span>
           </div>
         </div>
       </div>

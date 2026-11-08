@@ -14,3 +14,5 @@ datasetsRouter.post('/gather-from-url', DatasetsController.gatherFromUrl);
 datasetsRouter.post('/:id/sync', DatasetsController.syncDataset);
 datasetsRouter.post('/sync-all', DatasetsController.syncAllDatasets);
 datasetsRouter.post('/:id/train-trigger', DatasetsController.triggerTrain);
+datasetsRouter.post('/:id/train-benchmark', DatasetsController.benchmarkAndTrainMultipleAlgorithms);
+datasetsRouter.post('/:id/deploy-model', DatasetsController.deployTrainedModel);

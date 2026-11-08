@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { apiRequest } from "@/lib/api-client";
@@ -42,7 +43,7 @@ import { useI18n } from "@/lib/i18n";
 export default function LandingPage() {
   const { t } = useI18n();
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<"disease" | "water" | "soil" | "mandi">("disease");
+  const [activeTab, setActiveTab] = useState<"farm" | "disease" | "water" | "soil" | "mandi">("farm");
   const [cmsConfig, setCmsConfig] = useState<any>(null);
 
   useEffect(() => {
@@ -62,12 +63,24 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[var(--background)] flex flex-col font-sans text-[var(--text-primary)]">
       <Header />
 
-      {/* Hero Section — Premium Nature + Cyber-Agri Aurora Tech */}
+      {/* Hero Section — Premium Nature + Cyber-Agri Aurora Tech with Real Farm Backdrop */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#071911] via-[#0E271F] to-[#0B1F17] text-white pt-16 pb-20 lg:pt-24 lg:pb-32 px-4 sm:px-6 lg:px-8 border-b border-[#00F5A0]/25">
-        {/* Multi-Color Aurora Ambient Radial Lights & Grid */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-[#00F5A0]/20 via-[#06B6D4]/10 to-transparent pointer-events-none" />
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-r from-[#00F5A0]/15 via-[#06B6D4]/12 to-[#A855F7]/12 blur-[140px] rounded-full pointer-events-none" />
-        <div className="absolute inset-0 agro-texture-grid opacity-25 pointer-events-none" />
+        {/* Real Farm Landscape Hero Background Image with Natural Sunrise & Paddy Fields */}
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+          <Image
+            src="/hero-farm.jpg"
+            alt="Lush Paddy Farmland at Sunrise"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center scale-105 brightness-85 contrast-105"
+          />
+          {/* Multi-layered Vignette & Dark Cyber-Agri Scrim for Crystal Clear Typography */}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#071911]/85 via-[#0B1F17]/75 to-[#071911]/95" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-[#00F5A0]/20 via-[#06B6D4]/10 to-transparent pointer-events-none" />
+          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-r from-[#00F5A0]/15 via-[#06B6D4]/12 to-[#A855F7]/12 blur-[140px] rounded-full pointer-events-none" />
+          <div className="absolute inset-0 agro-texture-grid opacity-15 pointer-events-none" />
+        </div>
 
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="text-center max-w-4xl mx-auto mb-12 sm:mb-16">
@@ -193,6 +206,17 @@ export default function LandingPage() {
             {/* Interactive Feature Tabs */}
             <div className="flex flex-wrap items-center gap-2 pt-3 pb-4">
               <button
+                onClick={() => setActiveTab("farm")}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  activeTab === "farm"
+                    ? "bg-[#16A34A] text-white shadow-md shadow-[#16A34A]/30"
+                    : "bg-white/5 text-white/70 hover:bg-white/10"
+                }`}
+              >
+                <Compass className="w-3.5 h-3.5 text-[#D9F99D]" />
+                <span>Real Farm & Land Map</span>
+              </button>
+              <button
                 onClick={() => setActiveTab("disease")}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                   activeTab === "disease"
@@ -240,6 +264,63 @@ export default function LandingPage() {
 
             {/* Interactive Showcase Panel */}
             <div className="rounded-2xl bg-[#0B1F17] border border-[#16A34A]/30 p-4 sm:p-6">
+              {activeTab === "farm" && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                  <div className="space-y-4">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#16A34A]/20 text-[#D9F99D] border border-[#16A34A]/30">
+                      <MapPin className="w-3.5 h-3.5 text-[#00F5A0]" />
+                      <span>Thanjavur Delta &bull; Registered Farm Plot #2</span>
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-black text-white">
+                      Live GPS Farm Visualization &amp; Soil Telemetry
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#F8FAF5]/80 leading-relaxed">
+                      Connect your Patta, Chitta, and FMB cadastral survey sketch directly to verified satellite GIS coordinates. Track real-time Kuruvai paddy irrigation channels, AWD sluice inflows, and automated tractor telemetry.
+                    </p>
+                    <div className="grid grid-cols-2 gap-3 pt-2">
+                      <div className="p-3 rounded-xl bg-white/5 border border-white/10">
+                        <span className="text-[10px] text-white/60 uppercase font-bold block">Canopy NDVI Vigor</span>
+                        <span className="text-lg font-black text-[#00F5A0]">0.78 High Density</span>
+                      </div>
+                      <div className="p-3 rounded-xl bg-white/5 border border-white/10">
+                        <span className="text-[10px] text-white/60 uppercase font-bold block">AWD Sluice Inflow</span>
+                        <span className="text-lg font-black text-[#22D3EE]">140 L/min Active</span>
+                      </div>
+                    </div>
+                    <Link
+                      href="/land-records"
+                      className="inline-flex items-center gap-2 text-xs font-bold text-[#D9F99D] hover:underline"
+                    >
+                      <span>Explore Smart Land Documents &amp; GIS Map &rarr;</span>
+                    </Link>
+                  </div>
+
+                  {/* Visual Farm Showcase Box with Real Image */}
+                  <div className="relative rounded-2xl overflow-hidden border border-[#16A34A]/40 shadow-xl h-64 sm:h-72 group">
+                    <Image
+                      src="/hero-farm.jpg"
+                      alt="Real Farm Paddy Landscape at Sunrise"
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/15 text-[11px] font-mono text-emerald-300 flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                      <span>GPS: 10.7870° N, 79.1378° E</span>
+                    </div>
+                    <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs text-white">
+                      <div>
+                        <p className="font-bold">Cauvery Delta Farm #2</p>
+                        <p className="text-[10px] text-emerald-200">Kuruvai Paddy &bull; Day 35 of 130</p>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/90 text-slate-950 font-black text-[10px]">
+                        AWD ACTIVE
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
               {activeTab === "disease" && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
                   <div className="space-y-4">

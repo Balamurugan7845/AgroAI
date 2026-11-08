@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import { prisma } from '../config/db';
 import { AuthRequest } from '../middleware/auth';
+import { isPrivilegedRole } from '../utils/ownership';
 
 const createFarmSchema = z.object({
   name: z.string().min(2),
@@ -57,7 +58,7 @@ export class FarmsController {
     const userId = req.user?.id;
     try {
       const where: any = {};
-      if (userId) {
+      if (userId && !isPrivilegedRole(req.user?.role)) {
         where.userId = userId;
       }
 
@@ -77,7 +78,7 @@ export class FarmsController {
   /**
    * GET /api/v1/farms/:id
    */
-  static async getFarmById(req: Request, res: Response) {
+  static async getFarmById(req: AuthRequest, res: Response) {
     try {
       const farm = await prisma.farm.findFirst({
         where: {
@@ -99,6 +100,11 @@ export class FarmsController {
         return res.status(404).json({ error: 'Farm not found in database' });
       }
 
+      // Resource-level ownership check
+      if (req.user?.id && farm.userId !== req.user.id && !isPrivilegedRole(req.user?.role)) {
+        return res.status(403).json({ error: 'Forbidden: You can only access farms registered to your account.' });
+      }
+
       return res.json(mapFarmPlots(farm));
     } catch (err: any) {
       res.status(500).json({ error: err.message || 'Failed to fetch farm from database' });
@@ -108,15 +114,27 @@ export class FarmsController {
   /**
    * GET /api/v1/farms/:id/plots
    */
-  static async getPlots(req: Request, res: Response) {
+  static async getPlots(req: AuthRequest, res: Response) {
     try {
-      const plots = await prisma.farmPlot.findMany({
+      const farm = await prisma.farm.findFirst({
         where: {
           OR: [
-            { farmId: req.params.id },
-            ...(isNaN(Number(req.params.id)) ? [] : [{ farmId: req.params.id }]),
+            { id: req.params.id },
+            ...(isNaN(Number(req.params.id)) ? [] : [{ id: req.params.id }]),
           ],
         },
+      });
+
+      if (!farm) {
+        return res.status(404).json({ error: 'Farm not found' });
+      }
+
+      if (req.user?.id && farm.userId !== req.user.id && !isPrivilegedRole(req.user?.role)) {
+        return res.status(403).json({ error: 'Forbidden: You can only access plots within your registered farms.' });
+      }
+
+      const plots = await prisma.farmPlot.findMany({
+        where: { farmId: farm.id },
       });
 
       const mapped = plots.map((p, idx) => ({
@@ -146,15 +164,27 @@ export class FarmsController {
   /**
    * GET /api/v1/farms/:id/plans
    */
-  static async getPlans(req: Request, res: Response) {
+  static async getPlans(req: AuthRequest, res: Response) {
     try {
-      const plots = await prisma.farmPlot.findMany({
+      const farm = await prisma.farm.findFirst({
         where: {
           OR: [
-            { farmId: req.params.id },
-            ...(isNaN(Number(req.params.id)) ? [] : [{ farmId: req.params.id }]),
+            { id: req.params.id },
+            ...(isNaN(Number(req.params.id)) ? [] : [{ id: req.params.id }]),
           ],
         },
+      });
+
+      if (!farm) {
+        return res.status(404).json({ error: 'Farm not found' });
+      }
+
+      if (req.user?.id && farm.userId !== req.user.id && !isPrivilegedRole(req.user?.role)) {
+        return res.status(403).json({ error: 'Forbidden: You can only access plans for your own farm.' });
+      }
+
+      const plots = await prisma.farmPlot.findMany({
+        where: { farmId: farm.id },
       });
 
       const plans = plots.map((p, idx) => ({
@@ -182,15 +212,27 @@ export class FarmsController {
   /**
    * GET /api/v1/farms/:id/expenses
    */
-  static async getExpenses(req: Request, res: Response) {
+  static async getExpenses(req: AuthRequest, res: Response) {
     try {
-      const expenses = await prisma.expense.findMany({
+      const farm = await prisma.farm.findFirst({
         where: {
           OR: [
-            { farmId: req.params.id },
-            ...(isNaN(Number(req.params.id)) ? [] : [{ farmId: req.params.id }]),
+            { id: req.params.id },
+            ...(isNaN(Number(req.params.id)) ? [] : [{ id: req.params.id }]),
           ],
         },
+      });
+
+      if (!farm) {
+        return res.status(404).json({ error: 'Farm not found' });
+      }
+
+      if (req.user?.id && farm.userId !== req.user.id && !isPrivilegedRole(req.user?.role)) {
+        return res.status(403).json({ error: 'Forbidden: You can only view expenses for your own farm.' });
+      }
+
+      const expenses = await prisma.expense.findMany({
+        where: { farmId: farm.id },
         orderBy: { expenseDate: 'desc' },
       });
 
@@ -233,6 +275,10 @@ export class FarmsController {
         return res.status(404).json({ error: 'Farm not found in database' });
       }
 
+      if (req.user?.id && farm.userId !== req.user.id && !isPrivilegedRole(req.user?.role)) {
+        return res.status(403).json({ error: 'Forbidden: You can only add expenses to your own registered farm.' });
+      }
+
       const created = await prisma.expense.create({
         data: {
           farmId: farm.id,
@@ -266,7 +312,7 @@ export class FarmsController {
   /**
    * GET /api/v1/farms/:id/profitability
    */
-  static async getProfitability(req: Request, res: Response) {
+  static async getProfitability(req: AuthRequest, res: Response) {
     try {
       const farm = await prisma.farm.findFirst({
         where: {
@@ -276,10 +322,18 @@ export class FarmsController {
           ],
         },
         include: { expenses: true, plots: true },
-      }) || await prisma.farm.findFirst({ include: { expenses: true, plots: true } });
+      });
 
-      const totalArea = farm?.totalArea || 5.5;
-      const expenses = farm?.expenses || [];
+      if (!farm) {
+        return res.status(404).json({ error: 'Farm not found' });
+      }
+
+      if (req.user?.id && farm.userId !== req.user.id && !isPrivilegedRole(req.user?.role)) {
+        return res.status(403).json({ error: 'Forbidden: You can only access profitability metrics for your own farm.' });
+      }
+
+      const totalArea = farm.totalArea || 5.5;
+      const expenses = farm.expenses || [];
       const totalCost = expenses.reduce((sum, e) => sum + (e.amountInr || 0), 0) || 45000;
       const costPerAcre = Math.round(totalCost / totalArea);
       const costPerHectare = Math.round(costPerAcre * 2.471);
@@ -396,6 +450,10 @@ export class FarmsController {
 
       if (!farm) {
         return res.status(404).json({ error: 'Parent farm not found in database' });
+      }
+
+      if (req.user?.id && farm.userId !== req.user.id && !isPrivilegedRole(req.user?.role)) {
+        return res.status(403).json({ error: 'Forbidden: You can only add plots to your own registered farm.' });
       }
 
       const { name, area, area_acres, areaAcre, soil_type, soilType, growth_stage, current_crop, currentCropVariety } = req.body;

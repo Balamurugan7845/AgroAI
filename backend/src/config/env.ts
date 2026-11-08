@@ -1,16 +1,41 @@
 import dotenv from 'dotenv';
+import { z } from 'zod';
+
 dotenv.config();
 
+const envSchema = z.object({
+  PORT: z.coerce.number().default(5000),
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  JWT_SECRET: z.string().min(16).default('agroai-super-secret-jwt-key-for-development-2026'),
+  DATABASE_URL: z.string().default('postgresql://agroai_user:agroai_password@localhost:5432/agroai_db'),
+  DIRECT_URL: z.string().optional(),
+  REDIS_URL: z.string().optional(),
+  SUPABASE_URL: z.string().optional().default(''),
+  SUPABASE_ANON_KEY: z.string().optional().default(''),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().optional().default(''),
+  CORS_ORIGINS: z.string().default('http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001'),
+  WEATHER_API_KEY: z.string().default('25b689e9daf64ef2939164549260711'),
+  RESEND_API_KEY: z.string().optional().default(''),
+  EMAIL_FROM: z.string().default('AgroAI <onboarding@resend.dev>'),
+  MAX_PAGE_SIZE: z.coerce.number().default(100),
+  DEFAULT_PAGE_SIZE: z.coerce.number().default(20),
+});
+
+const parsed = envSchema.safeParse(process.env);
+
+if (!parsed.success) {
+  console.error('[AgroAI Configuration Error] Invalid environment variables:', parsed.error.format());
+  if (process.env.NODE_ENV === 'production') {
+    process.exit(1);
+  }
+}
+
+const envValues = parsed.success ? parsed.data : envSchema.parse({});
+
 export const config = {
-  PORT: process.env.PORT ? parseInt(process.env.PORT, 10) : 5000,
-  NODE_ENV: process.env.NODE_ENV || 'development',
-  JWT_SECRET: process.env.JWT_SECRET || 'agroai-super-secret-jwt-key-for-development-2026',
-  DATABASE_URL: process.env.DATABASE_URL || 'postgresql://agroai_user:agroai_password@localhost:5432/agroai_db',
-  SUPABASE_URL: process.env.SUPABASE_URL || '',
-  SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY || '',
-  SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
-  CORS_ORIGINS: (process.env.CORS_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000').split(','),
-  WEATHER_API_KEY: process.env.WEATHER_API_KEY || '25b689e9daf64ef2939164549260711',
-  RESEND_API_KEY: process.env.RESEND_API_KEY || '',
-  EMAIL_FROM: process.env.EMAIL_FROM || 'AgroAI <onboarding@resend.dev>',
+  ...envValues,
+  CORS_ORIGIN_LIST: envValues.CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean),
+  isProduction: envValues.NODE_ENV === 'production',
+  isDevelopment: envValues.NODE_ENV === 'development',
+  isTest: envValues.NODE_ENV === 'test',
 };

@@ -118,6 +118,7 @@ export const Sidebar: React.FC = () => {
       items: [
         { name: "My Land & Farm Map", href: "/land-records", icon: Compass, badge: "GIS" },
         { name: "Livestock Management", href: "/livestock", icon: HeartPulse, badge: "Livestock" },
+        { name: "Livestock Governance", href: "/admin/livestock", icon: ShieldCheck, badge: "Admin" },
         { name: "My Farms", href: "/farms", icon: MapPin },
         { name: "Plots", href: "/plots", icon: MapPin },
         { name: "Crop Management", href: "/crops", icon: Sprout },
@@ -169,23 +170,21 @@ export const Sidebar: React.FC = () => {
     },
   ];
 
-  if (isStaff || isAdmin) {
-    navigationGroups.push({
-      title: "ROLES & PLATFORM GOVERNANCE",
-      items: [
-        { name: "RBAC Roles & Permissions", href: "/admin/roles", icon: ShieldCheck, badge: "RBAC" },
-        { name: "User Management & Roles", href: "/admin/users", icon: Users, badge: "Users" },
-        { name: "Website CMS Customizer", href: "/admin/cms", icon: Sparkles, badge: "CMS" },
-        { name: "Dataset Ingestion (Auto/Manual)", href: "/admin/datasets", icon: Boxes, badge: "Data" },
-        { name: "AI Assistant & LLM Provider", href: "/admin/assistant", icon: BotMessageSquare, badge: "LLM" },
-        { name: "AI Models & ML Ops", href: "/admin/predictions", icon: BrainCircuit, badge: "ML" },
-        { name: "Government Schemes CMS", href: "/admin/schemes", icon: Landmark },
-        { name: "Livestock Schemes CMS", href: "/admin/livestock", icon: Building2 },
-        { name: "System Audit Trail Logs", href: "/admin/audit-logs", icon: Activity },
-        { name: "Admin Dashboard", href: "/admin/dashboard", icon: ShieldAlert },
-      ],
-    });
-  }
+  navigationGroups.push({
+    title: "ROLES & PLATFORM GOVERNANCE",
+    items: [
+      { name: "RBAC Roles & Permissions", href: "/admin/roles", icon: ShieldCheck, badge: "RBAC" },
+      { name: "User Management & Roles", href: "/admin/users", icon: Users, badge: "Users" },
+      { name: "Website CMS Customizer", href: "/admin/cms", icon: Sparkles, badge: "CMS" },
+      { name: "Dataset Ingestion (Auto/Manual)", href: "/admin/datasets", icon: Boxes, badge: "Data" },
+      { name: "AI Assistant & LLM Provider", href: "/admin/assistant", icon: BotMessageSquare, badge: "LLM" },
+      { name: "AI Models & ML Ops", href: "/admin/predictions", icon: BrainCircuit, badge: "ML" },
+      { name: "Government Schemes CMS", href: "/admin/schemes", icon: Landmark },
+      { name: "Livestock Schemes & Beneficiary Governance", href: "/admin/livestock", icon: Building2, badge: "Gov" },
+      { name: "System Audit Trail Logs", href: "/admin/audit-logs", icon: Activity },
+      { name: "Admin Dashboard", href: "/admin/dashboard", icon: ShieldAlert },
+    ],
+  });
 
   // Auto-expand any group that contains the current active route
   useEffect(() => {

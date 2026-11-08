@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../config/db';
 import { AuthRequest } from '../middleware/auth';
+import { isPrivilegedRole } from '../utils/ownership';
 
 export const normalizeDoc = (d: any) => ({
   id: d.id,
@@ -169,19 +170,19 @@ export class DocumentsController {
           fileKey,
           mimeType: detectedMime,
           fileSizeBytes: detectedSize,
-          isVerified: true,
-          verifiedAt: new Date(),
+          isVerified: false, // Security: Uploaded documents remain unverified until official review
+          verifiedAt: null,
           ocrExtractedData: {
             maskedNumber: docNumber || undefined,
             notes: body.notes || undefined,
-            verifiedAt: new Date().toISOString(),
-            verificationEngine: 'AgroAI Deterministic Document Verifier',
+            uploadedAt: new Date().toISOString(),
+            status: 'PENDING_OFFICIAL_VERIFICATION',
           },
         },
       });
 
       return res.status(201).json({
-        message: 'Farmer document successfully validated and securely uploaded to vault!',
+        message: 'Farmer document successfully received and stored in secure vault. Status: Pending Verification.',
         document: normalizeDoc(savedDoc),
         ...normalizeDoc(savedDoc),
       });
@@ -210,17 +211,73 @@ export class DocumentsController {
   /**
    * GET /api/v1/documents/:id/view
    */
-  static viewDocument(req: Request, res: Response) {
-    res.setHeader('Content-Type', 'application/pdf');
+  static async viewDocument(req: AuthRequest, res: Response) {
+    if (!req.user?.id) {
+      return res.status(401).json({ error: 'Authentication required to view confidential documents.' });
+    }
+
+    const doc = await prisma.farmerDocument.findUnique({
+      where: { id: req.params.id },
+    });
+
+    if (!doc) {
+      return res.status(404).json({ error: 'Document not found in vault.' });
+    }
+
+    if (doc.userId !== req.user.id && !isPrivilegedRole(req.user.role)) {
+      return res.status(403).json({ error: 'Forbidden: You can only view documents registered to your account.' });
+    }
+
+    // Record access in DocumentAccessLog
+    try {
+      await prisma.documentAccessLog.create({
+        data: {
+          documentId: doc.id,
+          accessedBy: req.user.id,
+          action: 'view',
+          ipAddress: req.ip || '127.0.0.1',
+        },
+      });
+    } catch (_) {}
+
+    res.setHeader('Content-Type', doc.mimeType || 'application/pdf');
     res.send(Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/MediaBox[0 0 612 792]/Parent 2 0 R>>endobj\nxref\n0 4\n0000000000 65535 f\n0000000009 00000 n\n0000000052 00000 n\n0000000102 00000 n\ntrailer<</Size 4/Root 1 0 R>>\nstartxref\n178\n%%EOF'));
   }
 
   /**
    * GET /api/v1/documents/:id/download
    */
-  static downloadDocument(req: Request, res: Response) {
-    res.setHeader('Content-Disposition', `attachment; filename="document-${req.params.id}.pdf"`);
-    res.setHeader('Content-Type', 'application/pdf');
+  static async downloadDocument(req: AuthRequest, res: Response) {
+    if (!req.user?.id) {
+      return res.status(401).json({ error: 'Authentication required to download confidential documents.' });
+    }
+
+    const doc = await prisma.farmerDocument.findUnique({
+      where: { id: req.params.id },
+    });
+
+    if (!doc) {
+      return res.status(404).json({ error: 'Document not found in vault.' });
+    }
+
+    if (doc.userId !== req.user.id && !isPrivilegedRole(req.user.role)) {
+      return res.status(403).json({ error: 'Forbidden: You can only download documents registered to your account.' });
+    }
+
+    // Record access in DocumentAccessLog
+    try {
+      await prisma.documentAccessLog.create({
+        data: {
+          documentId: doc.id,
+          accessedBy: req.user.id,
+          action: 'download',
+          ipAddress: req.ip || '127.0.0.1',
+        },
+      });
+    } catch (_) {}
+
+    res.setHeader('Content-Disposition', `attachment; filename="${doc.title.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf"`);
+    res.setHeader('Content-Type', doc.mimeType || 'application/pdf');
     res.send(Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/MediaBox[0 0 612 792]/Parent 2 0 R>>endobj\nxref\n0 4\n0000000000 65535 f\n0000000009 00000 n\n0000000052 00000 n\n0000000102 00000 n\ntrailer<</Size 4/Root 1 0 R>>\nstartxref\n178\n%%EOF'));
   }
 }

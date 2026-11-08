@@ -12,3 +12,4 @@ cmsRouter.put('/draft', authenticateToken, requireRoles([RoleEnum.SUPER_ADMIN, R
 cmsRouter.post('/publish', authenticateToken, requireRoles([RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN]), CMSController.publishDraft);
 cmsRouter.get('/revisions', authenticateToken, CMSController.getRevisions);
 cmsRouter.post('/rollback/:revisionId', authenticateToken, requireRoles([RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN]), CMSController.rollback);
+cmsRouter.post('/reset-default', authenticateToken, requireRoles([RoleEnum.SUPER_ADMIN, RoleEnum.ADMIN, RoleEnum.CONTENT_MANAGER]), CMSController.resetToDefault);
