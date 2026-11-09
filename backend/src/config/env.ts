@@ -17,6 +17,10 @@ const envSchema = z.object({
   WEATHER_API_KEY: z.string().default('25b689e9daf64ef2939164549260711'),
   RESEND_API_KEY: z.string().optional().default(''),
   EMAIL_FROM: z.string().default('AgroAI <onboarding@resend.dev>'),
+  ELEVENLABS_API_KEY: z.string().optional().default(''),
+  ELEVENLABS_MODEL_ID: z.string().default('eleven_multilingual_v2'),
+  ELEVENLABS_VOICE_FEMALE: z.string().default('EXAVITQu4vr4xnSDxMaL'),
+  ELEVENLABS_VOICE_MALE: z.string().default('JBFqnCBsd6RMkjVDRZzb'),
   MAX_PAGE_SIZE: z.coerce.number().default(100),
   DEFAULT_PAGE_SIZE: z.coerce.number().default(20),
 });

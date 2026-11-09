@@ -45,7 +45,15 @@ let currentConfig: LLMConfig = { ...DEFAULT_CONFIG };
 try {
   if (fs.existsSync(CONFIG_FILE_PATH)) {
     const raw = fs.readFileSync(CONFIG_FILE_PATH, 'utf-8');
-    currentConfig = { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+    const parsed = JSON.parse(raw);
+    currentConfig = {
+      ...DEFAULT_CONFIG,
+      ...parsed,
+      gemini_api_key: parsed.gemini_api_key || DEFAULT_CONFIG.gemini_api_key,
+      gemini_model: parsed.gemini_model || DEFAULT_CONFIG.gemini_model,
+      openai_api_key: parsed.openai_api_key || DEFAULT_CONFIG.openai_api_key,
+      anthropic_api_key: parsed.anthropic_api_key || DEFAULT_CONFIG.anthropic_api_key,
+    };
   } else {
     // Ensure data directory exists
     const dir = path.dirname(CONFIG_FILE_PATH);
@@ -231,7 +239,126 @@ export async function testLLMProvider(target: {
 }
 
 /**
- * Call Google Gemini REST API
+ * Build dynamic agronomic system prompt tailored to user question domain (Crops, Fertilizers, Schemes, Irrigation)
+ */
+function buildAgronomicSystemPrompt(basePrompt: string, userMessage: string): string {
+  const query = (userMessage || '').toLowerCase();
+  let specificKnowledge = '';
+
+  // 1. Crop Selection & Recommendations
+  if (
+    query.includes('crop') ||
+    query.includes('பயிர்') ||
+    query.includes('sow') ||
+    query.includes('grow') ||
+    query.includes('cultivate') ||
+    query.includes('season') ||
+    query.includes('variety') ||
+    query.includes('seed') ||
+    query.includes('paddy') ||
+    query.includes('tomato')
+  ) {
+    specificKnowledge += `
+[AGRONOMY EXPERT GUIDELINES - CROP RECOMMENDATIONS & CERTIFIED SEEDS]
+- Tamil Nadu Cropping Seasons & Top Certified Varieties (TNAU):
+  * Kuruvai / Kharif (June-Sep): Paddy (CO-51, ADT-43, ADT-37, ASD-16 - 110-120 days), Cotton (Surabhi), Groundnut (VRI-8, TMV-13), Black gram (VBN-8), Maize (CO-6).
+  * Samba / Thaladi / Rabi (Oct-Jan): Medium/Long Paddy (CR-1009 Sub-1, BPT-5204, White Ponni, TPS-5 - 135-150 days), Pulses, Sugarcane (Co-86032), Tomato (US-440, Shivam).
+  * Navarai / Summer (Feb-May): Short duration Black gram (VBN-6), Sesame/Gingelly (TMV-7), Watermelon, Millets (Ragi CO-10, Kuthiraivali).
+- Soil Suitability Rules:
+  * Clayey / Alluvial soils: Ideal for wetland Paddy, Banana, Sugarcane.
+  * Red Loam / Sandy Loam: Ideal for Groundnut, Maize, Cotton, Vegetables, Pulses, Flowers.
+  * Black Cotton soil: High moisture retention, ideal for Cotton, Sunflower, Chillies, Bengal Gram.
+- Water Availability Calibration:
+  * Abundant water / Canal: Wetland Paddy, Banana, Sugarcane.
+  * Moderate / Borewell: Maize, Tomato, Chillies, Vegetables with Drip Irrigation.
+  * Low water / Rainfed: Millets (Ragi, Kuthiraivali), Pulses (Black gram, Horse gram), Sesame.
+Always provide actionable guidance: Recommended crop names, certified varieties, duration in days, expected yield per acre, and seed rate.`;
+  }
+
+  // 2. Fertilizers, NPK & Soil Health
+  if (
+    query.includes('fertilizer') ||
+    query.includes('உரம்') ||
+    query.includes('npk') ||
+    query.includes('urea') ||
+    query.includes('dap') ||
+    query.includes('potash') ||
+    query.includes('nitrogen') ||
+    query.includes('phosphorus') ||
+    query.includes('potassium') ||
+    query.includes('zinc') ||
+    query.includes('soil')
+  ) {
+    specificKnowledge += `
+[AGRONOMY EXPERT GUIDELINES - FERTILIZER & NPK NUTRITION (ICAR-STCR & TNAU)]
+- Soil Test Interpretation:
+  * Low Nitrogen (<280 kg/ha): Apply 25% extra Nitrogen via neem-coated Urea split in 3 stages (basal, tillering, panicle).
+  * Low Phosphorus (<11 kg/ha): Apply 100% basal Single Super Phosphate (SSP) or DAP.
+  * Low Potassium (<118 kg/ha): Apply Muriate of Potash (MOP) split 50% basal + 50% flowering.
+- Standard Dosage Benchmarks per Acre:
+  * Paddy: 50 kg Urea (split basal, tillering, panicle), 100 kg SSP basal, 25 kg MOP (half basal, half panicle).
+  * Tomato / Vegetables: Basal: 100 kg DAP + 50 kg Potash + 25 kg Neem cake + 10 kg Zinc Sulphate. Fertigation: 19:19:19 (vegetative), 13:0:45 (fruiting).
+  * Pulses (Urad Dal / Moong): Basal: 25 kg DAP + 12 kg Potash per acre. Foliar spray: 2% DAP or TNAU Pulse Wonder at flowering.
+- Micronutrient Deficiencies:
+  * Zinc deficiency (khaira / bleached leaves): Spray 0.5% Zinc Sulphate (5g/L) + 1% Urea.
+  * Iron chlorosis (yellowing between leaf veins): Spray 1% Ferrous Sulphate (10g/L).
+- Organic & Bio-fertilizers:
+  * Azospirillum & Phosphobacteria: 2 kg/acre mixed with 50 kg FYM/vermicompost.
+  * Panchagavya: 3% spray (30 ml/L) for plant immunity and vegetative vigour.
+  * Neem Cake: 100 kg/acre basal application to control root nematodes and slow-release nitrogen.`;
+  }
+
+  // 3. Government Schemes & Subsidies
+  if (
+    query.includes('scheme') ||
+    query.includes('திட்டம்') ||
+    query.includes('subsidy') ||
+    query.includes('மானிய') ||
+    query.includes('pm-kisan') ||
+    query.includes('drip') ||
+    query.includes('tractor') ||
+    query.includes('cow') ||
+    query.includes('goat') ||
+    query.includes('free') ||
+    query.includes('mgnregs') ||
+    query.includes('insurance')
+  ) {
+    specificKnowledge += `
+[AGRONOMY EXPERT GUIDELINES - OFFICIAL GOVERNMENT SCHEMES & SUBSIDIES]
+- Key Central & Tamil Nadu Government Subsidies:
+  * PM-KISAN: ₹6,000 per year directly to bank account in 3 installments of ₹2,000 for all land-owning farmers.
+  * PMKSY Micro-Irrigation (Drip & Sprinkler): 100% subsidy for Small & Marginal farmers (up to 5 acres / 2 hectares), 75% for other farmers. Apply through TN Agrisnet / Horticulture Dept.
+  * Kalaignar's All Village Integrated Agriculture Development Programme (KAVIADP): Distribution of free coconut saplings, vegetable seed kits, pulse seeds, and farm pond excavation in village panchayats.
+  * Agricultural Mechanization (SMAM): 50% subsidy on Tractors (up to ₹2 Lakhs), Power Tillers, Multi-crop threshers, and Paddy transplanters via Agricultural Engineering Dept.
+  * TNAHD Free Milch Cow Scheme: 100% free crossbred milch cow distribution for destitute rural women and landless agricultural families selected by Grama Sabha.
+  * TNAHD Free Goat/Sheep Scheme: 4 does + 1 buck distributed free to rural women with free deworming and PPR vaccine.
+  * MGNREGS Convergence Shed Grant: 100% grant up to ₹70,000 for 2-4 cattle concrete sheds and ₹45,000 for slatted goat sheds.
+  * Livestock Insurance Scheme (TNLDA): 70% government subsidy on insurance premium against death/disease for dairy cows and buffaloes.
+  * PM Fasal Bima Yojana (PMFBY): Crop insurance for natural calamities, drought, pest attack at nominal premium (1.5% Rabi, 2% Kharif).
+Always explain: Scheme name, exact financial subsidy percentage or amount, who is eligible, and where to apply (Agrisnet, Village Administrative Officer VAO, Assistant Director of Agriculture ADA, or Veterinary Dispensary).`;
+  }
+
+  // 4. Irrigation & Water Management
+  if (
+    query.includes('water') ||
+    query.includes('irrigation') ||
+    query.includes('பாசனம்') ||
+    query.includes('தண்ணீர்') ||
+    query.includes('drip') ||
+    query.includes('borewell')
+  ) {
+    specificKnowledge += `
+[AGRONOMY EXPERT GUIDELINES - FAO-56 AWD IRRIGATION MANAGEMENT]
+- Alternate Wetting & Drying (AWD) for Paddy: Allow water to drop 5cm below soil surface in perforated field pipe before re-irrigation. Saves 30% water and reduces methane emission.
+- Drip Irrigation Run-Time: For Tomato/Chillies, run drip 2 to 3 hours in morning based on soil moisture. Do not water during midday heat.
+- Critical Stages for Water: Flowering (flowering drop risk) and pod/fruit filling stage.`;
+  }
+
+  return `${basePrompt}\n${specificKnowledge}`;
+}
+
+/**
+ * Call Google Gemini REST API with automatic multi-model resilience
  */
 async function callGemini(prompt: string, language: string, systemPrompt: string): Promise<string> {
   const key = currentConfig.gemini_api_key;
@@ -239,45 +366,72 @@ async function callGemini(prompt: string, language: string, systemPrompt: string
     throw new Error('Google Gemini API key not configured or demo placeholder used');
   }
 
-  const model = currentConfig.gemini_model || 'gemini-1.5-flash';
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), currentConfig.timeout_ms || 10000);
-
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
-  const langInstruction =
-    language === 'ta'
-      ? 'The user speaks Tamil. Respond in high-quality, natural agricultural Tamil with English agricultural terms in parentheses where helpful.'
-      : 'Respond in clear, professional English for Indian agriculture.';
-
-  const fullSystemPrompt = `${systemPrompt}\n${langInstruction}`;
-
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      systemInstruction: { parts: [{ text: fullSystemPrompt }] },
-      generationConfig: {
-        temperature: currentConfig.temperature,
-        maxOutputTokens: currentConfig.max_tokens,
-      },
-    }),
-    signal: controller.signal,
-  });
-  clearTimeout(timer);
-
-  if (!res.ok) {
-    const errorData: any = await res.json().catch(() => ({}));
-    throw new Error(errorData?.error?.message || `Gemini API error (HTTP ${res.status})`);
+  const primaryModel = currentConfig.gemini_model || 'gemini-2.5-flash';
+  // Try configured model first, then verified high-availability models
+  const candidateModels = [primaryModel];
+  for (const fallback of ['gemini-2.5-flash', 'gemini-3.5-flash']) {
+    if (!candidateModels.includes(fallback)) {
+      candidateModels.push(fallback);
+    }
   }
 
-  const data: any = await res.json();
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) {
-    throw new Error('Empty response from Google Gemini API');
+  let langInstruction = 'Respond in clear, professional English for Indian agriculture.';
+  if (language === 'ta') {
+    langInstruction =
+      'The user speaks Tamil. Respond in high-quality, natural agricultural Tamil script with English agricultural terms in parentheses where helpful.';
+  } else if (language === 'tanglish') {
+    langInstruction =
+      'The user speaks Thanglish (Tamil written using English/Latin alphabet, e.g., "Unga tomato plant-ku evlo water venum"). You MUST respond in conversational Thanglish using English letters. Keep agronomic and technical words in English (e.g., "tomato plant", "soil moisture", "drip irrigation", "NPK", "fertilizer", "check pannunga").';
+  } else if (language === 'mixed') {
+    langInstruction =
+      'The user uses code-switched Tamil-English. Respond naturally in mixed Tamil and English, matching the user conversational style and using standard agronomic terms.';
   }
 
-  return text.trim();
+  const enrichedSystemPrompt = buildAgronomicSystemPrompt(systemPrompt, prompt);
+  const fullSystemPrompt = `${enrichedSystemPrompt}\n${langInstruction}`;
+  let lastError: Error | null = null;
+
+  for (const model of candidateModels) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), currentConfig.timeout_ms || 12000); // 12s per model attempt
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          systemInstruction: { parts: [{ text: fullSystemPrompt }] },
+          generationConfig: {
+            temperature: currentConfig.temperature,
+            maxOutputTokens: currentConfig.max_tokens,
+          },
+        }),
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+
+      if (!res.ok) {
+        const errorData: any = await res.json().catch(() => ({}));
+        const msg = errorData?.error?.message || `Gemini API error (HTTP ${res.status})`;
+        console.warn(`[LLMService] Gemini model '${model}' failed (${msg}). Trying fallback model...`);
+        lastError = new Error(msg);
+        continue;
+      }
+
+      const data: any = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (text && text.trim().length > 0) {
+        return text.trim();
+      }
+    } catch (err: any) {
+      console.warn(`[LLMService] Gemini model '${model}' attempt error: ${err.message}`);
+      lastError = err;
+    }
+  }
+
+  throw lastError || new Error('All candidate Gemini models failed to generate content');
 }
 
 /**
@@ -288,12 +442,18 @@ async function callOllama(prompt: string, language: string, systemPrompt: string
   const model = currentConfig.ollama_model || 'qwen3:8b';
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20000); // 20s for local inference
+  const timer = setTimeout(() => controller.abort(), 5000); // Fast 5s max for local inference
 
-  const langInstruction =
-    language === 'ta'
-      ? 'Respond in Tamil for Indian farmers.'
-      : 'Respond in English with verified Indian agronomical recommendations.';
+  let langInstruction = 'Respond in English with verified Indian agronomical recommendations.';
+  if (language === 'ta') {
+    langInstruction = 'Respond in Tamil script for Indian farmers.';
+  } else if (language === 'tanglish') {
+    langInstruction = 'Respond in natural conversational Thanglish (Tamil written with English alphabet) keeping crop and fertilizer names in English.';
+  } else if (language === 'mixed') {
+    langInstruction = 'Respond in natural mixed Tamil-English matching the user style.';
+  }
+
+  const enrichedSystemPrompt = buildAgronomicSystemPrompt(systemPrompt, prompt);
 
   const res = await fetch(`${url}/api/chat`, {
     method: 'POST',
@@ -301,7 +461,7 @@ async function callOllama(prompt: string, language: string, systemPrompt: string
     body: JSON.stringify({
       model,
       messages: [
-        { role: 'system', content: `${systemPrompt}\n${langInstruction}` },
+        { role: 'system', content: `${enrichedSystemPrompt}\n${langInstruction}` },
         { role: 'user', content: prompt },
       ],
       stream: false,
@@ -331,18 +491,93 @@ async function callOllama(prompt: string, language: string, systemPrompt: string
  */
 function getAgronomyOfflineFallback(prompt: string, language: string): { reply: string; citations: string[] } {
   const query = prompt.toLowerCase();
-  const isTamil = language === 'ta' || query.includes('நெல்') || query.includes('பூச்சி') || query.includes('உரம்');
+  const isTamil = language === 'ta' || query.includes('நெல்') || query.includes('பூச்சி') || query.includes('உரம்') || query.includes('திட்டம்') || query.includes('பயிர்');
+  const isTanglish = language === 'tanglish' || language === 'mixed' || query.includes('enna') || query.includes('irukku') || query.includes('pannalam') || query.includes('crop') || query.includes('scheme');
 
+  // 1. Thanglish Fallbacks
+  if (isTanglish) {
+    if (query.includes('scheme') || query.includes('subsidy') || query.includes('govt') || query.includes('drip') || query.includes('tractor') || query.includes('cow') || query.includes('goat')) {
+      return {
+        reply: `Unga farm-ku kedaikkum mukkiyamana government schemes:\n1. PMKSY Drip Irrigation: Small & Marginal farmers-ku 100% free subsidy (75% for others). TN Agrisnet portal-la apply pannalam.\n2. PM-KISAN: Varushathukku ₹6,000 (3 installments of ₹2,000) direct bank account-ku varum.\n3. Kalaignar Scheme (KAVIADP): Free vegetable seed kit, coconut saplings, solar pump subsidy.\n4. Agricultural Mechanization (SMAM): Tractor, power tiller, thresher-ku 50% subsidy.\n5. Free Milch Cow & Goat Scheme: 100% free cow/goats for rural women, MGNREGS shed grant up to ₹70,000.\nUnga nearest Agricultural Extension Office (ADA) or e-Sevai center-la apply pannunga!`,
+        citations: ['Tamil Nadu Agrisnet Portal', 'TNAHD Department Schemes 2026'],
+      };
+    }
+
+    if (query.includes('crop') || query.includes('grow') || query.includes('cultivate') || query.includes('season') || query.includes('sow')) {
+      return {
+        reply: `Indha season-la unga soil type and water availability poruthu nalla profitable crops cultivate pannalam:\n1. Wetland / Good Water: Paddy (ADT-53, CO-51 kuruvai-ku; CR-1009 Sub-1 samba-ku).\n2. Moderate Water / Garden Land: Tomato (US-440), Maize (CO-6), Groundnut (VRI-8).\n3. Less Water / Dryland: Black gram (VBN-8), Ragi (CO-10), Sesame (TMV-7).\nCertified TNAU seeds vaangitu, seed treatment pannitu sow pannunga!`,
+        citations: ['TNAU Crop Production Guide 2026', 'ICAR Tamil Nadu Agro-Ecological Zones'],
+      };
+    }
+
+    if (query.includes('npk') || query.includes('fertilizer') || query.includes('urea') || query.includes('soil')) {
+      return {
+        reply: `Unga soil-la NPK level kammiya irundha, first Soil Health Card check pannunga. Nitrogen deficiency-ku neem-coated Urea split dose-la apply pannalam. Phosphorus-ku Single Super Phosphate (SSP) basal-a podunga, Potassium-ku MOP (Muriate of Potash) kudunga. Micronutrient deficiency irundha, 1 acre-ku 10 kg Zinc Sulphate add pannalam.`,
+        citations: ['ICAR All India STCR Guidelines', 'TNAU Crop Nutrient Management 2026'],
+      };
+    }
+
+    if (query.includes('water') || query.includes('irrigation') || query.includes('paasanam')) {
+      return {
+        reply: `Crop-oda stage poruthu water kudunga. Flowering and fruit formation stage-la water stress irukka koodadhu. Drip irrigation irundha daily 2-3 hours morning-la run pannunga. Soil moisture check pannitu irrigate pannalam.`,
+        citations: ['FAO-56 Irrigation Water Management', 'TNAU AWD Protocol'],
+      };
+    }
+
+    return {
+      reply: `Vanakkam! AgroAI agricultural assistant ungalukku help panna ready. Crop recommendations, fertilizer schedule (NPK), government subsidies, water requirement matrum pest control patri edhavadhu kelvi irundha kelunga.`,
+      citations: ['AgroAI Grounded Knowledge Base (TNAU & ICAR verified)'],
+    };
+  }
+
+  // 2. Tamil Fallbacks
   if (isTamil) {
+    if (query.includes('திட்டம்') || query.includes('மானிய') || query.includes('scheme') || query.includes('subsidy')) {
+      return {
+        reply: `[அரசு நலத்திட்டங்கள் & மானியங்கள் - தமிழ்நாடு வேளாண்மைத்துறை]\n\nவிவசாயிகளுக்கான முக்கிய நலத்திட்டங்கள்:\n1. சொட்டு நீர் பாசனத் திட்டம் (PMKSY): சிறு, குறு விவசாயிகளுக்கு 100% முழு மானியம், இதர விவசாயிகளுக்கு 75% மானியம்.\n2. பிரதம மந்திரி கிசான் சம்மான் நிதி (PM-KISAN): ஆண்டுக்கு ₹6,000 நிதியுதவி (மூன்று தவணைகளில்).\n3. கலைஞரின் அனைத்துக் கிராம ஒருங்கிணைந்த வேளாண் வளர்ச்சித் திட்டம்: இலவச தென்னங்கன்றுகள், காய்கறி விதைத் தொகுப்புகள், பண்ணைக் குட்டைகள்.\n4. வேளாண் இயந்திரமயமாக்கல் திட்டம் (SMAM): டிராக்டர், பவர் டில்லர் போன்ற கருவிகளுக்கு 50% மானியம்.\n5. கால்நடைத்துறை: 100% இலவச கறவை மாடுகள், ஆடுகள் மற்றும் ₹70,000 வரை கொட்டகை உதவித்தொகை.\nவிண்ணப்பிக்க: உழவன் செயலி (Uzhavan App) அல்லது அருகில் உள்ள வட்டார வேளாண்மை விரிவாக்க மையம் (ADA).`,
+        citations: ['தமிழ்நாடு அக்ரிஸ்நெட் (Agrisnet)', 'TNAHD கால்நடை பராமரிப்புத்துறை'],
+      };
+    }
+
+    if (query.includes('பயிர்') || query.includes('சாகுபடி') || query.includes('விதை') || query.includes('பருவம்')) {
+      return {
+        reply: `[பயிர் தேர்வு & பரிந்துரைகள் - TNAU 2026]\n\nஉங்கள் மண் வளம் மற்றும் பாசனத்திற்கேற்ற பயிர்கள்:\n1. பாசன வசதி அதிகம்: நெல் (குறுகிய காலம்: CO-51, ADT-37; நடுத்தர காலம்: CR-1009 Sub-1, White Ponni), வாழை, கரும்பு.\n2. தோட்டக்கால் பயிர்கள்: தக்காளி (US-440), மிளகாய், மக்காச்சோளம் (CO-6), நிலக்கடலை (VRI-8).\n3. மானாவாரி / குறைந்த தண்ணீர்: உளுந்து (VBN-8), பாசிப்பயறு (CO-8), கேழ்வரகு (CO-10), எள்.\nTNAU சான்றளிக்கப்பட்ட விதைகளைப் பயன்படுத்தி விதை நேர்த்தி செய்து விதைக்கவும்.`,
+        citations: ['TNAU வேளாண் கையேடு 2026', 'ICAR மண்டல பயிர் ஆராய்ச்சி மையம்'],
+      };
+    }
+
     if (query.includes('பூச்சி') || query.includes('நோய்') || query.includes('blast') || query.includes('குலை')) {
       return {
-        reply: `[ஆஃப்லைன் வேளாண் அறிவு மையம் - TNAU 2026]\n\nநெல் குலை நோய் (Blast) மற்றும் புகையான் தாக்குதலைக் கட்டுப்படுத்த:\n1. தழைச்சத்து (Urea) அதிகப்படியாக இடுவதைத் தவிர்க்கவும்.\n2. பேசில்லஸ் சப்டிலிஸ் (Bacillus subtilis) அல்லது சூடோமோனாஸ் (Pseudomonas fluorescens) 1 லிட்டர் தண்ணீருக்கு 2.5 கிராம் வீதம் தெளிக்கவும்.\n3. பாதிக்கப்பட்ட பகுதிகளில் நீர் தேங்காமல் மாற்று முறை பாசனம் (AWD) பின்பற்றவும்.`,
+        reply: `[பயிர் பாதுகாப்பு வழிகாட்டி - TNAU 2026]\n\nநெல் குலை நோய் (Blast) மற்றும் பூச்சித் தாக்குதலைக் கட்டுப்படுத்த:\n1. தழைச்சத்து (Urea) அதிகப்படியாக இடுவதைத் தவிர்க்கவும்.\n2. பேசில்லஸ் சப்டிலிஸ் (Bacillus subtilis) அல்லது சூடோமோனாஸ் (Pseudomonas fluorescens) 1 லிட்டர் தண்ணீருக்கு 2.5 கிராம் வீதம் தெளிக்கவும்.\n3. பாதிக்கப்பட்ட பகுதிகளில் நீர் தேங்காமல் மாற்று முறை பாசனம் (AWD) பின்பற்றவும்.`,
         citations: ['TNAU பயிர் பாதுகாப்பு கையேடு 2026', 'ICAR நெல் ஆராய்ச்சி நிறுவனம் (NRRI)'],
       };
     }
+
+    if (query.includes('உரம்') || query.includes('சத்து') || query.includes('npk')) {
+      return {
+        reply: `[உர மேலாண்மை - ICAR STCR & TNAU]\n\nமண் பரிசோதனை அடிப்படையிலான பரிந்துரை:\n1. தழைச்சத்து (N): வேப்ப எண்ணெய் பூசிய யூரியா ஏக்கருக்கு 50 கிலோ (அடி உரம், தூர் கட்டும் பருவம், கதிர் உருவாகும் பருவம் என மூன்று முறையாகப் பிரிக்கவும்).\n2. மணிச்சத்து (P): சூப்பர் பாஸ்பேட் (SSP) ஏக்கருக்கு 100 கிலோ - 100% அடி உரமாக இடவும்.\n3. சாம்பல் சத்து (K): பொட்டாஷ் ஏக்கருக்கு 25 கிலோ - பாதியளவு அடி உரமாகவும், பாதியளவு கதிர் உருவாகும் தருணத்திலும் இடவும்.\nநுண்ணூட்டச் சத்து பற்றாக்குறைக்கு துத்தநாக சல்பேட் ஏக்கருக்கு 10 கிலோ இடவும்.`,
+        citations: ['TNAU உர மேலாண்மை கையேடு 2026', 'ICAR மண் பரிசோதனை மையம்'],
+      };
+    }
+
     return {
-      reply: `[ஆஃப்லைன் வேளாண் அறிவு மையம் - TNAU 2026]\n\nவணக்கம்! இணைய இணைப்பு இல்லாத சூழலிலும் AgroAI ஆஃப்லைன் அறிவு மையம் செயல்படுகிறது. உங்கள் மண் வளம், பயிர் பாதுகாப்பு, பாசன முறைகள் மற்றும் மானிய விவரங்கள் குறித்த கேள்விகளுக்கு ICAR மற்றும் TNAU வழிகாட்டுதலின்படி பதில் அளிக்கப்படும்.`,
+      reply: `[AgroAI வேளாண் அறிவு மையம்]\n\nவணக்கம்! உங்கள் மண் வளம், பயிர் தேர்வு, உர மேலாண்மை, அரசு மானியங்கள் மற்றும் பூச்சிக் கட்டுப்பாடு தொடர்பான கேள்விகளுக்கு உதவத் தயாராக உள்ளேன். உங்கள் சந்தேகங்களைக் கேளுங்கள்.`,
       citations: ['TNAU வேளாண் கையேடு 2026', 'தமிழ்நாடு வேளாண்மைத் துறை'],
+    };
+  }
+
+  // 3. English Fallbacks
+  if (query.includes('scheme') || query.includes('subsidy') || query.includes('pm-kisan') || query.includes('drip')) {
+    return {
+      reply: `Top Government Schemes and Subsidies for Farmers:\n1. PMKSY Micro-Irrigation: 100% subsidy for Small & Marginal farmers (up to 5 acres) for Drip/Sprinkler installations; 75% for others.\n2. PM-KISAN: ₹6,000/year direct cash benefit in 3 equal installments.\n3. Kalaignar Scheme (KAVIADP): Free pulse seeds, coconut saplings, solar pump subsidies, and farm ponds.\n4. SMAM Mechanization: 50% subsidy on Tractors, Power Tillers, and Rotavators.\n5. Livestock Subsidies: Free milch cow/goats for rural women, ₹70,000 shed assistance, and 70% cattle insurance subsidy.\nApply via TN Agrisnet or your Block Agricultural Extension Office.`,
+      citations: ['Agrisnet Tamil Nadu Portal', 'Ministry of Agriculture and Farmers Welfare'],
+    };
+  }
+
+  if (query.includes('crop') || query.includes('grow') || query.includes('season') || query.includes('variety')) {
+    return {
+      reply: `Crop Recommendations based on Season and Soil (TNAU Certified):\n1. Wetland / High Water: Paddy (CO-51, ADT-37 for short duration; CR-1009 Sub-1 for Samba), Sugarcane, Banana.\n2. Garden Land / Drip: Tomato (US-440), Hybrid Maize (CO-6), Groundnut (VRI-8), Chillies.\n3. Rainfed / Low Water: Black gram (VBN-8), Ragi (CO-10), Sesame (TMV-7).\nAlways use certified seeds treated with bio-fertilizers like Azospirillum.`,
+      citations: ['TNAU Crop Production Guide 2026', 'ICAR All India Crop Strategy'],
     };
   }
 

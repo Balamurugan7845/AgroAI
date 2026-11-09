@@ -25,6 +25,7 @@ import { cmsRouter } from './cms';
 import { cropsRouter } from './crops';
 import { landRecordsRouter } from './landRecords';
 import { livestockRouter } from './livestock';
+import { voiceRouter } from '../modules/voice/voice.routes';
 
 export const apiV1Router = Router();
 
@@ -65,6 +66,7 @@ apiV1Router.use('/crops', cropsRouter);
 apiV1Router.use('/models', modelsRouter);
 apiV1Router.use('/land-records', landRecordsRouter);
 apiV1Router.use('/livestock', livestockRouter);
+apiV1Router.use('/voice', voiceRouter);
 
 // Direct convenient aliases matching frontend client requests
 apiV1Router.use('/activities', farmOpsRouter);

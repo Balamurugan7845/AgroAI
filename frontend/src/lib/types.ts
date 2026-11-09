@@ -229,17 +229,23 @@ export interface ActionPayload {
 
 export interface AssistantChatResponse {
   answer: string;
+  displayText?: string;
   speech_text: string;
+  speechText?: string;
   detected_language: string;
+  detectedLanguage?: string;
   language: string;
   sources: string[];
-  confidence: string;
-  is_estimate: boolean;
+  confidence?: string;
+  is_estimate?: boolean;
   farm_referenced?: string;
   plot_referenced?: string;
   crop_referenced?: string;
   pending_action?: ActionPayload;
   audio_base64?: string;
+  audioBase64?: string;
+  voice_id?: string;
+  model_id?: string;
 }
 
 export interface ActionConfirmResponse {

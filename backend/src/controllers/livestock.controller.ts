@@ -216,27 +216,27 @@ export class LivestockController {
       if (category && category !== 'all') {
         const cat = String(category).toLowerCase();
         filtered = filtered.filter(
-          (s) => s.category.toLowerCase().includes(cat) || s.category === 'Multi-Livestock'
+          (s) => s.category?.toLowerCase()?.includes(cat) || s.category === 'Multi-Livestock'
         );
       }
 
       if (assistanceType && assistanceType !== 'all') {
         const type = String(assistanceType).toLowerCase();
-        filtered = filtered.filter((s) => s.assistanceType.toLowerCase().includes(type));
+        filtered = filtered.filter((s) => s.assistanceType?.toLowerCase()?.includes(type));
       }
 
       if (status && status !== 'all') {
-        filtered = filtered.filter((s) => s.applicationDates.status.toLowerCase() === String(status).toLowerCase());
+        filtered = filtered.filter((s) => s.applicationDates?.status?.toLowerCase() === String(status).toLowerCase());
       }
 
       if (search) {
         const q = String(search).toLowerCase();
         filtered = filtered.filter(
           (s) =>
-            s.nameEn.toLowerCase().includes(q) ||
-            s.nameTa.toLowerCase().includes(q) ||
-            s.department.toLowerCase().includes(q) ||
-            s.code.toLowerCase().includes(q)
+            s.nameEn?.toLowerCase()?.includes(q) ||
+            s.nameTa?.toLowerCase()?.includes(q) ||
+            s.department?.toLowerCase()?.includes(q) ||
+            s.code?.toLowerCase()?.includes(q)
         );
       }
 
@@ -246,6 +246,7 @@ export class LivestockController {
         schemes: filtered,
       });
     } catch (err: any) {
+      console.error('[LivestockController] Failed to fetch livestock schemes:', err);
       return res.status(500).json({ error: err.message || 'Failed to fetch livestock schemes' });
     }
   }

@@ -10,7 +10,14 @@ export interface AssistantChatRequestDTO {
 export interface AssistantChatResponseDTO {
   answer: string;
   reply: string;
+  displayText?: string;
   speech_text: string;
+  speechText?: string;
+  audio_base64?: string;
+  audioBase64?: string;
+  audio_format?: string;
+  voice_id?: string;
+  model_id?: string;
   sources: string[];
   citations: string[];
   provider_used?: string;
@@ -19,6 +26,7 @@ export interface AssistantChatResponseDTO {
   fallback_reason?: string;
   language: string;
   detected_language: string;
+  detectedLanguage?: string;
   pending_action?: any;
   timestamp: string;
 }

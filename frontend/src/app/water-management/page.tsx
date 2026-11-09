@@ -12,7 +12,7 @@ export default function WaterManagementPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6 pb-16">
+      <div className="space-y-6 pb-6">
         {/* Header */}
         <div className="pb-4 border-b border-[#E3EAE2] dark:border-[#304438]">
           <h1 className="text-xl font-bold text-[#18251D] dark:text-[#F2F6F1] flex items-center gap-2">

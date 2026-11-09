@@ -1,8 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import { AuthRequest } from '../middleware/auth';
-import { generateChatResponse } from '../services/llmService';
 import { ResponseView } from '../views/response.view';
 import { prisma } from '../config/db';
+import { VoiceService } from '../modules/voice/voice.service';
 
 export class AssistantController {
   /**
@@ -57,30 +57,77 @@ export class AssistantController {
     }
 
     try {
-      const aiResult = await generateChatResponse({
-        message: message || '',
-        language: lang,
-        userEmail: req.user?.email,
-      });
+      const voiceResult = await VoiceService.processVoiceChat(
+        {
+          message: message || '',
+          language: (language === 'thanglish' ? 'tanglish' : language) || 'auto',
+          voice_preference: req.body.voice_preference,
+          speaking_rate: req.body.speaking_rate,
+          farm_id: req.body.farm_id,
+          plot_id: req.body.plot_id,
+          previous_language: req.body.previous_language,
+          synthesize_audio: req.body.synthesize_audio ?? true,
+        },
+        req.user?.email,
+        pendingAction
+      );
 
       return ResponseView.json(res, {
-        answer: aiResult.reply,
-        reply: aiResult.reply,
-        speech_text: aiResult.reply,
-        sources: aiResult.citations,
-        citations: aiResult.citations,
-        provider_used: aiResult.provider_used,
-        model_used: aiResult.model_used,
-        fallback_triggered: aiResult.fallback_triggered,
-        fallback_reason: aiResult.fallback_reason,
-        language: lang,
-        detected_language: lang === 'ta' ? 'ta' : 'en',
-        pending_action: pendingAction,
-        timestamp: new Date().toISOString(),
+        answer: voiceResult.displayText,
+        reply: voiceResult.displayText,
+        displayText: voiceResult.displayText,
+        speech_text: voiceResult.speechText,
+        speechText: voiceResult.speechText,
+        audio_base64: voiceResult.audioBase64,
+        audioBase64: voiceResult.audioBase64,
+        audio_format: voiceResult.audioFormat,
+        voice_id: voiceResult.voiceId,
+        model_id: voiceResult.modelId,
+        sources: voiceResult.sources,
+        citations: voiceResult.citations,
+        provider_used: voiceResult.providerUsed,
+        model_used: voiceResult.modelUsed,
+        fallback_triggered: voiceResult.fallbackTriggered,
+        fallback_reason: voiceResult.fallbackReason,
+        language: voiceResult.detectedLanguage,
+        detected_language: voiceResult.detectedLanguage,
+        detectedLanguage: voiceResult.detectedLanguage,
+        pending_action: voiceResult.pendingAction,
+        timestamp: voiceResult.timestamp,
       }, 200);
     } catch (err: any) {
       console.error('[AssistantController] Chat generation error:', err);
-      return ResponseView.error(res, 'Failed to process assistant query', 500, err.message);
+
+      // Resilient graceful recovery so farmer UI receives an informative 200 response rather than a disruptive 500
+      const queryStr = (message || '').toLowerCase();
+      const isTamil = (message || '').match(/[\u0B80-\u0BFF]/);
+      const isThanglish = queryStr.includes('enna') || queryStr.includes('irukku') || queryStr.includes('pannalam') || queryStr.includes('soil-la');
+
+      const fallbackReply = isTamil
+        ? 'மன்னிக்கவும், வேளாண் சேவையை இணைப்பதில் தற்காலிக தாமதம் ஏற்பட்டுள்ளது. உங்கள் மண் வளம் அல்லது பயிர் பாதுகாப்பு கேள்வியை மீண்டும் ஒருமுறை கேட்கவும்.'
+        : isThanglish
+        ? 'Mannikkavum, agricultural service connect aaga konjam delay aagudhu. Unga question-ah thirumbi oru thadava kelunga.'
+        : 'I encountered a temporary delay connecting to the agricultural assistant service. Please check your query and try again.';
+
+      return ResponseView.json(res, {
+        answer: fallbackReply,
+        reply: fallbackReply,
+        displayText: fallbackReply,
+        speech_text: fallbackReply,
+        speechText: fallbackReply,
+        audio_base64: undefined,
+        audioBase64: undefined,
+        sources: ['AgroAI Offline Safety Shield'],
+        citations: ['AgroAI Offline Safety Shield'],
+        provider_used: 'Offline Shield',
+        model_used: 'Fallback',
+        fallback_triggered: true,
+        fallback_reason: err.message,
+        language: isTamil ? 'ta' : isThanglish ? 'tanglish' : 'en',
+        detected_language: isTamil ? 'ta' : isThanglish ? 'tanglish' : 'en',
+        detectedLanguage: isTamil ? 'ta' : isThanglish ? 'tanglish' : 'en',
+        timestamp: new Date().toISOString(),
+      }, 200);
     }
   }
 

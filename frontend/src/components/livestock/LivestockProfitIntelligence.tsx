@@ -108,7 +108,7 @@ export default function LivestockProfitIntelligence() {
   return (
     <div className="space-y-6">
       {/* Model Selection Tabs */}
-      <div className="flex gap-2 border-b border-slate-800 pb-2">
+      <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800 pb-2 overflow-x-auto scrollbar-none">
         {[
           { id: "dairy", label: "🐄 Dairy Unit (2 Cows)" },
           { id: "goat", label: "🐐 Goat Unit (10 Does + 1 Buck)" },
@@ -117,10 +117,10 @@ export default function LivestockProfitIntelligence() {
           <button
             key={tab.id}
             onClick={() => setActiveModel(tab.id as any)}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
+            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap ${
               activeModel === tab.id
-                ? "bg-emerald-600/20 text-emerald-300 border border-emerald-500/50"
-                : "text-slate-400 hover:text-white"
+                ? "bg-emerald-50 dark:bg-emerald-600/20 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/50 shadow-xs"
+                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900/60"
             }`}
           >
             {tab.label}
@@ -129,67 +129,67 @@ export default function LivestockProfitIntelligence() {
       </div>
 
       {/* Formula Display Banner */}
-      <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 text-xs text-slate-300 space-y-1">
-        <p className="font-mono text-emerald-400 font-bold">
+      <div className="p-4 rounded-2xl bg-emerald-50/70 dark:bg-slate-900 border border-emerald-200/80 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 space-y-1 shadow-xs">
+        <p className="font-mono text-emerald-800 dark:text-emerald-400 font-bold">
           Total Revenue = Milk / Kid / Egg / Meat Sales + Organic Manure & Urine
         </p>
-        <p className="font-mono text-slate-400">
+        <p className="font-mono text-slate-600 dark:text-slate-400">
           Net Profit = Total Revenue − Feed (Green/Dry/Concentrate) − Veterinary − Labour − Maintenance
         </p>
       </div>
 
       {/* Overview Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-          <span className="text-[10px] uppercase font-bold text-slate-400">Total Monthly Revenue</span>
-          <p className="text-xl font-black text-emerald-400 mt-1">
+        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xs">
+          <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Total Monthly Revenue</span>
+          <p className="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
             ₹ {current.totalRevenueMonthly.toLocaleString("en-IN")}
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-          <span className="text-[10px] uppercase font-bold text-slate-400">Monthly Operating Cost</span>
-          <p className="text-xl font-black text-rose-400 mt-1">
+        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xs">
+          <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Monthly Operating Cost</span>
+          <p className="text-xl font-black text-rose-600 dark:text-rose-400 mt-1">
             ₹ {current.totalExpenseMonthly.toLocaleString("en-IN")}
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-900/80 border border-emerald-500/40 shadow-lg">
-          <span className="text-[10px] uppercase font-bold text-emerald-300">Net Monthly Profit</span>
-          <p className="text-xl font-black text-emerald-300 mt-1">
+        <div className="p-4 rounded-2xl bg-emerald-50/80 dark:bg-slate-900/80 border border-emerald-300 dark:border-emerald-500/40 shadow-xs">
+          <span className="text-[10px] uppercase font-bold text-emerald-800 dark:text-emerald-300">Net Monthly Profit</span>
+          <p className="text-xl font-black text-emerald-800 dark:text-emerald-300 mt-1">
             ₹ {current.netProfitMonthly.toLocaleString("en-IN")}
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
-          <span className="text-[10px] uppercase font-bold text-slate-400">Annual Projected Return</span>
-          <p className="text-xl font-black text-white mt-1">
+        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xs">
+          <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Annual Projected Return</span>
+          <p className="text-xl font-black text-slate-900 dark:text-white mt-1">
             ₹ {current.annualNetProfit.toLocaleString("en-IN")}
           </p>
-          <span className="text-[10px] text-amber-400 font-medium">Break-even in {current.breakEvenMonths} mos</span>
+          <span className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">Break-even in {current.breakEvenMonths} mos</span>
         </div>
       </div>
 
       {/* Revenue Streams vs Expenses */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Revenue Streams */}
-        <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
-          <h4 className="font-bold text-white text-xs sm:text-sm flex items-center justify-between">
-            <span className="flex items-center gap-1.5 text-emerald-400">
+        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <h4 className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm flex items-center justify-between">
+            <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
               <TrendingUp className="w-4 h-4" />
               Revenue Streams Breakdown
             </span>
-            <span className="text-xs text-slate-400 font-normal">₹{current.totalRevenueMonthly.toLocaleString("en-IN")} / mo</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">₹{current.totalRevenueMonthly.toLocaleString("en-IN")} / mo</span>
           </h4>
 
           <div className="space-y-2 text-xs">
             {current.revenueStreams.map((item, idx) => (
-              <div key={idx} className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80 space-y-1">
-                <div className="flex justify-between font-medium text-slate-200">
+              <div key={idx} className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80 space-y-1">
+                <div className="flex justify-between font-medium text-slate-800 dark:text-slate-200">
                   <span>{item.name}</span>
-                  <span className="text-emerald-400 font-bold">₹{item.amount.toLocaleString("en-IN")}</span>
+                  <span className="text-emerald-700 dark:text-emerald-400 font-bold">₹{item.amount.toLocaleString("en-IN")}</span>
                 </div>
-                <div className="flex justify-between text-[10px] text-slate-500">
+                <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
                   <span>Share of Gross Revenue</span>
                   <span>{item.share}</span>
                 </div>
@@ -199,23 +199,23 @@ export default function LivestockProfitIntelligence() {
         </div>
 
         {/* Expense Breakdown */}
-        <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
-          <h4 className="font-bold text-white text-xs sm:text-sm flex items-center justify-between">
-            <span className="flex items-center gap-1.5 text-rose-400">
+        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <h4 className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm flex items-center justify-between">
+            <span className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
               <DollarSign className="w-4 h-4" />
               Monthly Operational Expenses
             </span>
-            <span className="text-xs text-slate-400 font-normal">₹{current.totalExpenseMonthly.toLocaleString("en-IN")} / mo</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">₹{current.totalExpenseMonthly.toLocaleString("en-IN")} / mo</span>
           </h4>
 
           <div className="space-y-2 text-xs">
             {current.expenseBreakdown.map((item, idx) => (
-              <div key={idx} className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80 space-y-1">
-                <div className="flex justify-between font-medium text-slate-200">
+              <div key={idx} className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80 space-y-1">
+                <div className="flex justify-between font-medium text-slate-800 dark:text-slate-200">
                   <span>{item.name}</span>
-                  <span className="text-rose-400 font-bold">₹{item.amount.toLocaleString("en-IN")}</span>
+                  <span className="text-rose-600 dark:text-rose-400 font-bold">₹{item.amount.toLocaleString("en-IN")}</span>
                 </div>
-                <div className="flex justify-between text-[10px] text-slate-500">
+                <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-400">
                   <span>Share of Total Costs</span>
                   <span>{item.share}</span>
                 </div>
@@ -226,28 +226,28 @@ export default function LivestockProfitIntelligence() {
       </div>
 
       {/* Risk Factors & Mitigation Indicators */}
-      <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
-        <h4 className="font-bold text-white text-xs sm:text-sm flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 text-amber-400" />
+      <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <h4 className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm flex items-center gap-2">
+          <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           <span>Biological & Market Risk Indicators</span>
         </h4>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {current.riskIndicators.map((risk, i) => (
-            <div key={i} className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1">
+            <div key={i} className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs space-y-1">
               <div className="flex justify-between items-center">
-                <span className="font-bold text-white">{risk.factor}</span>
+                <span className="font-bold text-slate-900 dark:text-white">{risk.factor}</span>
                 <span
                   className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                     risk.level === "Critical" || risk.level === "High"
-                      ? "bg-rose-950 text-rose-300 border border-rose-500/40"
-                      : "bg-amber-950 text-amber-300 border border-amber-500/40"
+                      ? "bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-500/40"
+                      : "bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40"
                   }`}
                 >
                   {risk.level} Risk
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed pt-1">
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed pt-1">
                 💡 <strong>Mitigation:</strong> {risk.advice}
               </p>
             </div>

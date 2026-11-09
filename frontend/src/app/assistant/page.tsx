@@ -67,12 +67,15 @@ export default function AssistantPage() {
   const [speechRate, setSpeechRate] = useState<number>(1.0);
   const [isMuted, setIsMuted] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [interimTranscript, setInterimTranscript] = useState<string>("");
 
   // Audio References
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
   const recognitionRef = useRef<any>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
   const assistantStateRef = useRef<AssistantState>("idle");
+  const [promptCategory, setPromptCategory] = useState<"all" | "crop" | "fertilizer" | "scheme" | "water" | "livestock">("all");
 
   useEffect(() => {
     assistantStateRef.current = assistantState;
@@ -109,10 +112,19 @@ export default function AssistantPage() {
     }
   }, [selectedFarm]);
 
-  // Scroll to bottom only when new active conversation occurs (messages.length > 1)
+  // Scroll strictly within inner transcript container without shifting viewport or triggering outer window scrolling
+  const scrollToBottom = (smooth = true) => {
+    if (chatContainerRef.current) {
+      chatContainerRef.current.scrollTo({
+        top: chatContainerRef.current.scrollHeight,
+        behavior: smooth ? "smooth" : "auto",
+      });
+    }
+  };
+
   useEffect(() => {
     if (messages.length > 1 || assistantState === "processing") {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      scrollToBottom(true);
     }
   }, [messages, assistantState]);
 
@@ -156,7 +168,7 @@ export default function AssistantPage() {
     }
   };
 
-  // Browser Speech-to-Text Setup
+  // Browser Speech-to-Text Setup with Live Transcription Preview
   const setupSpeechRecognition = () => {
     if (typeof window !== "undefined") {
       const SpeechRecognition =
@@ -165,24 +177,42 @@ export default function AssistantPage() {
       if (SpeechRecognition) {
         const recognition = new SpeechRecognition();
         recognition.continuous = false;
-        recognition.interimResults = false;
+        recognition.interimResults = true;
         recognition.maxAlternatives = 1;
 
         recognition.onstart = () => {
           setAssistantState("listening");
           setErrorMessage(null);
+          setInterimTranscript("");
         };
 
         recognition.onresult = (event: any) => {
-          const transcript = event.results[0][0].transcript;
-          if (transcript) {
-            handleSendMessage(transcript);
+          let interim = "";
+          let final = "";
+
+          for (let i = event.resultIndex; i < event.results.length; ++i) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) {
+              final += transcript;
+            } else {
+              interim += transcript;
+            }
+          }
+
+          if (interim) {
+            setInterimTranscript(interim);
+          }
+
+          if (final && final.trim()) {
+            setInterimTranscript("");
+            handleSendMessage(final.trim());
           }
         };
 
         recognition.onerror = (event: any) => {
           console.warn("Speech recognition error:", event.error);
           setAssistantState("idle");
+          setInterimTranscript("");
           if (event.error === "not-allowed") {
             setErrorMessage("Microphone access was denied. Please allow microphone permissions in your browser.");
           } else if (event.error !== "no-speech") {
@@ -191,6 +221,7 @@ export default function AssistantPage() {
         };
 
         recognition.onend = () => {
+          setInterimTranscript("");
           if (assistantStateRef.current === "listening") {
             setAssistantState("idle");
           }
@@ -349,6 +380,9 @@ export default function AssistantPage() {
     setErrorMessage(null);
 
     try {
+      const lastAssistantMsg = [...messages].reverse().find((m) => m.sender === "assistant" && m.detectedLanguage);
+      const prevLang = lastAssistantMsg?.detectedLanguage;
+
       const resp = await api.post<{
         answer: string;
         speech_text: string;
@@ -368,6 +402,7 @@ export default function AssistantPage() {
         speaking_rate: speechRate,
         farm_id: selectedFarm?.id,
         plot_id: selectedPlot?.id,
+        previous_language: prevLang,
       });
 
       const assistantMsg: ChatMessage = {
@@ -397,11 +432,22 @@ export default function AssistantPage() {
         setAssistantState("idle");
       }
     } catch (err: any) {
-      console.error("Chat error", err);
+      console.warn("[Assistant] Voice service connection warning:", err);
+      const isTamil = selectedLanguage === "ta" || text.match(/[\u0B80-\u0BFF]/);
+      const isThanglish = selectedLanguage === "thanglish" || text.toLowerCase().includes("enna") || text.toLowerCase().includes("pannalam") || text.toLowerCase().includes("soil-la");
+      const errorText = isTamil
+        ? "வேளாண் உதவியாளர் சேவையை இணைப்பதில் சிறிய தாமதம் ஏற்பட்டுள்ளது. உங்கள் கேள்வியை மீண்டும் கேட்கவும்."
+        : isThanglish
+        ? "Agricultural assistant connect aaguradhula chinna delay. Unga question-ah thirumba oru thadava kelunga."
+        : "I encountered a brief connection delay with the agricultural assistant service. Please ask your question again.";
+
       const fallbackError: ChatMessage = {
         id: (Date.now() + 1).toString(),
         sender: "assistant",
-        text: "I encountered an error connecting to the agricultural assistant service. Please check your network and try again.",
+        text: errorText,
+        speechText: errorText,
+        language: isTamil ? "ta" : isThanglish ? "tanglish" : "en",
+        detectedLanguage: isTamil ? "ta" : isThanglish ? "tanglish" : "en",
         timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
       setMessages((prev) => [...prev, fallbackError]);
@@ -441,20 +487,30 @@ export default function AssistantPage() {
     }
   };
 
-  // Sample prompt chips in English, Tamil, and Thanglish
+  // Sample prompt chips in English, Tamil, and Thanglish covering Crops, Fertilizers, Schemes, Water, and Livestock
   const samplePrompts = [
-    { label: "Water requirement", text: "En tomato crop-ku evlo water venum?", tag: "Thanglish" },
-    { label: "NPK Deficit", text: "En soil-la NPK level kammiya irukku, enna pannalam?", tag: "Thanglish" },
-    { label: "Weather Check", text: "Tomorrow rain varuma? Irrigation postpone pannalama?", tag: "Thanglish" },
-    { label: "Today's Work", text: "En farm-ku innikku enna velai irukku?", tag: "Thanglish" },
-    { label: "Record Expense", text: "Indha 500 rupees fertilizer expense record pannu", tag: "Thanglish" },
-    { label: "மண் பரிசோதனை", text: "மண் பரிசோதனை முடிவுகளை விளக்குங்கள்", tag: "தமிழ்" },
-    { label: "Drip Schedule", text: "How do I optimize drip irrigation for my crops?", tag: "English" },
+    { label: "Crop Advisory", text: "Indha season-ku enna crop grow pannalam?", tag: "Crop", category: "crop" as const },
+    { label: "நெல் ரகங்கள்", text: "குறுவை மற்றும் சம்பா பருவத்திற்கு ஏற்ற சிறந்த நெல் ரகங்கள் எவை?", tag: "Crop", category: "crop" as const },
+    { label: "NPK & Fertilizer", text: "En soil-la NPK level kammiya irukku, enna pannalam?", tag: "Fertilizer", category: "fertilizer" as const },
+    { label: "நெல் உரம்", text: "நெல் பயிருக்கு தழை, மணி, சாம்பல் சத்து உரம் இடும் முறை என்ன?", tag: "Fertilizer", category: "fertilizer" as const },
+    { label: "Tomato Nutrition", text: "Tomato crop-ku basal and fertigation schedule sollunga", tag: "Fertilizer", category: "fertilizer" as const },
+    { label: "Govt Schemes", text: "Enakku enna government subsidies and schemes kedaikkum?", tag: "Schemes", category: "scheme" as const },
+    { label: "Drip Subsidy", text: "Drip irrigation 100% subsidy eppadi apply panradhu?", tag: "Schemes", category: "scheme" as const },
+    { label: "PM-KISAN", text: "PM-KISAN 6000 rupees apply panna enna documents venum?", tag: "Schemes", category: "scheme" as const },
+    { label: "Water Requirement", text: "En tomato crop-ku evlo water venum?", tag: "Irrigation", category: "water" as const },
+    { label: "AWD பாசனம்", text: "AWD முறையில் நெல் பாசனம் எப்படி செய்வது?", tag: "Irrigation", category: "water" as const },
+    { label: "Free Cow/Goat", text: "Free milch cow and goat scheme eligibility enna?", tag: "Livestock", category: "livestock" as const },
+    { label: "Cattle Shed Grant", text: "MGNREGS 70000 rupees maattu kottagai subsidy details sollunga", tag: "Livestock", category: "livestock" as const },
+    { label: "Pest Control", text: "Tomato leaf yellowing and curling aagudhu, enna spray pannalam?", tag: "Pest", category: "crop" as const },
   ];
+
+  const filteredPrompts = promptCategory === "all"
+    ? samplePrompts
+    : samplePrompts.filter((p) => p.category === promptCategory);
 
   return (
     <DashboardLayout requireAuth={false}>
-      <div className="flex flex-col flex-1 h-[calc(100dvh-11rem)] md:h-full min-h-0 bg-white dark:bg-[var(--surface)] rounded-2xl border border-slate-200/80 dark:border-[var(--border)] shadow-xl overflow-hidden relative">
+      <div className="flex flex-col flex-1 h-full min-h-0 bg-white dark:bg-[var(--surface)] rounded-2xl border border-slate-200/80 dark:border-[var(--border)] shadow-xl overflow-hidden relative">
         {/* Top Header Bar */}
         <div className="px-3 sm:px-4 py-2.5 sm:py-3 border-b border-slate-100 dark:border-[var(--border)] flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 bg-gradient-to-r from-emerald-50/50 via-white to-slate-50 dark:from-[#11281E] dark:via-[#173629] dark:to-[#0B1F17] shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3">
@@ -519,7 +575,9 @@ export default function AssistantPage() {
               <button
                 onClick={() => setSelectedLanguage("auto")}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
-                  selectedLanguage === "auto" ? "bg-white dark:bg-[#00F5A0] text-emerald-950 shadow-xs" : "text-slate-600 dark:text-emerald-200/70"
+                  selectedLanguage === "auto"
+                    ? "bg-white dark:bg-[#00F5A0] text-emerald-950 shadow-xs"
+                    : "text-slate-600 dark:text-emerald-200/70 hover:text-slate-950 hover:bg-white/80 dark:hover:text-white dark:hover:bg-[#173629]"
                 }`}
               >
                 Auto
@@ -527,7 +585,9 @@ export default function AssistantPage() {
               <button
                 onClick={() => setSelectedLanguage("ta")}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
-                  selectedLanguage === "ta" ? "bg-white dark:bg-[#00F5A0] text-emerald-950 shadow-xs" : "text-slate-600 dark:text-emerald-200/70"
+                  selectedLanguage === "ta"
+                    ? "bg-white dark:bg-[#00F5A0] text-emerald-950 shadow-xs"
+                    : "text-slate-600 dark:text-emerald-200/70 hover:text-slate-950 hover:bg-white/80 dark:hover:text-white dark:hover:bg-[#173629]"
                 }`}
               >
                 தமிழ்
@@ -535,7 +595,9 @@ export default function AssistantPage() {
               <button
                 onClick={() => setSelectedLanguage("thanglish")}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
-                  selectedLanguage === "thanglish" ? "bg-white dark:bg-[#00F5A0] text-emerald-950 shadow-xs" : "text-slate-600 dark:text-emerald-200/70"
+                  selectedLanguage === "thanglish"
+                    ? "bg-white dark:bg-[#00F5A0] text-emerald-950 shadow-xs"
+                    : "text-slate-600 dark:text-emerald-200/70 hover:text-slate-950 hover:bg-white/80 dark:hover:text-white dark:hover:bg-[#173629]"
                 }`}
               >
                 Thanglish
@@ -543,7 +605,9 @@ export default function AssistantPage() {
               <button
                 onClick={() => setSelectedLanguage("en")}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
-                  selectedLanguage === "en" ? "bg-white dark:bg-[#00F5A0] text-emerald-950 shadow-xs" : "text-slate-600 dark:text-emerald-200/70"
+                  selectedLanguage === "en"
+                    ? "bg-white dark:bg-[#00F5A0] text-emerald-950 shadow-xs"
+                    : "text-slate-600 dark:text-emerald-200/70 hover:text-slate-950 hover:bg-white/80 dark:hover:text-white dark:hover:bg-[#173629]"
                 }`}
               >
                 English
@@ -554,9 +618,9 @@ export default function AssistantPage() {
             <button
               onClick={() => setVoiceGender(voiceGender === "female" ? "male" : "female")}
               title={`Voice: ${voiceGender}`}
-              className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface-muted)] hover:bg-slate-50 dark:hover:bg-[var(--surface)] text-slate-700 dark:text-emerald-200 text-[11px] font-medium transition-colors"
+              className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface-muted)] hover:bg-emerald-50 hover:text-emerald-950 hover:border-emerald-300 dark:hover:bg-[#173629] dark:hover:text-[#00F5A0] dark:hover:border-[#00F5A0]/50 text-slate-700 dark:text-emerald-200 text-[11px] font-medium transition-colors"
             >
-              {voiceGender === "female" ? "Voice: Pallavi" : "Voice: Valluvar"}
+              {voiceGender === "female" ? "Voice: Sarah (Neural)" : "Voice: George (Neural)"}
             </button>
 
             {/* Mute Toggle */}
@@ -568,8 +632,8 @@ export default function AssistantPage() {
               title={isMuted ? "Unmute Spoken Responses" : "Mute Spoken Responses"}
               className={`p-1.5 rounded-xl border transition-colors ${
                 isMuted
-                  ? "bg-red-50 dark:bg-rose-950/50 text-red-600 dark:text-rose-400 border-red-200 dark:border-rose-800"
-                  : "bg-white dark:bg-[var(--surface-muted)] text-slate-600 dark:text-emerald-300 border-slate-200 dark:border-[var(--border)] hover:bg-slate-50 dark:hover:bg-[var(--surface)]"
+                  ? "bg-red-50 dark:bg-rose-950/50 text-red-600 dark:text-rose-400 border-red-200 dark:border-rose-800 hover:bg-red-100 dark:hover:bg-rose-900/60"
+                  : "bg-white dark:bg-[var(--surface-muted)] text-slate-600 dark:text-emerald-300 border-slate-200 dark:border-[var(--border)] hover:bg-emerald-50 hover:text-emerald-950 hover:border-emerald-300 dark:hover:bg-[#173629] dark:hover:text-[#00F5A0] dark:hover:border-[#00F5A0]/50"
               }`}
             >
               {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
@@ -593,8 +657,11 @@ export default function AssistantPage() {
           </div>
         )}
 
-        {/* Conversation Transcript Area */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-slate-50/30 dark:bg-[#0B1F17]/50">
+        {/* Conversation Transcript Area with dedicated inner scroll */}
+        <div
+          ref={chatContainerRef}
+          className="flex-1 overflow-y-auto min-h-0 p-4 sm:p-6 space-y-4 bg-slate-50/30 dark:bg-[#0B1F17]/50 scroll-smooth overscroll-contain"
+        >
           {messages.map((msg) => {
             const isUser = msg.sender === "user";
             return (
@@ -619,8 +686,22 @@ export default function AssistantPage() {
                   <div className="flex items-center justify-between gap-2 mb-1.5 pb-1 border-b border-slate-100 dark:border-[var(--border)] text-[10px]">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className={isUser ? "text-emerald-100 font-semibold" : "text-emerald-600 dark:text-[#00F5A0] font-bold uppercase tracking-wider"}>
-                        {isUser ? "Farmer" : `AgroAI • ${msg.language || "ta"}`}
+                        {isUser ? "Farmer" : "AgroAI Voice"}
                       </span>
+
+                      {!isUser && msg.detectedLanguage && (
+                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold border ${
+                          msg.detectedLanguage === 'ta'
+                            ? 'bg-emerald-500/10 text-emerald-700 dark:text-[#00F5A0] border-emerald-500/30'
+                            : msg.detectedLanguage === 'tanglish'
+                            ? 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30'
+                            : msg.detectedLanguage === 'mixed'
+                            ? 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/30'
+                            : 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30'
+                        }`}>
+                          {msg.detectedLanguage === 'ta' ? 'தமிழ்' : msg.detectedLanguage === 'tanglish' ? 'Thanglish' : msg.detectedLanguage === 'mixed' ? 'Tamil-English Mixed' : 'English'}
+                        </span>
+                      )}
 
                       {!isUser && msg.modelUsed && (
                         <span
@@ -705,7 +786,7 @@ export default function AssistantPage() {
                     <div className="mt-2.5 pt-1.5 flex items-center justify-end gap-2 text-[11px]">
                       <button
                         onClick={() => playAudio(msg.audioBase64, msg.speechText || msg.text, msg.language)}
-                        className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 dark:bg-[var(--surface-muted)] border border-emerald-200/80 dark:border-[#00F5A0]/30 text-emerald-800 dark:text-[#00F5A0] hover:bg-emerald-100 dark:hover:bg-[var(--surface)] transition-all font-semibold shadow-xs"
+                        className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 dark:bg-[#11281E] border border-emerald-200/80 dark:border-[#00F5A0]/30 text-emerald-800 dark:text-[#00F5A0] hover:bg-emerald-100 hover:text-emerald-950 dark:hover:bg-[#1E4434] dark:hover:text-white dark:hover:border-[#00F5A0]/60 transition-all font-semibold shadow-xs"
                         title="Listen to Voice Response"
                       >
                         <Volume2 className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00F5A0]" />
@@ -756,12 +837,19 @@ export default function AssistantPage() {
                 <span className="w-1 bg-[#00F5A0] rounded-full animate-wave-bar" style={{ animationDelay: "450ms" }} />
                 <span className="w-1 bg-[#00F5A0] rounded-full animate-wave-bar" style={{ animationDelay: "200ms" }} />
               </div>
-              <span className="text-xs font-bold text-emerald-950 dark:text-[#00F5A0] flex items-center gap-1.5">
-                <Radio className="w-3.5 h-3.5 text-[#00F5A0] animate-pulse" />
-                {assistantState === "listening"
-                  ? "Listening to your voice... (பேசுங்கள்)"
-                  : "Speaking response... (பேசுகிறது)"}
-              </span>
+              <div className="flex flex-col">
+                <span className="text-xs font-bold text-emerald-950 dark:text-[#00F5A0] flex items-center gap-1.5">
+                  <Radio className="w-3.5 h-3.5 text-[#00F5A0] animate-pulse" />
+                  {assistantState === "listening"
+                    ? "Listening to your voice... (பேசுங்கள்)"
+                    : "Speaking response with ElevenLabs..."}
+                </span>
+                {assistantState === "listening" && interimTranscript && (
+                  <span className="text-[11px] text-emerald-800 dark:text-emerald-300 italic truncate max-w-xs sm:max-w-md">
+                    &ldquo;{interimTranscript}&rdquo;
+                  </span>
+                )}
+              </div>
             </div>
 
             <button
@@ -774,21 +862,50 @@ export default function AssistantPage() {
           </div>
         )}
 
-        {/* Suggested Quick Prompt Chips */}
-        <div className="px-3 sm:px-4 py-2.5 bg-slate-50/70 dark:bg-[var(--surface-muted)] border-t border-slate-100 dark:border-[var(--border)] flex items-center gap-2 overflow-x-auto text-[11px] shrink-0 no-scrollbar">
-          <span className="text-slate-400 dark:text-emerald-400/80 font-bold shrink-0">Try asking:</span>
-          {samplePrompts.map((q, idx) => (
-            <button
-              key={idx}
-              onClick={() => handleSendMessage(q.text)}
-              className="px-3 py-1.5 rounded-full bg-white dark:bg-[var(--surface)] hover:bg-emerald-50 dark:hover:border-[#00F5A0] text-slate-700 dark:text-emerald-100 border border-slate-200 dark:border-[var(--border)] whitespace-nowrap transition-all flex items-center gap-1.5 shadow-2xs hover:scale-[1.02]"
-            >
-              <span>{q.text}</span>
-              <span className="text-[9px] px-1.5 py-0.2 rounded-md bg-emerald-100 dark:bg-[#00F5A0]/20 text-emerald-800 dark:text-[#00F5A0] font-bold">
-                {q.tag}
-              </span>
-            </button>
-          ))}
+        {/* Suggested Quick Prompt Chips with Category Tabs */}
+        <div className="px-3 sm:px-4 py-2 bg-slate-50/80 dark:bg-[var(--surface-muted)] border-t border-slate-100 dark:border-[var(--border)] flex flex-col gap-1.5 shrink-0">
+          {/* Category Filter Tabs */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[10px]">
+            <span className="text-slate-400 dark:text-emerald-400/80 font-bold shrink-0 text-[11px] mr-1">
+              {selectedLanguage === "ta" ? "வழிகாட்டுதல்:" : "Guidance:"}
+            </span>
+            {[
+              { id: "all", label: "All Topics" },
+              { id: "crop", label: "🌾 Crop Selection" },
+              { id: "fertilizer", label: "🧪 NPK & Fertilizers" },
+              { id: "scheme", label: "🏛️ Govt Schemes" },
+              { id: "water", label: "💧 Water & AWD" },
+              { id: "livestock", label: "🐄 Livestock & Shed" },
+            ].map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setPromptCategory(cat.id as any)}
+                className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap ${
+                  promptCategory === cat.id
+                    ? "bg-[#00F5A0] hover:bg-[#00F5A0]/90 text-slate-950 shadow-2xs font-extrabold"
+                    : "bg-white dark:bg-[#11281E] text-slate-600 dark:text-emerald-200/80 border border-slate-200/80 dark:border-[#1E4434] hover:bg-emerald-50 hover:text-emerald-950 hover:border-emerald-300 dark:hover:bg-[#173629] dark:hover:text-[#00F5A0] dark:hover:border-[#00F5A0]/50"
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Quick Prompts Carousel */}
+          <div className="flex items-center gap-2 overflow-x-auto text-[11px] no-scrollbar py-0.5">
+            {filteredPrompts.map((q, idx) => (
+              <button
+                key={idx}
+                onClick={() => handleSendMessage(q.text)}
+                className="group px-3 py-1.5 rounded-full bg-white dark:bg-[#11281E] border border-slate-200 dark:border-[#1E4434] text-slate-700 dark:text-emerald-100 hover:bg-emerald-50 hover:text-emerald-950 hover:border-emerald-300 dark:hover:bg-[#173629] dark:hover:text-[#00F5A0] dark:hover:border-[#00F5A0]/60 whitespace-nowrap transition-all flex items-center gap-1.5 shadow-2xs hover:scale-[1.02]"
+              >
+                <span>{q.text}</span>
+                <span className="text-[9px] px-1.5 py-0.2 rounded-md bg-emerald-100 dark:bg-[#00F5A0]/20 text-emerald-800 dark:text-[#00F5A0] font-bold group-hover:bg-emerald-200 dark:group-hover:bg-[#00F5A0]/35 transition-colors">
+                  {q.tag}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Bottom Interaction & Input Bar */}

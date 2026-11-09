@@ -101,10 +101,12 @@ export default function LivestockSchemeFinder() {
   const [appNotes, setAppNotes] = useState("");
   const [submittingApp, setSubmittingApp] = useState(false);
   const [appSuccessMessage, setAppSuccessMessage] = useState<string | null>(null);
+  const [fetchError, setFetchError] = useState<string | null>(null);
 
   const fetchSchemes = async () => {
     try {
       setLoading(true);
+      setFetchError(null);
       const params = new URLSearchParams();
       if (selectedCategory !== "all") params.append("category", selectedCategory);
       if (selectedType !== "all") params.append("assistanceType", selectedType);
@@ -115,8 +117,9 @@ export default function LivestockSchemeFinder() {
       if (res?.schemes) {
         setSchemes(res.schemes);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to load livestock schemes:", err);
+      setFetchError(err.message || "Failed to load livestock schemes. Please ensure the backend API server is running on port 5000.");
     } finally {
       setLoading(false);
     }
@@ -189,13 +192,13 @@ export default function LivestockSchemeFinder() {
   return (
     <div className="space-y-6">
       {/* Top Banner with Quick Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-emerald-950/70 via-slate-900 to-[#0F2F1D] border border-emerald-800/40 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-emerald-800 via-emerald-900 to-teal-950 dark:from-emerald-950/70 dark:via-slate-900 dark:to-[#0F2F1D] border border-emerald-700/40 dark:border-emerald-800/40 shadow-xl">
         <div className="space-y-1">
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-emerald-400" />
+            <Building2 className="w-5 h-5 text-emerald-300 dark:text-emerald-400" />
             <span>{isTamil ? "அரசு கால்நடை திட்டங்கள் தகவல் மையம்" : "Official Livestock Schemes Directory"}</span>
           </h2>
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-emerald-100/90 dark:text-slate-300">
             {isTamil
               ? "தமிழ்நாடு கால்நடை பராமரிப்புத்துறை & மத்திய அரசின் இலவச கால்நடைகள், மானியங்கள் மற்றும் கொட்டகை திட்டங்கள்."
               : "Verified subsidies, free animal distribution, shed grants & insurance from Tamil Nadu Animal Husbandry Dept & GoI."}
@@ -207,7 +210,7 @@ export default function LivestockSchemeFinder() {
             setEvalModalOpen(true);
             setEvalResult(null);
           }}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition transform hover:-translate-y-0.5 whitespace-nowrap self-start sm:self-auto"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition transform hover:-translate-y-0.5 whitespace-nowrap self-start sm:self-auto"
         >
           <Sparkles className="w-4 h-4" />
           <span>{isTamil ? "என் தகுதியைச் சரிபார்" : "Check My Eligibility"}</span>
@@ -215,7 +218,7 @@ export default function LivestockSchemeFinder() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3">
+      <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <form onSubmit={handleSearchSubmit} className="flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -224,7 +227,7 @@ export default function LivestockSchemeFinder() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={isTamil ? "திட்டத்தின் பெயர் அல்லது துறையைத் தேடுக..." : "Search scheme name, department, or keyword (e.g. Free Cow, NLM, Shed)..."}
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
 
@@ -233,7 +236,7 @@ export default function LivestockSchemeFinder() {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
+              className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             >
               <option value="all">All Animals</option>
               <option value="cow">Cow / Dairy</option>
@@ -245,7 +248,7 @@ export default function LivestockSchemeFinder() {
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
+              className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             >
               <option value="all">All Assistance</option>
               <option value="Free Animal">Free Animal (100%)</option>
@@ -258,7 +261,7 @@ export default function LivestockSchemeFinder() {
             <select
               value={selectedDistrict}
               onChange={(e) => setSelectedDistrict(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
+              className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             >
               {TN_DISTRICTS.map((d) => (
                 <option key={d} value={d}>{d}</option>
@@ -269,7 +272,7 @@ export default function LivestockSchemeFinder() {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
+              className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
             >
               <option value="all">All Statuses</option>
               <option value="Open">Open</option>
@@ -280,16 +283,31 @@ export default function LivestockSchemeFinder() {
         </form>
       </div>
 
+      {fetchError && (
+        <div className="p-4 rounded-2xl bg-amber-950/40 border border-amber-800/60 text-xs flex items-center justify-between text-amber-200">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>{fetchError}</span>
+          </div>
+          <button
+            onClick={() => fetchSchemes()}
+            className="px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-semibold text-[11px] transition-colors"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* Schemes Grid */}
       {loading ? (
-        <div className="py-12 text-center text-slate-400 text-xs space-y-2">
-          <div className="w-8 h-8 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin mx-auto" />
+        <div className="py-12 text-center text-slate-500 dark:text-slate-400 text-xs space-y-2">
+          <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
           <p>Loading verified government livestock schemes...</p>
         </div>
       ) : schemes.length === 0 ? (
-        <div className="p-8 rounded-2xl bg-slate-900/40 border border-slate-800 text-center text-slate-400 text-xs space-y-1">
-          <AlertTriangle className="w-6 h-6 text-amber-400 mx-auto mb-1" />
-          <p className="font-semibold text-slate-300">No schemes matched your exact filters</p>
+        <div className="p-8 rounded-2xl bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 text-center text-slate-600 dark:text-slate-400 text-xs space-y-1">
+          <AlertTriangle className="w-6 h-6 text-amber-500 mx-auto mb-1" />
+          <p className="font-semibold text-slate-900 dark:text-slate-300">No schemes matched your exact filters</p>
           <p className="text-[11px]">Try resetting filters or searching with a broader keyword.</p>
         </div>
       ) : (
@@ -297,53 +315,53 @@ export default function LivestockSchemeFinder() {
           {schemes.map((scheme) => (
             <div
               key={scheme.id}
-              className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800/90 hover:border-emerald-600/50 transition-all duration-200 flex flex-col justify-between space-y-4 shadow-lg group"
+              className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800/90 hover:border-emerald-500/50 dark:hover:border-emerald-600/50 transition-all duration-200 flex flex-col justify-between space-y-4 shadow-sm hover:shadow-md group"
             >
               <div className="space-y-3">
                 {/* Header Pills */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950 border border-emerald-500/40 text-emerald-300">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300">
                       {scheme.governmentLevel}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                       {scheme.category}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-950/80 border border-amber-500/30 text-amber-300">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 dark:bg-amber-950/80 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-300">
                       {scheme.assistanceType}
                     </span>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-950/40 px-2 py-0.5 rounded">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 px-2 py-0.5 rounded-md">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     {scheme.applicationDates.status}
                   </span>
                 </div>
 
                 {/* Scheme Title */}
                 <div>
-                  <h3 className="font-bold text-white text-sm group-hover:text-emerald-300 transition">
+                  <h3 className="font-bold text-slate-900 dark:text-white text-base group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition">
                     {scheme.nameEn}
                   </h3>
-                  <p className="text-xs text-emerald-400 font-medium mt-0.5">
+                  <p className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold mt-0.5">
                     {scheme.nameTa}
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
                     {scheme.department}
                   </p>
                 </div>
 
                 {/* Financial Benefit Card */}
-                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800/80 flex items-start gap-2.5">
-                  <DollarSign className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <div className="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-slate-950 border border-emerald-100 dark:border-slate-800/80 flex items-start gap-2.5">
+                  <DollarSign className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                    <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
                       Financial Assistance / Subsidy
                     </span>
-                    <p className="text-xs font-semibold text-emerald-300">
+                    <p className="text-xs font-bold text-emerald-950 dark:text-emerald-300 mt-0.5">
                       {scheme.benefitSummary}
                     </p>
-                    <span className="text-[10px] text-slate-500">
+                    <span className="text-[10px] text-slate-600 dark:text-slate-500">
                       Max Benefit: ₹{scheme.financialBenefitMaxInr.toLocaleString("en-IN")} ({scheme.subsidyPercentage}% Subsidy)
                     </span>
                   </div>
@@ -351,10 +369,10 @@ export default function LivestockSchemeFinder() {
 
                 {/* Eligibility Summary */}
                 <div className="space-y-1 text-xs">
-                  <span className="text-[11px] font-semibold text-slate-300 block">
+                  <span className="text-[11px] font-bold text-slate-800 dark:text-slate-300 block">
                     Key Eligibility:
                   </span>
-                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
                     • <strong>Priority:</strong> {scheme.eligibilityCriteria.genderPriority}<br />
                     • <strong>Income:</strong> {scheme.eligibilityCriteria.maxAnnualIncome ? `Under ₹${scheme.eligibilityCriteria.maxAnnualIncome.toLocaleString("en-IN")}/year` : "Open to all farmer income slabs"}<br />
                     • <strong>Land:</strong> {scheme.eligibilityCriteria.landholding}
@@ -363,20 +381,20 @@ export default function LivestockSchemeFinder() {
 
                 {/* Required Documents Badges */}
                 <div className="space-y-1">
-                  <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                  <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
                     Required Documents ({scheme.requiredDocuments.length})
                   </span>
                   <div className="flex flex-wrap gap-1">
                     {scheme.requiredDocuments.slice(0, 3).map((doc, idx) => (
                       <span
                         key={idx}
-                        className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300"
+                        className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60"
                       >
                         {doc}
                       </span>
                     ))}
                     {scheme.requiredDocuments.length > 3 && (
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+                      <span className="text-[10px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
                         +{scheme.requiredDocuments.length - 3} more
                       </span>
                     )}
@@ -384,12 +402,12 @@ export default function LivestockSchemeFinder() {
                 </div>
 
                 {/* Official Source & Verification Tag */}
-                <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-500">
-                  <span className="flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                <div className="pt-2.5 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+                  <span className="flex items-center gap-1 font-medium">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                     Verified: {scheme.lastVerifiedDate}
                   </span>
-                  <span>{scheme.officialSource.slice(0, 35)}...</span>
+                  <span className="truncate max-w-[180px]">{scheme.officialSource}</span>
                 </div>
               </div>
 
@@ -400,7 +418,7 @@ export default function LivestockSchemeFinder() {
                     setSelectedSchemeForApp(scheme);
                     setAppModalOpen(true);
                   }}
-                  className="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-1.5 shadow"
+                  className="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-xs"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Apply / Enquire</span>
@@ -410,10 +428,10 @@ export default function LivestockSchemeFinder() {
                   href={scheme.officialPortalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs transition flex items-center justify-center"
+                  className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs transition flex items-center justify-center"
                   title="Visit Official Government Portal"
                 >
-                  <ExternalLink className="w-4 h-4 text-emerald-400" />
+                  <ExternalLink className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 </a>
               </div>
             </div>
@@ -423,18 +441,18 @@ export default function LivestockSchemeFinder() {
 
       {/* ELIGIBILITY EVALUATOR MODAL */}
       {evalModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-6 shadow-2xl text-slate-900 dark:text-white">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-emerald-400" />
-                <h3 className="font-bold text-white text-base">
+                <Sparkles className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <h3 className="font-bold text-slate-900 dark:text-white text-base">
                   Instant Livestock Scheme Eligibility Calculator
                 </h3>
               </div>
               <button
                 onClick={() => setEvalModalOpen(false)}
-                className="text-slate-400 hover:text-white p-1"
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -443,13 +461,13 @@ export default function LivestockSchemeFinder() {
             <form onSubmit={handleEvaluate} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Your District (மாவட்டம்)
                   </label>
                   <select
                     value={farmerDistrict}
                     onChange={(e) => setFarmerDistrict(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
                     {TN_DISTRICTS.filter((d) => d !== "All Districts").map((d) => (
                       <option key={d} value={d}>{d}</option>
@@ -458,7 +476,7 @@ export default function LivestockSchemeFinder() {
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Annual Family Income (ஆண்டு வருமானம் ₹)
                   </label>
                   <input
@@ -466,18 +484,18 @@ export default function LivestockSchemeFinder() {
                     value={farmerIncome}
                     onChange={(e) => setFarmerIncome(e.target.value)}
                     placeholder="e.g. 68000"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Applicant Gender (விண்ணப்பதாரர்)
                   </label>
                   <select
                     value={farmerGender}
                     onChange={(e) => setFarmerGender(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="Female">Female / Woman Beneficiary (SHG / Priority)</option>
                     <option value="Male">Male Farmer</option>
@@ -485,13 +503,13 @@ export default function LivestockSchemeFinder() {
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Social Category (வகைப்பாடு)
                   </label>
                   <select
                     value={farmerCategory}
                     onChange={(e) => setFarmerCategory(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="SC/ST">SC / ST</option>
                     <option value="MBC">MBC / DNC</option>
@@ -501,7 +519,7 @@ export default function LivestockSchemeFinder() {
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Cultivable Landholding (நில உடமை - ஏக்கர்)
                   </label>
                   <input
@@ -510,7 +528,7 @@ export default function LivestockSchemeFinder() {
                     value={farmerLand}
                     onChange={(e) => setFarmerLand(e.target.value)}
                     placeholder="e.g. 0.5 (Less than 1 acre for free cow)"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
 
@@ -520,9 +538,9 @@ export default function LivestockSchemeFinder() {
                     id="jobcard-chk"
                     checked={hasJobCard}
                     onChange={(e) => setHasJobCard(e.target.checked)}
-                    className="w-4 h-4 accent-emerald-500 rounded"
+                    className="w-4 h-4 accent-emerald-600 rounded"
                   />
-                  <label htmlFor="jobcard-chk" className="text-slate-300 font-medium">
+                  <label htmlFor="jobcard-chk" className="text-slate-700 dark:text-slate-300 font-medium">
                     Possess MGNREGS 100-Day Job Card (மகாத்மா காந்தி வேலை அட்டை)
                   </label>
                 </div>
@@ -531,7 +549,7 @@ export default function LivestockSchemeFinder() {
               <button
                 type="submit"
                 disabled={evaluating}
-                className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-lg"
+                className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 font-bold text-xs transition shadow-md"
               >
                 {evaluating ? "Evaluating Official Rules..." : "Calculate My Matched Schemes"}
               </button>
@@ -539,12 +557,12 @@ export default function LivestockSchemeFinder() {
 
             {/* Results Display */}
             {evalResult && (
-              <div className="space-y-3 pt-3 border-t border-slate-800">
+              <div className="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-white">
+                  <span className="font-bold text-slate-900 dark:text-white">
                     Matching Results ({evalResult.eligibleCount} Eligible out of {evalResult.totalEvaluated})
                   </span>
-                  <span className="text-emerald-400 font-medium">
+                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
                     District: {evalResult.farmerProfileSummary.district}
                   </span>
                 </div>
@@ -555,33 +573,33 @@ export default function LivestockSchemeFinder() {
                       key={item.schemeId}
                       className={`p-3.5 rounded-xl border text-xs space-y-1.5 ${
                         item.eligibilityStatus === "HIGHLY_ELIGIBLE"
-                          ? "bg-emerald-950/40 border-emerald-500/50"
+                          ? "bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-500/50"
                           : item.eligibilityStatus === "ELIGIBLE_WITH_CONDITIONS"
-                          ? "bg-amber-950/40 border-amber-500/50"
-                          : "bg-slate-950/60 border-slate-800 opacity-60"
+                          ? "bg-amber-50/80 dark:bg-amber-950/40 border-amber-300 dark:border-amber-500/50"
+                          : "bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 opacity-70"
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-white">{item.schemeName}</span>
+                        <span className="font-bold text-slate-900 dark:text-white">{item.schemeName}</span>
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                             item.eligibilityStatus === "HIGHLY_ELIGIBLE"
-                              ? "bg-emerald-500 text-slate-950"
+                              ? "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950"
                               : item.eligibilityStatus === "ELIGIBLE_WITH_CONDITIONS"
-                              ? "bg-amber-500 text-slate-950"
-                              : "bg-slate-800 text-slate-400"
+                              ? "bg-amber-600 text-white dark:bg-amber-500 dark:text-slate-950"
+                              : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-400"
                           }`}
                         >
                           {item.matchScorePercent}% Match • {item.eligibilityStatus.replace(/_/g, " ")}
                         </span>
                       </div>
 
-                      <p className="text-[11px] text-slate-300">
+                      <p className="text-[11px] text-slate-700 dark:text-slate-300">
                         {item.benefitSummary}
                       </p>
 
                       {item.missingCriteria?.length > 0 && (
-                        <div className="text-[10px] text-amber-300/90 pt-1">
+                        <div className="text-[10px] text-amber-700 dark:text-amber-300/90 pt-1">
                           ⚠️ Attention: {item.missingCriteria.join("; ")}
                         </div>
                       )}
@@ -596,34 +614,34 @@ export default function LivestockSchemeFinder() {
 
       {/* SCHEME APPLICATION MODAL */}
       {appModalOpen && selectedSchemeForApp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-lg p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl w-full max-w-lg p-6 space-y-4 shadow-2xl text-slate-900 dark:text-white">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
               <div>
-                <h3 className="font-bold text-white text-base">
+                <h3 className="font-bold text-slate-900 dark:text-white text-base">
                   Apply / Express Interest
                 </h3>
-                <p className="text-xs text-emerald-400 font-medium">
+                <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
                   {selectedSchemeForApp.nameEn}
                 </p>
               </div>
               <button
                 onClick={() => setAppModalOpen(false)}
-                className="text-slate-400 hover:text-white p-1"
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 transition"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {appSuccessMessage ? (
-              <div className="p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs flex items-start gap-2">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+              <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-500/40 text-emerald-900 dark:text-emerald-300 text-xs flex items-start gap-2">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <p>{appSuccessMessage}</p>
               </div>
             ) : (
               <form onSubmit={handleApply} className="space-y-3 text-xs">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Applicant Full Name
                   </label>
                   <input
@@ -632,12 +650,12 @@ export default function LivestockSchemeFinder() {
                     value={appName}
                     onChange={(e) => setAppName(e.target.value)}
                     placeholder="e.g. K. Balamurugan"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Contact Mobile Number (WhatsApp)
                   </label>
                   <input
@@ -646,38 +664,38 @@ export default function LivestockSchemeFinder() {
                     value={appMobile}
                     onChange={(e) => setAppMobile(e.target.value)}
                     placeholder="e.g. 9443187210"
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1">
+                    <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                       Target Animal Count
                     </label>
                     <input
                       type="number"
                       value={appAnimalCount}
                       onChange={(e) => setAppAnimalCount(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-slate-300 font-semibold mb-1">
+                    <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                       District / Block
                     </label>
                     <input
                       type="text"
                       value={farmerDistrict}
                       readOnly
-                      className="w-full px-3 py-2 rounded-xl bg-slate-950/60 border border-slate-800 text-slate-400"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">
+                  <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
                     Additional Information / SHG Details
                   </label>
                   <textarea
@@ -685,18 +703,18 @@ export default function LivestockSchemeFinder() {
                     value={appNotes}
                     onChange={(e) => setAppNotes(e.target.value)}
                     placeholder="Mention if member of Kudumbashree / Mahalir Thittam SHG or MGNREGS card holder..."
-                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400">
+                <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
                   ℹ️ This expression of interest is stored in your AgroAI dossier and routed to the corresponding District Animal Husbandry Extension Office.
                 </div>
 
                 <button
                   type="submit"
                   disabled={submittingApp}
-                  className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-lg flex items-center justify-center gap-1.5"
+                  className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 font-bold text-xs transition shadow-md flex items-center justify-center gap-1.5"
                 >
                   {submittingApp ? (
                     "Generating Official Tracking ID..."
