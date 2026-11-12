@@ -169,55 +169,109 @@ AgroAI/
 
 ---
 
-## ⚡ Quick Start & Local Setup
+## ⚡ Quick Start & Setup Guide
 
-### 1. Prerequisites
-- **Node.js**: `v20+` (`v22` or `v24 LTS` recommended)
+Choose either **Method A (Standard Setup via pnpm)** or **Method B (Docker Container Deployment)**.
+
+---
+
+### 🚀 Method A: Standard Local Setup (pnpm + Node.js)
+
+#### 1. Prerequisites
+- **Node.js**: `v20+` (LTS recommended)
 - **pnpm**: `v10+` (`npm install -g pnpm`)
-- **PostgreSQL**: Remote Supabase instance or local PostgreSQL 16 database
+- **PostgreSQL Database**: Remote instance (e.g. Supabase, Neon) or local PostgreSQL 15/16.
 
-### 2. Repository Setup
+#### 2. Clone the Repository
 ```bash
-git clone https://github.com/your-username/AgroAI.git
+git clone https://github.com/Balamurugan7845/AgroAI.git
 cd AgroAI
+```
 
-# Install all monorepo dependencies
+#### 3. Install Monorepo Dependencies
+```bash
 pnpm install
 ```
 
-### 3. Environment Setup
+#### 4. Configure Environment Files
+Copy the `.env.example` templates to `.env`:
+
+**On Linux / macOS:**
 ```bash
-# Copy example environment templates
 cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
+cp frontend/.env.example frontend/.env.local
 ```
 
-### 4. Database Setup & Health Check
+**On Windows (PowerShell):**
+```powershell
+Copy-Item backend\.env.example backend\.env
+Copy-Item frontend\.env.example frontend\.env.local
+```
+
+> **Note:** Fill in your database URL (`DATABASE_URL`) and optional API keys (Google Gemini API key for Voice AI, Weather API key) in `backend/.env`.
+
+#### 5. Database Schema & Migration
 ```bash
-# Push Prisma schema to database and generate client
+# Push Prisma schema to your database
 pnpm --filter @agroai/api run prisma:generate
 pnpm --filter @agroai/api run prisma:push
 
-# Verify database health (Verifies all 7,093 records)
+# Verify database connection
 pnpm --filter @agroai/api run db:check
 ```
 
-### 5. Launch Development Services
+#### 6. Start Development Servers
 ```bash
-# Run Frontend (Port 3000) and Backend (Port 5000) concurrently:
+# Concurrently runs Frontend (:3000) and Backend (:5000)
 pnpm dev
 ```
 
-### 6. Run Automated Test Suite
+---
+
+### 🐳 Method B: Docker & Docker Compose (Instant Deployment)
+
+Run the full stack (Next.js Frontend + Express Backend + Local PostgreSQL Database) with a single command.
+
+#### 1. Prerequisites
+- **Docker Desktop** installed and running on your system.
+
+#### 2. Clone and Setup Environment
 ```bash
-pnpm --filter @agroai/api test
+git clone https://github.com/Balamurugan7845/AgroAI.git
+cd AgroAI
 ```
 
-### 7. Access Active Services
+#### 3. Launch via Docker Compose
+```bash
+# Build images and start all containers in background
+docker compose up --build -d
+
+# View real-time container logs
+docker compose logs -f
+```
+
+The stack will automatically initialize:
+- **Web App**: [http://localhost:3000](http://localhost:3000)
+- **API Backend**: [http://localhost:5000/api/v1](http://localhost:5000/api/v1)
+- **Database (PostgreSQL)**: `localhost:5432` (`agroai_db`)
+
+To stop all containers:
+```bash
+docker compose down
+```
+
+---
+
+### 🧪 Run Automated Test Suite
+```bash
+pnpm test
+```
+
+### 🌐 Access Active Services
 | Service | URL | Notes |
 | :--- | :--- | :--- |
-| **Web Application** | [http://localhost:3000](http://localhost:3000) | Next.js Client & Dashboard (82 routes) |
-| **Backend REST API** | [http://localhost:5000/api/v1](http://localhost:5000/api/v1) | Express API root |
+| **Web Application** | [http://localhost:3000](http://localhost:3000) | Next.js 16 Client & Dashboard (82 routes) |
+| **Backend REST API** | [http://localhost:5000/api/v1](http://localhost:5000/api/v1) | Express API root & Health endpoints |
 | **Liveness Health Probe** | [http://localhost:5000/health/live](http://localhost:5000/health/live) | Instant uptime check |
 | **Readiness Health Probe** | [http://localhost:5000/health/ready](http://localhost:5000/health/ready) | PostgreSQL & Redis latency check |
 
