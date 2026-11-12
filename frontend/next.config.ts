@@ -7,8 +7,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     const backendOrigin =
       process.env.BACKEND_INTERNAL_URL ||
-      process.env.NEXT_PUBLIC_API_URL?.replace(/\/api(\/v\d+)?\/?$/, "") ||
-      "http://localhost:5000";
+      process.env.NEXT_PUBLIC_API_URL?.replace(/\/api(\/v\d+)?\/?$/, "");
     return [
       {
         source: "/api/:path*",
