@@ -113,16 +113,16 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           ref={mainRef}
           className={`flex-1 flex flex-col min-h-0 ${
             pathname === "/assistant"
-              ? "p-2 sm:p-3 lg:p-4 pb-20 md:pb-4 overflow-hidden"
-              : "p-3 sm:p-5 lg:p-6 pb-0 overflow-y-auto overflow-x-hidden scrollbar-thin"
+              ? "p-2 sm:p-3 md:p-3.5 pb-20 md:pb-3.5 overflow-hidden"
+              : "p-3 sm:p-5 lg:p-6 pb-20 md:pb-6 overflow-y-auto overflow-x-hidden scrollbar-thin"
           }`}
         >
-          <div className={`flex-1 flex flex-col ${pathname === "/assistant" ? "h-full min-h-0" : "animate-page-enter"}`}>
+          <div className={`flex-1 flex flex-col min-h-0 ${pathname === "/assistant" ? "overflow-hidden" : "animate-page-enter"}`}>
             {children}
           </div>
           {pathname !== "/assistant" && (
-            <div className="shrink-0 mt-auto pt-10 -mx-3 sm:-mx-5 lg:-mx-6">
-              <Footer />
+            <div className="shrink-0 mt-auto pt-6">
+              <Footer variant="dashboard" />
             </div>
           )}
         </main>

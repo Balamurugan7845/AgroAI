@@ -151,7 +151,11 @@ const TAMIL_LABELS: Record<string, string> = {
   "Privacy & Land Data Security": "பாதுகாப்பு & தொடர்பு",
 };
 
-export const Footer: React.FC = () => {
+export interface FooterProps {
+  variant?: "full" | "dashboard";
+}
+
+export const Footer: React.FC<FooterProps> = ({ variant = "full" }) => {
   const { user } = useAuth();
   const { language, setLanguage } = useI18n();
   const [currentYear, setCurrentYear] = useState("2026");
@@ -238,6 +242,116 @@ export const Footer: React.FC = () => {
 
   const footerColumns: FooterColumn[] =
     cmsFooter?.columns && cmsFooter.columns.length > 0 ? cmsFooter.columns : DEFAULT_FOOTER_COLUMNS;
+
+  if (variant === "dashboard") {
+    return (
+      <footer
+        role="contentinfo"
+        aria-label="AgroAI Dashboard Footer"
+        className="w-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] dark:bg-[#0B1F17] dark:text-slate-200 transition-colors p-3.5 sm:p-4 rounded-2xl shadow-xs text-xs select-none"
+      >
+        {/* Top: Agronomic Reliability Notice & Emergency Helpline */}
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 pb-3 border-b border-[var(--border)] dark:border-emerald-900/40">
+          <div className="flex items-start gap-2.5 text-[11px] leading-relaxed text-slate-600 dark:text-emerald-100/80">
+            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-[#00F5A0] shrink-0 mt-0.5" />
+            <p>
+              <strong className="text-emerald-800 dark:text-[#00F5A0] font-bold">
+                {isTamil ? "அறிவியல் வேளாண்மை மறுப்புரை: " : "Agronomic Reliability Notice: "}
+              </strong>
+              {isTamil
+                ? "AgroAI வழங்கும் சாகுபடி மற்றும் செலவு கணிப்புகள் FAO-56, ICAR-STCR மற்றும் TNAU வழிகாட்டுதல்களின்படியான அறிவியல் பரிந்துரைகளே. தீவிர பூச்சி மேலாண்மை மற்றும் அவசர சிகிச்சைக்காக உங்கள் வட்டார வேளாண்மை உதவி இயக்குநர் அல்லது கால்நடை மருத்துவரை அணுகவும்."
+                : "Cultivation models and water/fertilizer projections are probabilistic agronomic benchmarks based on FAO-56, ICAR-STCR, and TNAU guidelines. For critical interventions, consult your local Agricultural Extension Officer or Veterinary Surgeon."}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0 text-xs">
+            <a
+              href="tel:18001801551"
+              title="National Kisan Call Centre Toll Free"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-[#00F5A0] border border-emerald-500/30 font-bold text-[11px] transition-colors"
+            >
+              <PhoneCall className="w-3.5 h-3.5" />
+              <span>1800-180-1551</span>
+            </a>
+            <a
+              href="tel:1962"
+              title="Veterinary Animal Emergency"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-500/30 font-bold text-[11px] transition-colors"
+            >
+              <LifeBuoy className="w-3.5 h-3.5 text-teal-400" />
+              <span>1962</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Bottom: Copyright & Action Controls */}
+        <div className="pt-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-300">
+          <div className="flex items-center gap-1.5 flex-wrap justify-center sm:justify-start">
+            <span>{cmsFooter?.copyrightText || `© ${currentYear} AgroAI Platform.`}</span>
+            <span className="hidden sm:inline">Built with</span>
+            <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 inline shrink-0" />
+            <span className="hidden sm:inline">{isTamil ? "விவசாயிகளுக்காக." : "for Indian Farmers."}</span>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap justify-center sm:justify-end">
+            <Link
+              href="/about"
+              className="hover:text-emerald-700 dark:hover:text-[#00F5A0] text-slate-600 dark:text-slate-300 font-medium transition-colors"
+            >
+              {isTamil ? "விதிமுறைகள்" : "Terms"}
+            </Link>
+            <span className="text-slate-300 dark:text-emerald-900">•</span>
+            <Link
+              href="/contact"
+              className="hover:text-emerald-700 dark:hover:text-[#00F5A0] text-slate-600 dark:text-slate-300 font-medium transition-colors"
+            >
+              {isTamil ? "தொடர்பு" : "Contact"}
+            </Link>
+            <span className="text-slate-300 dark:text-emerald-900">•</span>
+
+            {/* Language Toggle */}
+            <button
+              type="button"
+              onClick={() => setLanguage(isTamil ? "en" : "ta")}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 dark:bg-[#11281E] dark:hover:bg-[#173629] dark:border-emerald-600/50 dark:text-emerald-200 font-semibold text-xs transition-all active:scale-95 cursor-pointer"
+            >
+              <Languages className="w-3 h-3 text-emerald-600 dark:text-[#00F5A0]" />
+              <span>{isTamil ? "English" : "தமிழ்"}</span>
+            </button>
+
+            {/* Theme Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 dark:bg-[#11281E] dark:hover:bg-[#173629] dark:border-emerald-600/50 dark:text-emerald-200 font-semibold text-xs transition-all active:scale-95 cursor-pointer"
+            >
+              {theme === "dark" ? (
+                <>
+                  <Sun className="w-3 h-3 text-amber-400 fill-amber-400" />
+                  <span>Light</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-3 h-3 text-emerald-700 fill-emerald-700" />
+                  <span>Dark</span>
+                </>
+              )}
+            </button>
+
+            {/* Scroll Back to Top */}
+            <button
+              type="button"
+              onClick={handleScrollToTop}
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white dark:bg-[#00F5A0] dark:hover:bg-[#00F5A0]/90 dark:text-slate-950 font-bold text-xs transition-all active:scale-95 cursor-pointer shadow-xs"
+            >
+              <ArrowUp className="w-3 h-3" />
+              <span>{isTamil ? "மேலே" : "Top"}</span>
+            </button>
+          </div>
+        </div>
+      </footer>
+    );
+  }
 
   return (
     <footer

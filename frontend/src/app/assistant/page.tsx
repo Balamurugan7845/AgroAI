@@ -510,7 +510,7 @@ export default function AssistantPage() {
 
   return (
     <DashboardLayout requireAuth={false}>
-      <div className="flex flex-col flex-1 h-full min-h-0 bg-white dark:bg-[var(--surface)] rounded-2xl border border-slate-200/80 dark:border-[var(--border)] shadow-xl overflow-hidden relative">
+      <div className="flex flex-col flex-1 min-h-0 bg-white dark:bg-[var(--surface)] rounded-2xl border border-slate-200/80 dark:border-[var(--border)] shadow-xl overflow-hidden relative">
         {/* Top Header Bar */}
         <div className="px-3 sm:px-4 py-2.5 sm:py-3 border-b border-slate-100 dark:border-[var(--border)] flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 bg-gradient-to-r from-emerald-50/50 via-white to-slate-50 dark:from-[#11281E] dark:via-[#173629] dark:to-[#0B1F17] shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-3">
