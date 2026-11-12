@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useI18n } from "@/lib/i18n";
-import { apiRequest } from "@/lib/api-client";
+import { apiRequest, getApiBase } from "@/lib/api-client";
 import {
   UploadCloud,
   Camera,
@@ -245,7 +245,7 @@ export default function DiseaseDetectionPage() {
       }
 
       const token = typeof window !== "undefined" ? localStorage.getItem("agroai_token") : null;
-      const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+      const apiBase = getApiBase();
 
       // 1. Try dedicated disease detection endpoint
       try {

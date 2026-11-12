@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useI18n } from "@/lib/i18n";
-import { api } from "@/lib/api-client";
+import { api, getApiBase } from "@/lib/api-client";
 import { Farm } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
 import {
@@ -112,7 +112,7 @@ export default function ReportsPage() {
   const handleDownloadCSV = () => {
     if (!selectedFarm) return;
     const token = typeof window !== 'undefined' ? localStorage.getItem("agroai_token") : null;
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+    const apiBase = getApiBase();
     const downloadUrl = `${apiBase}/reports/farm/${selectedFarm.id}/csv`;
 
     fetch(downloadUrl, {

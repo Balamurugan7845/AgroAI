@@ -1,9 +1,20 @@
-const getApiBase = (): string => {
+export const getApiBase = (): string => {
+  let envUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (envUrl && envUrl.length > 0) {
+    // Strip trailing slashes
+    envUrl = envUrl.replace(/\/+$/, "");
+    // Normalize to include /api/v1 if omitted
+    if (!envUrl.endsWith("/api/v1")) {
+      envUrl = `${envUrl}/api/v1`;
+    }
+    return envUrl;
+  }
+
+  // Fallback for local development or when using proxy
   if (typeof window !== "undefined") {
-    // In browser: using relative /api/v1 leverages Next.js rewrite proxy to prevent all CORS / cross-port issues
     return "/api/v1";
   }
-  return process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
+  return "http://localhost:5000/api/v1";
 };
 
 export async function apiRequest<T = any>(
