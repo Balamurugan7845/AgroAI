@@ -5,6 +5,7 @@ import { apiV1Router } from './routes';
 import { errorHandler } from './middleware/errorHandler';
 import { helmetMiddleware, corsMiddleware, requestIdMiddleware } from './middleware/security';
 import { rateLimiters } from './middleware/rateLimiter';
+import { optionalAuthenticateToken } from './middleware/auth';
 import { prisma, checkDatabaseConnection } from './config/db';
 import { cacheStore } from './config/redis';
 import { logger } from './utils/logger';
@@ -76,9 +77,9 @@ app.get('/', (req, res) => {
   });
 });
 
-// Apply General Rate Limiting & Mount API v1 Routes
-app.use('/api/v1', rateLimiters.generalApi, apiV1Router);
-app.use('/api', rateLimiters.generalApi, apiV1Router);
+// Apply Optional Auth & General Rate Limiting & Mount API v1 Routes
+app.use('/api/v1', optionalAuthenticateToken, rateLimiters.generalApi, apiV1Router);
+app.use('/api', optionalAuthenticateToken, rateLimiters.generalApi, apiV1Router);
 
 // Centralized Error Handling
 app.use(errorHandler);

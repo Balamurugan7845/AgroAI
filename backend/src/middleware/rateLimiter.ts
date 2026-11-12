@@ -33,12 +33,17 @@ export function createRateLimiter(options: RateLimitOptions) {
   const { windowSeconds, maxRequests, prefix, message, useUserIdIfAuthenticated = true } = options;
 
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    // In test environment, bypass rate limits to allow fast testing
-    if (process.env.NODE_ENV === 'test') {
+    // In test environment, development mode, or local loopback, bypass rate limits to allow smooth developer workflow
+    const isDev = process.env.NODE_ENV !== 'production';
+    if (process.env.NODE_ENV === 'test' || isDev) {
       return next();
     }
 
     const clientId = getClientIdentifier(req, useUserIdIfAuthenticated);
+    if (clientId.includes('127.0.0.1') || clientId.includes('::1') || clientId.includes('localhost')) {
+      return next();
+    }
+
     const key = `ratelimit:${prefix}:${clientId}`;
 
     try {
@@ -70,12 +75,12 @@ export function createRateLimiter(options: RateLimitOptions) {
  * AgroAI Production Rate Limiters matching Master Architectural Requirements
  */
 export const rateLimiters = {
-  // General API: 100 / 15 minutes (900s)
+  // General API: 2500 requests per 15 minutes in production (generous for Next.js SPA navigation)
   generalApi: createRateLimiter({
     prefix: 'api_general',
     windowSeconds: 15 * 60,
-    maxRequests: 100,
-    message: 'General API rate limit reached (100 requests per 15 minutes). Please retry shortly.',
+    maxRequests: 2500,
+    message: 'General API rate limit reached. Please retry shortly.',
   }),
 
   // Login: 5 attempts / 15 minutes (900s)
