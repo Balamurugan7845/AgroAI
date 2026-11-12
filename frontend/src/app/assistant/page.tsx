@@ -27,12 +27,18 @@ import {
   User,
   Radio,
   Zap,
+  Image as ImageIcon,
+  Camera,
+  Trash2,
+  X,
+  Paperclip,
 } from "lucide-react";
 
 interface ChatMessage {
   id: string;
   sender: "user" | "assistant";
   text: string;
+  imageUrl?: string;
   speechText?: string;
   language?: string;
   detectedLanguage?: string;
@@ -61,6 +67,7 @@ export default function AssistantPage() {
   // Conversation & Input
   const [inputMessage, setInputMessage] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [assistantState, setAssistantState] = useState<AssistantState>("idle");
   const [selectedLanguage, setSelectedLanguage] = useState<"auto" | "ta" | "en" | "thanglish">("auto");
   const [voiceGender, setVoiceGender] = useState<"female" | "male">("female");
@@ -69,7 +76,8 @@ export default function AssistantPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [interimTranscript, setInterimTranscript] = useState<string>("");
 
-  // Audio References
+  // References
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
   const recognitionRef = useRef<any>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -77,13 +85,27 @@ export default function AssistantPage() {
   const assistantStateRef = useRef<AssistantState>("idle");
   const [promptCategory, setPromptCategory] = useState<"all" | "crop" | "fertilizer" | "scheme" | "water" | "livestock">("all");
 
+  const STORAGE_KEY = "agroai_assistant_chat_history";
+
   useEffect(() => {
     assistantStateRef.current = assistantState;
   }, [assistantState]);
 
-  // Initialize Speech Recognition & Load Farms
+  // Save chat messages to localStorage whenever they update
+  useEffect(() => {
+    if (messages.length > 0) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+      } catch (e) {
+        // quota limit guard
+      }
+    }
+  }, [messages]);
+
+  // Initialize Speech Recognition, Load Chat History & Load Farms
   useEffect(() => {
     loadFarms();
+    loadChatHistory();
     setupSpeechRecognition();
 
     return () => {
@@ -95,6 +117,112 @@ export default function AssistantPage() {
       }
     };
   }, []);
+
+  const loadChatHistory = async () => {
+    let localMsgs: ChatMessage[] = [];
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          localMsgs = parsed;
+          setMessages(parsed);
+        }
+      }
+    } catch (e) {
+      console.warn("Failed to read local chat history", e);
+    }
+
+    try {
+      const serverMsgs = await api.get<ChatMessage[]>("/assistant/history");
+      if (Array.isArray(serverMsgs) && serverMsgs.length > 0) {
+        setMessages(serverMsgs);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(serverMsgs));
+        } catch {}
+        return;
+      }
+    } catch {
+      // Guest or offline
+    }
+
+    if (localMsgs.length === 0) {
+      const welcomeText =
+        appLanguage === "ta"
+          ? "வணக்கம்! நான் உங்கள் AgroAI வேளாண் குரல் உதவியாளர். தமிழ், ஆங்கிலம், அல்லது Thanglish மொழிகளில் உங்கள் பண்ணை, பயிர்கள், நீர் தேவை, உரம் மற்றும் வேளாண் அரசு திட்டங்கள் பற்றி குரல் மூலமாகவோ தட்டச்சு செய்தோ கேட்கலாம். பயிர் இலைகளின் புகைப்படங்களையும் இணைக்கலாம்!"
+          : "Hello! I am your AgroAI Agricultural Voice Assistant. You can speak or type in Tamil, English, or Thanglish to ask about crop planning, water requirements, fertilizers, and agricultural schemes. You can also attach crop leaf photos for instant diagnosis!";
+
+      setMessages([
+        {
+          id: "welcome-1",
+          sender: "assistant",
+          text: welcomeText,
+          speechText: welcomeText,
+          language: appLanguage,
+          sources: ["AgroAI Multilingual Agricultural Engine", "FAO-56 & ICAR-STCR Standards"],
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        },
+      ]);
+    }
+  };
+
+  const clearChatHistory = async () => {
+    stopAudioPlayback();
+    setSelectedImage(null);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+
+    try {
+      await api.delete("/assistant/history");
+    } catch {}
+
+    const welcomeText =
+      appLanguage === "ta"
+        ? "வணக்கம்! பழைய அரட்டை அழிக்கப்பட்டது. நான் உங்கள் AgroAI வேளாண் குரல் உதவியாளர். புதிய கேள்வியை கேட்கவும் அல்லது புகைப்படத்தை பதிவேற்றவும்."
+        : "Hello! Chat history cleared. I am your AgroAI Agricultural Voice Assistant. Ask a new question or attach a crop photo.";
+
+    setMessages([
+      {
+        id: "welcome-" + Date.now(),
+        sender: "assistant",
+        text: welcomeText,
+        speechText: welcomeText,
+        language: appLanguage,
+        sources: ["AgroAI Multilingual Agricultural Engine"],
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      },
+    ]);
+  };
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      if (file.size > 8 * 1024 * 1024) {
+        setErrorMessage(
+          appLanguage === "ta"
+            ? "படத்தின் அளவு 8MB-க்கு குறைவாக இருக்க வேண்டும்."
+            : "Image size must be less than 8MB."
+        );
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          setSelectedImage(reader.result);
+          setErrorMessage(null);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeSelectedImage = () => {
+    setSelectedImage(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
 
   // Ensure page always opens from the very top on load
   useEffect(() => {
@@ -129,23 +257,6 @@ export default function AssistantPage() {
   }, [messages, assistantState]);
 
   const loadFarms = async () => {
-    const welcomeText =
-      appLanguage === "ta"
-        ? "வணக்கம்! நான் உங்கள் AgroAI வேளாண் குரல் உதவியாளர். தமிழ், ஆங்கிலம், அல்லது Thanglish மொழிகளில் உங்கள் பண்ணை, பயிர்கள், நீர் தேவை, உரம் மற்றும் வேளாண் அரசு திட்டங்கள் பற்றி குரல் மூலமாகவோ தட்டச்சு செய்தோ கேட்கலாம்."
-        : "Hello! I am your AgroAI Agricultural Voice Assistant. You can speak or type in Tamil, English, or Thanglish to ask about crop planning, water requirements, fertilizers, and agricultural schemes.";
-
-    setMessages([
-      {
-        id: "welcome-1",
-        sender: "assistant",
-        text: welcomeText,
-        speechText: welcomeText,
-        language: appLanguage,
-        sources: ["AgroAI Multilingual Agricultural Engine", "FAO-56 & ICAR-STCR Standards"],
-        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-      },
-    ]);
-
     try {
       const data = await api.get<Farm[]>("/farms");
       setFarms(data);
@@ -360,22 +471,30 @@ export default function AssistantPage() {
     }
   };
 
-  // Send Message (Voice or Typed)
+  // Send Message (Voice, Typed, or Image)
   const handleSendMessage = async (textToSend?: string) => {
     const text = (textToSend || inputMessage).trim();
-    if (!text || assistantState === "processing") return;
+    if ((!text && !selectedImage) || assistantState === "processing") return;
 
     stopAudioPlayback();
+
+    const currentImg = selectedImage;
+    const userMsgText = text || (currentImg ? (appLanguage === "ta" ? "பயிர் இலை புகைப்படம் ஆய்வுக்காக இணைக்கப்பட்டுள்ளது" : "Uploaded crop leaf photo for agronomic inspection") : "");
 
     const userMsg: ChatMessage = {
       id: Date.now().toString(),
       sender: "user",
-      text,
+      text: userMsgText,
+      imageUrl: currentImg || undefined,
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
 
     setMessages((prev) => [...prev, userMsg]);
     setInputMessage("");
+    setSelectedImage(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
     setAssistantState("processing");
     setErrorMessage(null);
 
@@ -396,13 +515,14 @@ export default function AssistantPage() {
         pending_action?: ActionPayload;
         audio_base64?: string;
       }>("/assistant/chat", {
-        message: text,
+        message: text || (currentImg ? "Please inspect this crop leaf photo, identify any disease, pathogen, or symptoms, and provide certified organic and chemical prescriptions." : ""),
         language: selectedLanguage,
         voice_preference: voiceGender,
         speaking_rate: speechRate,
         farm_id: selectedFarm?.id,
         plot_id: selectedPlot?.id,
         previous_language: prevLang,
+        image_base64: currentImg || undefined,
       });
 
       const assistantMsg: ChatMessage = {
@@ -638,6 +758,16 @@ export default function AssistantPage() {
             >
               {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
+
+            {/* Clear Chat History */}
+            <button
+              onClick={clearChatHistory}
+              title="Clear Conversation History (அரட்டை அழிக்க)"
+              className="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface-muted)] hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 dark:hover:border-rose-800 text-slate-600 dark:text-emerald-300 text-[11px] font-medium transition-colors flex items-center gap-1.5"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Clear</span>
+            </button>
           </div>
         </div>
 
@@ -720,6 +850,23 @@ export default function AssistantPage() {
                       {msg.timestamp}
                     </span>
                   </div>
+
+                  {/* Message Image if attached */}
+                  {msg.imageUrl && (
+                    <div className="mb-2.5 overflow-hidden rounded-xl border border-emerald-400/30">
+                      <img
+                        src={msg.imageUrl}
+                        alt="Crop inspection photo"
+                        className="max-h-56 w-auto max-w-full rounded-lg object-cover cursor-pointer hover:opacity-95 transition-opacity"
+                        onClick={() => {
+                          if (typeof window !== "undefined") {
+                            const w = window.open("");
+                            w?.document.write(`<img src="${msg.imageUrl}" style="max-width:100%; height:auto;" />`);
+                          }
+                        }}
+                      />
+                    </div>
+                  )}
 
                   {/* Message Text */}
                   <p className="whitespace-pre-wrap">{msg.text}</p>
@@ -908,6 +1055,37 @@ export default function AssistantPage() {
           </div>
         </div>
 
+        {/* Selected Image Preview Chip */}
+        {selectedImage && (
+          <div className="px-3.5 py-2 bg-emerald-50 dark:bg-[#11281E] border-t border-emerald-200 dark:border-[#1E4434] flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-emerald-500/40 shrink-0">
+                <img
+                  src={selectedImage}
+                  alt="Upload preview"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold text-emerald-950 dark:text-[#00F5A0] truncate">
+                  {appLanguage === "ta" ? "பயிர் இலை புகைப்படம் இணைக்கப்பட்டது" : "Crop leaf photo attached"}
+                </p>
+                <p className="text-[9px] text-slate-500 dark:text-emerald-300/70">
+                  {appLanguage === "ta" ? "அனுப்பினால் AI நோய் கண்டறிந்து ஆலோசனை வழங்கும்" : "Multimodal vision analysis ready upon sending"}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={removeSelectedImage}
+              title="Remove image"
+              className="p-1 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 hover:bg-rose-200 dark:hover:bg-rose-900 transition-colors shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
         {/* Bottom Interaction & Input Bar */}
         <div className="p-2.5 sm:p-4 bg-white dark:bg-[var(--surface)] border-t border-slate-200/80 dark:border-[var(--border)] flex items-center gap-2 sm:gap-3 shrink-0">
           {/* Main Pulsing Microphone Orb */}
@@ -932,6 +1110,29 @@ export default function AssistantPage() {
             )}
           </button>
 
+          {/* Hidden File Input for Image Upload / Camera */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleImageSelect}
+          />
+
+          {/* Camera / Image Attachment Trigger */}
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            title={appLanguage === "ta" ? "பயிர் இலை புகைப்படம் சேர்க்க" : "Attach crop leaf photo"}
+            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl border flex items-center justify-center transition-all shrink-0 ${
+              selectedImage
+                ? "bg-emerald-50 dark:bg-[#173629] text-[#00F5A0] border-[#00F5A0]"
+                : "border-slate-200 dark:border-[var(--border)] bg-slate-50/80 dark:bg-[var(--surface-muted)] text-slate-600 dark:text-emerald-300 hover:text-emerald-900 dark:hover:text-[#00F5A0] hover:bg-emerald-50 dark:hover:bg-[#173629]"
+            }`}
+          >
+            <Camera className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2]" />
+          </button>
+
           {/* Text Input Form */}
           <form
             onSubmit={(e) => {
@@ -945,14 +1146,14 @@ export default function AssistantPage() {
                 type="text"
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
-                placeholder="Ask in Tamil, English, or Thanglish (e.g. 'En tomato crop-ku evlo water venum?')..."
+                placeholder={selectedImage ? (appLanguage === "ta" ? "புகைப்படம் குறித்து ஏதேனும் குறிப்பு சேர்க்கவும் (விருப்பம்)..." : "Add note about this crop photo (optional)...") : "Ask in Tamil, English, or Thanglish (e.g. 'En tomato crop-ku evlo water venum?')..."}
                 className="w-full px-4 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 dark:border-[var(--border)] bg-slate-50/50 dark:bg-[var(--surface-muted)] focus:bg-white dark:focus:bg-[var(--surface-muted)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0] text-slate-800 dark:text-emerald-50 placeholder-slate-400 dark:placeholder-emerald-200/40 transition-all"
               />
             </div>
 
             <button
               type="submit"
-              disabled={!inputMessage.trim() || assistantState === "processing"}
+              disabled={(!inputMessage.trim() && !selectedImage) || assistantState === "processing"}
               className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#00F5A0] to-[#16A34A] hover:opacity-90 text-slate-950 font-bold text-xs shadow-md shadow-[#00F5A0]/20 disabled:opacity-40 transition-all flex items-center gap-1.5 shrink-0"
             >
               <Send className="w-3.5 h-3.5 stroke-[2.5]" />

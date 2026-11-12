@@ -48,6 +48,7 @@ export class VoiceService {
       message: rawMessage,
       language: targetLanguage,
       userEmail,
+      imageBase64: dto.image_base64,
     });
 
     const displayText = aiResult.reply;

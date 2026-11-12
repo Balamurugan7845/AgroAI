@@ -45,6 +45,7 @@ export interface VoiceChatRequestDTO {
   plot_id?: string;
   previous_language?: SupportedLanguage;
   synthesize_audio?: boolean;
+  image_base64?: string;
 }
 
 export interface TTSOptions {

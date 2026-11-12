@@ -10,3 +10,5 @@ assistantRouter.use(optionalAuthenticateToken);
 // Assistant Chat & Safe Decision Endpoints with Quota Limiting
 assistantRouter.post('/chat', rateLimiters.aiChat, AssistantController.chat);
 assistantRouter.post('/actions/confirm', AssistantController.confirmAction);
+assistantRouter.get('/history', AssistantController.getHistory);
+assistantRouter.delete('/history', AssistantController.clearHistory);

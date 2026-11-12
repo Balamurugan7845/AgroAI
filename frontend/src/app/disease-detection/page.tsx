@@ -233,10 +233,18 @@ export default function DiseaseDetectionPage() {
 
       if (selectedFile) {
         formData.append("file", selectedFile);
-      } else if (previewUrl && previewUrl.startsWith("data:")) {
-        const res = await fetch(previewUrl);
-        const blob = await res.blob();
-        formData.append("file", blob, "leaf_scan.jpg");
+      } else if (previewUrl) {
+        try {
+          const res = await fetch(previewUrl);
+          const blob = await res.blob();
+          formData.append("file", blob, "leaf_scan.jpg");
+        } catch (blobErr) {
+          console.warn("Failed to convert camera snapshot to blob", blobErr);
+        }
+      }
+
+      if (previewUrl && previewUrl.startsWith("data:")) {
+        formData.append("imageData", previewUrl);
       }
 
       if (cropHint) {

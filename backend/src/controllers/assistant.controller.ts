@@ -10,6 +10,7 @@ export class AssistantController {
    */
   static async chat(req: AuthRequest, res: Response, next: NextFunction) {
     const { message, language } = req.body;
+    const imageBase64 = req.body?.image_base64 || req.body?.image || req.body?.imageData || undefined;
     const lang = language || 'en';
     const query = (message || '').toLowerCase();
 
@@ -59,7 +60,7 @@ export class AssistantController {
     try {
       const voiceResult = await VoiceService.processVoiceChat(
         {
-          message: message || '',
+          message: message || (imageBase64 ? 'Please analyze this uploaded crop leaf photo and provide certified agronomic advice' : ''),
           language: (language === 'thanglish' ? 'tanglish' : language) || 'auto',
           voice_preference: req.body.voice_preference,
           speaking_rate: req.body.speaking_rate,
@@ -67,10 +68,75 @@ export class AssistantController {
           plot_id: req.body.plot_id,
           previous_language: req.body.previous_language,
           synthesize_audio: req.body.synthesize_audio ?? true,
+          image_base64: imageBase64,
         },
         req.user?.email,
         pendingAction
       );
+
+      // Persist conversation to PostgreSQL if user is authenticated
+      if (req.user?.id) {
+        try {
+          const userMsgRecord = {
+            id: 'usr-' + Date.now(),
+            sender: 'user',
+            text: message || (imageBase64 ? 'Uploaded crop image for inspection' : ''),
+            imageUrl: imageBase64,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          };
+
+          const asstMsgRecord = {
+            id: 'asst-' + (Date.now() + 1),
+            sender: 'assistant',
+            text: voiceResult.displayText,
+            speechText: voiceResult.speechText,
+            audioBase64: voiceResult.audioBase64,
+            language: voiceResult.detectedLanguage,
+            detectedLanguage: voiceResult.detectedLanguage,
+            sources: voiceResult.sources,
+            providerUsed: voiceResult.providerUsed,
+            modelUsed: voiceResult.modelUsed,
+            pendingAction: voiceResult.pendingAction,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          };
+
+          const existingConvo = await prisma.aIConversation.findFirst({
+            where: { userId: req.user.id },
+            orderBy: { updatedAt: 'desc' },
+          });
+
+          if (existingConvo) {
+            let msgList: any[] = [];
+            if (Array.isArray(existingConvo.messages)) {
+              msgList = existingConvo.messages as any[];
+            } else if (typeof existingConvo.messages === 'string') {
+              try { msgList = JSON.parse(existingConvo.messages); } catch { msgList = []; }
+            }
+            msgList.push(userMsgRecord, asstMsgRecord);
+            // Cap history to last 50 entries
+            if (msgList.length > 50) msgList = msgList.slice(msgList.length - 50);
+
+            await prisma.aIConversation.update({
+              where: { id: existingConvo.id },
+              data: {
+                messages: msgList,
+                language: voiceResult.detectedLanguage || 'ta',
+              },
+            });
+          } else {
+            await prisma.aIConversation.create({
+              data: {
+                userId: req.user.id,
+                title: (message || 'Crop Agronomy Query').slice(0, 50),
+                language: voiceResult.detectedLanguage || 'ta',
+                messages: [userMsgRecord, asstMsgRecord],
+              },
+            });
+          }
+        } catch (dbErr) {
+          console.warn('[AssistantController] Failed to persist AI conversation to DB:', dbErr);
+        }
+      }
 
       return ResponseView.json(res, {
         answer: voiceResult.displayText,
@@ -189,6 +255,53 @@ export class AssistantController {
         action_type: 'cancelled',
         confirmation_token,
       }, 200);
+    }
+  }
+
+  /**
+   * GET /api/v1/assistant/history
+   */
+  static async getHistory(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      if (!req.user?.id) {
+        return res.json([]);
+      }
+      const existingConvo = await prisma.aIConversation.findFirst({
+        where: { userId: req.user.id },
+        orderBy: { updatedAt: 'desc' },
+      });
+      if (!existingConvo || !existingConvo.messages) {
+        return res.json([]);
+      }
+      let msgList: any[] = [];
+      if (Array.isArray(existingConvo.messages)) {
+        msgList = existingConvo.messages as any[];
+      } else if (typeof existingConvo.messages === 'string') {
+        try {
+          msgList = JSON.parse(existingConvo.messages);
+        } catch {
+          msgList = [];
+        }
+      }
+      return res.json(msgList);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * DELETE /api/v1/assistant/history
+   */
+  static async clearHistory(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      if (req.user?.id) {
+        await prisma.aIConversation.deleteMany({
+          where: { userId: req.user.id },
+        });
+      }
+      return res.json({ success: true, message: 'Assistant chat history cleared' });
+    } catch (err) {
+      next(err);
     }
   }
 }
