@@ -150,7 +150,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           className={`flex-1 min-h-0 ${
             pathname === "/assistant"
               ? "flex flex-col p-2 sm:p-3 md:p-3.5 pb-20 md:pb-3.5 overflow-hidden"
-              : "p-3 sm:p-4 md:p-5 lg:p-6 pb-24 md:pb-12 overflow-y-auto overflow-x-hidden scrollbar-thin"
+              : "p-2.5 sm:p-4 md:p-5 lg:p-6 pb-28 md:pb-12 overflow-y-auto overflow-x-hidden scrollbar-thin"
           }`}
         >
           {pathname === "/assistant" ? (

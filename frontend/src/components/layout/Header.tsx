@@ -291,9 +291,9 @@ export const Header: React.FC = () => {
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md shadow-xs shrink-0">
-        <div className="flex h-14 sm:h-15 items-center justify-between px-3 sm:px-4 md:px-5 lg:px-6 max-w-[1600px] 2xl:max-w-[1800px] mx-auto w-full gap-2">
+        <div className="flex h-14 sm:h-15 items-center justify-between px-2.5 sm:px-4 md:px-5 lg:px-6 max-w-[1600px] 2xl:max-w-[1800px] mx-auto w-full gap-1.5 sm:gap-2">
           {/* Left: Mobile Toggle & Brand Logo */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle Navigation Menu"
@@ -306,9 +306,9 @@ export const Header: React.FC = () => {
               href={user ? "/dashboard" : "/"}
               onClick={handleLogoClick}
               title="AgroAI Home & Scroll to Top"
-              className="flex items-center gap-2.5 group shrink-0 active:scale-98 transition-transform cursor-pointer"
+              className="flex items-center gap-2 group shrink-0 active:scale-98 transition-transform cursor-pointer"
             >
-              <div className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-white dark:bg-[#101B14] border border-[var(--border)] dark:border-[#1A2E22] p-1 shadow-xs group-hover:scale-105 transition-all overflow-hidden shrink-0">
+              <div className="relative flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-white dark:bg-[#101B14] border border-[var(--border)] dark:border-[#1A2E22] p-1 shadow-xs group-hover:scale-105 transition-all overflow-hidden shrink-0">
                 <Image
                   src="/logo.png"
                   alt="AgroAI Official Logo"
@@ -349,13 +349,13 @@ export const Header: React.FC = () => {
           </button>
 
           {/* Right Action Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {/* Mobile Compact Search Trigger */}
             <button
               onClick={() => setCommandOpen(true)}
               aria-label="Search AgroAI"
               title="Search AgroAI"
-              className="sm:hidden p-2 rounded-xl border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] transition-colors shrink-0"
+              className="sm:hidden p-1.5 rounded-lg border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] transition-colors shrink-0"
             >
               <Search className="w-4 h-4 text-[#168653]" />
             </button>
@@ -377,10 +377,10 @@ export const Header: React.FC = () => {
                   onClick={() => setNotificationsOpen(!notificationsOpen)}
                   aria-label="View notifications"
                   title="Field & Scheme Notifications"
-                  className="relative p-2 rounded-xl border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                  className="relative p-1.5 sm:p-2 rounded-xl border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
                 >
                   <Bell className="w-4 h-4" />
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#EF4444] ring-2 ring-[var(--surface)] animate-pulse" />
+                  <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 w-2 h-2 rounded-full bg-[#EF4444] ring-2 ring-[var(--surface)] animate-pulse" />
                 </button>
 
                 {notificationsOpen && (
@@ -441,8 +441,16 @@ export const Header: React.FC = () => {
               </div>
             )}
 
-            {/* Language Switcher */}
-            <div className="flex items-center rounded-xl bg-[var(--surface-muted)] p-0.5 border border-[var(--border)] text-xs font-medium shrink-0">
+            {/* Language Switcher - Compact single toggle on mobile, full segmented switch on tablet/desktop */}
+            <button
+              onClick={() => setLanguage(language === "en" ? "ta" : "en")}
+              title={language === "en" ? "தமிழுக்கு மாற்றவும்" : "Switch to English"}
+              className="sm:hidden px-2 py-1 rounded-lg border border-[var(--border)] font-bold text-[11px] text-[#168653] dark:text-[#00F5A0] bg-[var(--surface-muted)] shrink-0 transition-all active:scale-95 cursor-pointer"
+            >
+              {language === "en" ? "தமிழ்" : "EN"}
+            </button>
+
+            <div className="hidden sm:flex items-center rounded-xl bg-[var(--surface-muted)] p-0.5 border border-[var(--border)] text-xs font-medium shrink-0">
               <button
                 onClick={() => setLanguage("en")}
                 className={`px-2 py-1 rounded-lg text-[11px] transition-all cursor-pointer ${
@@ -465,13 +473,13 @@ export const Header: React.FC = () => {
               </button>
             </div>
 
-            {/* Quick Action 2: 1-Click Global Theme Switcher (Available to Everyone) */}
+            {/* Quick Action 2: 1-Click Global Theme Switcher */}
             <button
               type="button"
               onClick={cycleTheme}
               aria-label={`Current theme: ${theme}. Click to switch theme`}
               title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              className="p-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer active:scale-95 shadow-2xs flex items-center justify-center focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#16A34A]"
+              className="p-1.5 sm:p-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:bg-[var(--surface-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer active:scale-95 shadow-2xs flex items-center justify-center focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#16A34A] shrink-0"
             >
               {theme === "dark" ? (
                 <Sun className="w-4 h-4 text-amber-400 fill-amber-400" />
@@ -488,18 +496,18 @@ export const Header: React.FC = () => {
                   onClick={() => setProfileDropdownOpen((prev) => !prev)}
                   aria-expanded={profileDropdownOpen}
                   aria-haspopup="true"
-                  className={`flex items-center gap-2 p-1 sm:px-2.5 sm:py-1.5 rounded-xl border transition-all cursor-pointer group active:scale-95 shadow-2xs ${
+                  className={`flex items-center gap-1.5 sm:gap-2 p-1 sm:px-2.5 sm:py-1.5 rounded-xl border transition-all cursor-pointer group active:scale-95 shadow-2xs ${
                     profileDropdownOpen
                       ? "border-[#168653] bg-[var(--surface-muted)] ring-2 ring-[#168653]/25"
                       : "border-[var(--border)] hover:border-[#168653]/40 bg-[var(--surface)] hover:bg-[var(--surface-muted)]"
                   }`}
                 >
                   <div className="relative">
-                    <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#123B2A] to-[#168653] text-white font-black flex items-center justify-center text-xs shadow-xs shrink-0 ring-1 ring-[#168653]/30 group-hover:scale-105 transition-transform">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-gradient-to-tr from-[#123B2A] to-[#168653] text-white font-black flex items-center justify-center text-xs shadow-xs shrink-0 ring-1 ring-[#168653]/30 group-hover:scale-105 transition-transform">
                       {user.full_name?.charAt(0).toUpperCase() || user.fullName?.charAt(0).toUpperCase() || "F"}
                     </div>
                     {/* Live Online Dot */}
-                    <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#10B981] ring-2 ring-[var(--surface)] animate-pulse" />
+                    <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#10B981] ring-2 ring-[var(--surface)] animate-pulse" />
                   </div>
                   <div className="hidden sm:flex flex-col text-left">
                     <span className="text-xs font-bold text-[var(--text-primary)] truncate max-w-[130px] group-hover:text-[#168653] transition-colors">
@@ -510,7 +518,7 @@ export const Header: React.FC = () => {
                     </span>
                   </div>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 text-[var(--text-secondary)] transition-transform duration-200 ${
+                    className={`hidden sm:block w-3.5 h-3.5 text-[var(--text-secondary)] transition-transform duration-200 ${
                       profileDropdownOpen ? "rotate-180 text-[#168653]" : "group-hover:translate-y-0.5"
                     }`}
                   />

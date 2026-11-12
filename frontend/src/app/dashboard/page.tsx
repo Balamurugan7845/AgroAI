@@ -148,18 +148,18 @@ export default function DashboardPage() {
     <DashboardLayout>
       <div className="space-y-6 pb-12 font-sans">
         {/* Personalized Welcome Header with Farm Selector - Cyber-Agri Aurora Style */}
-        <div className="relative overflow-hidden rounded-2xl p-6 bg-gradient-to-r from-[#0D3B24] via-[#124D30] to-[#185F3B] dark:from-[#071911] dark:via-[#0E271F] dark:to-[#132A26] border border-emerald-500/40 dark:border-[#00F5A0]/35 shadow-xl dark:shadow-[0_4px_30px_rgba(0,245,160,0.12)] text-[#F8FAF5]">
+        <div className="relative overflow-hidden rounded-2xl p-4 sm:p-6 bg-gradient-to-r from-[#0D3B24] via-[#124D30] to-[#185F3B] dark:from-[#071911] dark:via-[#0E271F] dark:to-[#132A26] border border-emerald-500/40 dark:border-[#00F5A0]/35 shadow-xl dark:shadow-[0_4px_30px_rgba(0,245,160,0.12)] text-[#F8FAF5]">
           <div className="absolute top-0 right-0 w-[450px] h-[300px] bg-gradient-to-br from-[#00F5A0]/15 via-[#06B6D4]/12 to-[#A855F7]/12 rounded-full blur-3xl pointer-events-none" />
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
             <div>
-              <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="px-3 py-0.5 rounded-full text-xs font-semibold bg-[#16A34A]/25 dark:bg-[#00F5A0]/20 border border-[#D9F99D]/40 dark:border-[#00F5A0]/40 text-[#D9F99D] dark:text-[#00F5A0] flex items-center gap-1.5 shadow-xs">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-2">
+                <span className="px-2.5 sm:px-3 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-[#16A34A]/25 dark:bg-[#00F5A0]/20 border border-[#D9F99D]/40 dark:border-[#00F5A0]/40 text-[#D9F99D] dark:text-[#00F5A0] flex items-center gap-1.5 shadow-xs shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#00F5A0] animate-pulse" />
                   Kuruvai Season 2026
                 </span>
 
                 {/* Interactive Farm Selector */}
-                <div className="relative inline-block">
+                <div className="relative inline-block max-w-[200px] sm:max-w-none">
                   {farms.length > 0 ? (
                     <select
                       value={selectedFarm?.id || ""}
@@ -167,7 +167,7 @@ export default function DashboardPage() {
                         const found = farms.find((f) => f.id === Number(e.target.value));
                         if (found) setSelectedFarm(found);
                       }}
-                      className="appearance-none pl-3 pr-8 py-1 rounded-full text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 text-white cursor-pointer transition-all outline-none"
+                      className="appearance-none pl-2.5 pr-7 sm:pl-3 sm:pr-8 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 text-white cursor-pointer transition-all outline-none truncate max-w-full"
                     >
                       {farms.map((farm) => (
                         <option key={farm.id} value={farm.id} className="text-[#0B1F17] bg-white">
@@ -183,49 +183,50 @@ export default function DashboardPage() {
                       <span>+ Register Farm</span>
                     </Link>
                   )}
-                  {farms.length > 0 && <ChevronDown className="w-3.5 h-3.5 text-white/70 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />}
+                  {farms.length > 0 && <ChevronDown className="w-3.5 h-3.5 text-white/70 absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />}
                 </div>
 
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/10 text-white/90 border border-white/15">
+                <span className="px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-medium bg-white/10 text-white/90 border border-white/15 shrink-0">
                   {selectedFarm ? [selectedFarm.location_name, selectedFarm.district].filter(Boolean).join(", ") || "Tamil Nadu" : "No Farm Selected"}
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-center gap-2">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-white flex items-center gap-2">
                 {t.welcome || "Welcome back"}, {user?.full_name?.split(" ")[0] || user?.fullName?.split(" ")[0] || "Balamurugan"}! 👋
               </h1>
-              <p className="text-xs sm:text-sm text-[#F8FAF5]/85 mt-1 max-w-2xl leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#F8FAF5]/85 mt-1 max-w-2xl leading-relaxed line-clamp-2 sm:line-clamp-none">
                 Precision farm decision cockpit &bull; FAO-56 AWD water scheduling &bull; Scheme subsidies & Vault &bull; Tamil Nadu wholesale Mandis
               </p>
             </div>
 
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+            {/* Responsive Quick Action Buttons - 2x2 grid on mobile, flex row on tablet/desktop */}
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 shrink-0 w-full lg:w-auto pt-1 sm:pt-0">
               <Link
                 href="/decision-center"
-                className="px-4 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-[#FFB703] to-[#F59E0B] text-slate-950 shadow-md shadow-[#FFB703]/25 hover:brightness-105 flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                className="w-full sm:w-auto px-3 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-[#FFB703] to-[#F59E0B] text-slate-950 shadow-md shadow-[#FFB703]/25 hover:brightness-105 flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer text-center"
               >
-                <BrainCircuit className="w-4 h-4 text-slate-950" />
+                <BrainCircuit className="w-4 h-4 text-slate-950 shrink-0" />
                 <span>Decision Center</span>
               </Link>
               <Link
                 href="/disease-detection"
-                className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 dark:text-[#00F5A0] border border-emerald-400/40 dark:border-[#00F5A0]/40 backdrop-blur-sm shadow-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                className="w-full sm:w-auto px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 dark:text-[#00F5A0] border border-emerald-400/40 dark:border-[#00F5A0]/40 backdrop-blur-sm shadow-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer text-center"
               >
-                <Activity className="w-4 h-4 text-emerald-300 dark:text-[#00F5A0]" />
+                <Activity className="w-4 h-4 text-emerald-300 dark:text-[#00F5A0] shrink-0" />
                 <span>Leaf Scan</span>
               </Link>
               <Link
                 href="/assistant"
-                className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 dark:text-[#C084FC] border border-purple-400/40 dark:border-[#A855F7]/40 backdrop-blur-sm shadow-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                className="w-full sm:w-auto px-3 py-2 text-xs font-semibold rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 dark:text-[#C084FC] border border-purple-400/40 dark:border-[#A855F7]/40 backdrop-blur-sm shadow-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer text-center"
               >
-                <Sparkles className="w-4 h-4 text-purple-300 dark:text-[#C084FC]" />
+                <Sparkles className="w-4 h-4 text-purple-300 dark:text-[#C084FC] shrink-0" />
                 <span>AI Copilot</span>
               </Link>
               <Link
                 href="/documents"
-                className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 dark:text-[#22D3EE] border border-cyan-400/40 dark:border-[#06B6D4]/40 backdrop-blur-sm shadow-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                className="w-full sm:w-auto px-3 py-2 text-xs font-semibold rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 dark:text-[#22D3EE] border border-cyan-400/40 dark:border-[#06B6D4]/40 backdrop-blur-sm shadow-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer text-center"
               >
-                <FolderLock className="w-4 h-4 text-cyan-300 dark:text-[#22D3EE]" />
+                <FolderLock className="w-4 h-4 text-cyan-300 dark:text-[#22D3EE] shrink-0" />
                 <span>Vault</span>
               </Link>
             </div>
@@ -233,19 +234,19 @@ export default function DashboardPage() {
         </div>
 
         {/* Live Mandi Rates Ticker Strip with Multi-Color Spot Markers */}
-        <div className="rounded-xl bg-white dark:bg-[#071710]/95 border border-emerald-200/90 dark:border-[#00F5A0]/30 text-slate-800 dark:text-white p-2.5 px-3.5 flex items-center justify-between overflow-hidden shadow-xs backdrop-blur-md">
-          <div className="flex items-center gap-2 shrink-0 pr-3 border-r border-slate-200 dark:border-white/10">
+        <div className="rounded-xl bg-white dark:bg-[#071710]/95 border border-emerald-200/90 dark:border-[#00F5A0]/30 text-slate-800 dark:text-white p-2 sm:p-2.5 px-2.5 sm:px-3.5 flex items-center justify-between overflow-hidden shadow-xs backdrop-blur-md gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 pr-2 sm:pr-3 border-r border-slate-200 dark:border-white/10">
             <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-[#00F5A0] animate-pulse" />
             <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00F5A0]" />
-            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-[#00F5A0]">
-              AGMARKNET Rates
+            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-[#00F5A0]">
+              <span className="hidden sm:inline">AGMARKNET </span>Rates
             </span>
           </div>
 
-          <div className="flex items-center gap-5 sm:gap-8 overflow-x-auto no-scrollbar text-xs px-3 flex-1">
+          <div className="flex items-center gap-4 sm:gap-8 overflow-x-auto no-scrollbar text-xs px-1 sm:px-3 flex-1 min-w-0">
             {mandiPrices.length > 0 ? (
               mandiPrices.map((m, idx) => (
-                <div key={idx} className="flex items-center gap-2 whitespace-nowrap">
+                <div key={idx} className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0">
                   <span className="font-semibold text-slate-800 dark:text-white">{m.commodity_name || m.commodity}</span>
                   <span className="text-[10px] text-slate-500 dark:text-white/60">({m.market_name || m.market || m.district})</span>
                   <span className="font-mono text-emerald-600 dark:text-[#22D3EE] font-bold">
@@ -254,7 +255,7 @@ export default function DashboardPage() {
                 </div>
               ))
             ) : (
-              <span className="text-slate-500 dark:text-white/60 text-xs">
+              <span className="text-slate-500 dark:text-white/60 text-xs truncate">
                 Real-time AGMARKNET Mandi daily auctions &bull; Connecting to live state markets
               </span>
             )}
@@ -262,9 +263,9 @@ export default function DashboardPage() {
 
           <Link
             href="/market"
-            className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 dark:text-[#00F5A0] dark:hover:underline shrink-0 pl-3 border-l border-slate-200 dark:border-white/15 flex items-center gap-1 cursor-pointer"
+            className="text-[10px] sm:text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 dark:text-[#00F5A0] dark:hover:underline shrink-0 pl-2 sm:pl-3 border-l border-slate-200 dark:border-white/15 flex items-center gap-1 cursor-pointer"
           >
-            <span>All 8 Mandis</span>
+            <span><span className="hidden sm:inline">All 8 </span>Mandis</span>
             <ChevronRight className="w-3 h-3" />
           </Link>
         </div>
