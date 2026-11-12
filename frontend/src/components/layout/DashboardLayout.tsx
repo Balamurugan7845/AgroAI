@@ -48,6 +48,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
   const userRoleLower = (user?.role || "").toLowerCase().replace(/[\s-]/g, "_");
   const isAdmin = Boolean(
+    user && ["super_admin", "superadmin", "admin"].includes(userRoleLower)
+  );
+  const isStaff = Boolean(
     user && ["super_admin", "superadmin", "admin", "expert", "content_manager", "support_staff"].includes(userRoleLower)
   );
 
@@ -57,9 +60,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         { name: "Schemes", href: "/schemes", icon: Landmark },
         { name: "Voice AI", href: "/assistant", icon: BotMessageSquare, isCenter: true },
         { name: "Predictions", href: "/predictions", icon: BrainCircuit },
-        isAdmin
+        isAdmin || isStaff
           ? { name: "Admin", href: "/admin/dashboard", icon: ShieldAlert }
-          : { name: "Planning", href: "/planning", icon: Sprout },
+          : { name: "Crops", href: "/crops", icon: Sprout },
       ]
     : [
         { name: "Home", href: "/", icon: LayoutDashboard },
@@ -99,6 +102,39 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
   if (requireAuth && !user) {
     return null;
+  }
+
+  // Role Guard: Block non-admins from accessing /admin routes
+  if (user && pathname.startsWith("/admin") && !isAdmin && !isStaff) {
+    return (
+      <div className="h-[100dvh] bg-[var(--background)] flex flex-col font-sans text-[var(--text-primary)]">
+        <Header />
+        <div className="flex-1 flex items-center justify-center p-4">
+          <div className="max-w-md w-full p-6 sm:p-8 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xl text-center space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto shadow-xs">
+              <ShieldAlert className="w-7 h-7" />
+            </div>
+            <div>
+              <h2 className="text-lg font-black text-[var(--text-primary)]">
+                Access Restricted / அணுகல் மறுக்கப்பட்டது
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)] mt-1.5 leading-relaxed">
+                This administrative section requires administrator clearance. Your current active account role is <span className="font-bold text-[#168653] dark:text-[#00F5A0] uppercase">&ldquo;{userRoleLower}&rdquo;</span>.
+              </p>
+            </div>
+            <div className="pt-2">
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#168653] hover:bg-[#123B2A] text-white font-bold text-xs shadow-md transition-all active:scale-95 cursor-pointer"
+              >
+                <Sprout className="w-4 h-4" />
+                <span>Return to Farmer Dashboard (முகப்பு பலகை)</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (

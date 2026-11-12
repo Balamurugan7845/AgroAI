@@ -176,6 +176,9 @@ export const Header: React.FC = () => {
   const isStaff = Boolean(
     user && ["super_admin", "superadmin", "admin", "expert", "content_manager", "support_staff"].includes(userRoleLower)
   );
+  const isAdmin = Boolean(
+    user && ["super_admin", "superadmin", "admin"].includes(userRoleLower)
+  );
 
   const notifications = [
     {
@@ -248,21 +251,23 @@ export const Header: React.FC = () => {
     }
   ];
 
-  authNavCategories.push({
-    title: "Administration & Governance",
-    items: [
-      { name: "Admin Dashboard", href: "/admin/dashboard", icon: ShieldAlert },
-      { name: "Website Customization CMS", href: "/admin/cms", icon: Palette },
-      { name: "Livestock Schemes & Governance", href: "/admin/livestock", icon: Building2 },
-      { name: "Dataset Management (Auto/Manual)", href: "/admin/datasets", icon: Boxes },
-      { name: "AI Assistant & RAG Setup", href: "/admin/assistant", icon: BotMessageSquare },
-      { name: "RBAC Permission Matrix", href: "/admin/roles", icon: ShieldCheck },
-      { name: "Schemes CMS", href: "/admin/schemes", icon: Landmark },
-      { name: "AI Models & Evaluation", href: "/admin/predictions", icon: BrainCircuit },
-      { name: "Audit Trail Logs", href: "/admin/audit-logs", icon: FileText },
-      { name: "User Management", href: "/admin/users", icon: ShieldCheck },
-    ]
-  });
+  if (isAdmin || isStaff) {
+    authNavCategories.push({
+      title: "Administration & Governance",
+      items: [
+        { name: "Admin Dashboard", href: "/admin/dashboard", icon: ShieldAlert },
+        { name: "Website Customization CMS", href: "/admin/cms", icon: Palette },
+        { name: "Livestock Schemes & Governance", href: "/admin/livestock", icon: Building2 },
+        { name: "Dataset Management (Auto/Manual)", href: "/admin/datasets", icon: Boxes },
+        { name: "AI Assistant & RAG Setup", href: "/admin/assistant", icon: BotMessageSquare },
+        { name: "RBAC Permission Matrix", href: "/admin/roles", icon: ShieldCheck },
+        { name: "Schemes CMS", href: "/admin/schemes", icon: Landmark },
+        { name: "AI Models & Evaluation", href: "/admin/predictions", icon: BrainCircuit },
+        { name: "Audit Trail Logs", href: "/admin/audit-logs", icon: FileText },
+        { name: "User Management", href: "/admin/users", icon: ShieldCheck },
+      ]
+    });
+  }
 
   const guestNavCategories = [
     {

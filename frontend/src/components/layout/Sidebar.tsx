@@ -118,7 +118,6 @@ export const Sidebar: React.FC = () => {
       items: [
         { name: "My Land & Farm Map", href: "/land-records", icon: Compass, badge: "GIS" },
         { name: "Livestock Management", href: "/livestock", icon: HeartPulse, badge: "Livestock" },
-        { name: "Livestock Governance", href: "/admin/livestock", icon: ShieldCheck, badge: "Admin" },
         { name: "My Farms", href: "/farms", icon: MapPin },
         { name: "Plots", href: "/plots", icon: MapPin },
         { name: "Crop Management", href: "/crops", icon: Sprout },
@@ -170,21 +169,46 @@ export const Sidebar: React.FC = () => {
     },
   ];
 
-  navigationGroups.push({
-    title: "ROLES & PLATFORM GOVERNANCE",
-    items: [
-      { name: "RBAC Roles & Permissions", href: "/admin/roles", icon: ShieldCheck, badge: "RBAC" },
-      { name: "User Management & Roles", href: "/admin/users", icon: Users, badge: "Users" },
-      { name: "Website CMS Customizer", href: "/admin/cms", icon: Sparkles, badge: "CMS" },
-      { name: "Dataset Ingestion (Auto/Manual)", href: "/admin/datasets", icon: Boxes, badge: "Data" },
-      { name: "AI Assistant & LLM Provider", href: "/admin/assistant", icon: BotMessageSquare, badge: "LLM" },
-      { name: "AI Models & ML Ops", href: "/admin/predictions", icon: BrainCircuit, badge: "ML" },
-      { name: "Government Schemes CMS", href: "/admin/schemes", icon: Landmark },
-      { name: "Livestock Schemes & Beneficiary Governance", href: "/admin/livestock", icon: Building2, badge: "Gov" },
-      { name: "System Audit Trail Logs", href: "/admin/audit-logs", icon: Activity },
-      { name: "Admin Dashboard", href: "/admin/dashboard", icon: ShieldAlert },
-    ],
-  });
+  if (isAdmin || isStaff) {
+    const adminItems: { name: string; href: string; icon: any; badge?: string }[] = [];
+
+    if (isAdmin) {
+      adminItems.push(
+        { name: "Admin Dashboard", href: "/admin/dashboard", icon: ShieldAlert },
+        { name: "RBAC Roles & Permissions", href: "/admin/roles", icon: ShieldCheck, badge: "RBAC" },
+        { name: "User Management & Roles", href: "/admin/users", icon: Users, badge: "Users" },
+        { name: "Website CMS Customizer", href: "/admin/cms", icon: Sparkles, badge: "CMS" },
+        { name: "Government Schemes CMS", href: "/admin/schemes", icon: Landmark },
+        { name: "Livestock Beneficiary Governance", href: "/admin/livestock", icon: Building2, badge: "Gov" },
+        { name: "Dataset Ingestion (Auto/Manual)", href: "/admin/datasets", icon: Boxes, badge: "Data" },
+        { name: "AI Assistant & LLM Provider", href: "/admin/assistant", icon: BotMessageSquare, badge: "LLM" },
+        { name: "AI Models & ML Ops", href: "/admin/predictions", icon: BrainCircuit, badge: "ML" },
+        { name: "System Audit Trail Logs", href: "/admin/audit-logs", icon: Activity }
+      );
+    } else if (userRole === "content_manager") {
+      adminItems.push(
+        { name: "Website CMS Customizer", href: "/admin/cms", icon: Sparkles, badge: "CMS" },
+        { name: "Government Schemes CMS", href: "/admin/schemes", icon: Landmark }
+      );
+    } else if (userRole === "expert") {
+      adminItems.push(
+        { name: "Dataset Ingestion (Auto/Manual)", href: "/admin/datasets", icon: Boxes, badge: "Data" },
+        { name: "System Audit Trail Logs", href: "/admin/audit-logs", icon: Activity }
+      );
+    } else if (userRole === "support_staff") {
+      adminItems.push(
+        { name: "User Management & Verification", href: "/admin/users", icon: Users, badge: "Users" },
+        { name: "System Audit Trail Logs", href: "/admin/audit-logs", icon: Activity }
+      );
+    }
+
+    if (adminItems.length > 0) {
+      navigationGroups.push({
+        title: "ROLES & PLATFORM GOVERNANCE",
+        items: adminItems,
+      });
+    }
+  }
 
   // Auto-expand any group that contains the current active route
   useEffect(() => {
