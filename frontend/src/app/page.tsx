@@ -109,11 +109,11 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#00F5A0]/15 border border-[#00F5A0]/35 text-[#00F5A0] text-xs font-semibold mb-6 shadow-sm backdrop-blur-md"
+              className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-[#00F5A0]/15 border border-[#00F5A0]/35 text-[#00F5A0] text-[11px] sm:text-xs font-semibold mb-6 shadow-sm backdrop-blur-md max-w-full truncate"
             >
-              <span className="w-2 h-2 rounded-full bg-[#00F5A0] animate-pulse" />
-              <Sprout className="w-4 h-4 text-[#00F5A0]" />
-              <span>AgroAI Ecosystem &bull; Cyber-Agri Intelligence &bull; Tamil Nadu &amp; India</span>
+              <span className="w-2 h-2 rounded-full bg-[#00F5A0] animate-pulse shrink-0" />
+              <Sprout className="w-4 h-4 text-[#00F5A0] shrink-0" />
+              <span className="truncate">AgroAI Ecosystem &bull; Cyber-Agri Intelligence &bull; Tamil Nadu &amp; India</span>
             </motion.div>
 
             {/* Main Headline with Vibrant 3-Color Gradient */}

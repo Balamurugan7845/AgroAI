@@ -52,8 +52,13 @@ export const Sidebar: React.FC = () => {
 
   // Load and persist sidebar collapsed preference
   useEffect(() => {
-    const saved = localStorage.getItem("agroai_sidebar_collapsed") === "true";
-    setIsCollapsed(saved);
+    const saved = localStorage.getItem("agroai_sidebar_collapsed");
+    if (saved !== null) {
+      setIsCollapsed(saved === "true");
+    } else if (typeof window !== "undefined" && window.innerWidth < 1200) {
+      // Default to collapsed on compact laptops & tablets to maximize workspace
+      setIsCollapsed(true);
+    }
 
     try {
       const savedGroups = localStorage.getItem("agroai_sidebar_groups");
@@ -229,7 +234,7 @@ export const Sidebar: React.FC = () => {
   return (
     <aside
       className={`shrink-0 border-r border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md h-full min-h-0 flex flex-col justify-between hidden md:flex transition-all duration-200 ${
-        isCollapsed ? "w-16 p-2" : "w-[280px] p-2.5"
+        isCollapsed ? "w-16 p-2" : "w-[260px] lg:w-[270px] xl:w-[280px] p-2.5"
       }`}
     >
       {/* Fixed Collapse Toggle Bar at top */}

@@ -143,14 +143,14 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       <Header />
 
       {/* Main Content Area with Desktop Sidebar */}
-      <div className="flex-1 flex w-full max-w-[1600px] mx-auto overflow-hidden min-h-0">
+      <div className="flex-1 flex w-full max-w-[1600px] 2xl:max-w-[1800px] mx-auto overflow-hidden min-h-0">
         <Sidebar />
         <main
           ref={mainRef}
           className={`flex-1 min-h-0 ${
             pathname === "/assistant"
               ? "flex flex-col p-2 sm:p-3 md:p-3.5 pb-20 md:pb-3.5 overflow-hidden"
-              : "p-3 sm:p-5 lg:p-6 pb-24 md:pb-12 overflow-y-auto overflow-x-hidden scrollbar-thin"
+              : "p-3 sm:p-4 md:p-5 lg:p-6 pb-24 md:pb-12 overflow-y-auto overflow-x-hidden scrollbar-thin"
           }`}
         >
           {pathname === "/assistant" ? (

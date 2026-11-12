@@ -291,7 +291,7 @@ export const Header: React.FC = () => {
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md shadow-xs shrink-0">
-        <div className="flex h-14 sm:h-15 items-center justify-between px-3 sm:px-5 lg:px-6 max-w-[1600px] mx-auto w-full gap-2">
+        <div className="flex h-14 sm:h-15 items-center justify-between px-3 sm:px-4 md:px-5 lg:px-6 max-w-[1600px] 2xl:max-w-[1800px] mx-auto w-full gap-2">
           {/* Left: Mobile Toggle & Brand Logo */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
             <button
@@ -323,7 +323,7 @@ export const Header: React.FC = () => {
                   <span className="text-base sm:text-lg font-black tracking-tight text-[var(--text-primary)]">
                     AgroAI
                   </span>
-                  <span className="relative inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#168653]/15 dark:bg-[#10B981]/20 text-[#168653] dark:text-[#34D399] border border-[#168653]/30 dark:border-[#10B981]/40 overflow-hidden shadow-2xs group">
+                  <span className="hidden sm:inline-flex relative items-center px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#168653]/15 dark:bg-[#10B981]/20 text-[#168653] dark:text-[#34D399] border border-[#168653]/30 dark:border-[#10B981]/40 overflow-hidden shadow-2xs group">
                     <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/25 dark:via-[#00F5A0]/25 to-transparent animate-verify-shimmer" />
                     <ShieldCheck className="w-2.5 h-2.5 mr-1 text-[#168653] dark:text-[#00F5A0] animate-verify-check shrink-0" />
                     Verified
@@ -350,6 +350,15 @@ export const Header: React.FC = () => {
 
           {/* Right Action Controls */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Mobile Compact Search Trigger */}
+            <button
+              onClick={() => setCommandOpen(true)}
+              aria-label="Search AgroAI"
+              title="Search AgroAI"
+              className="sm:hidden p-2 rounded-xl border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] transition-colors shrink-0"
+            >
+              <Search className="w-4 h-4 text-[#168653]" />
+            </button>
             {/* Admin shortcut badge if staff */}
             {isStaff && (
               <Link
