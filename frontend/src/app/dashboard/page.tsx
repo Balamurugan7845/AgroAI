@@ -8,6 +8,7 @@ import { useI18n } from "@/lib/i18n";
 import { api } from "@/lib/api-client";
 import { Farm, CultivationPlan, FarmActivity, WeatherData } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
+import dynamic from "next/dynamic";
 import {
   Sprout,
   MapPin,
@@ -31,24 +32,22 @@ import {
   Activity,
   ArrowRight,
   Sparkles,
-  PieChart as PieIcon,
   BarChart3,
   ShieldCheck,
   ChevronDown
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  Legend
-} from "recharts";
-import { motion } from "framer-motion";
+const DashboardCharts = dynamic(
+  () => import("@/components/dashboard/DashboardCharts").then((mod) => mod.DashboardCharts),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <div className="lg:col-span-2 h-80 rounded-2xl bg-[var(--surface-muted)] animate-pulse" />
+        <div className="lg:col-span-3 h-80 rounded-2xl bg-[var(--surface-muted)] animate-pulse" />
+      </div>
+    ),
+  }
+);
 
 export default function DashboardPage() {
   const { user, isLoading: authLoading } = useAuth();
@@ -127,22 +126,6 @@ export default function DashboardPage() {
       );
     }
   };
-
-  // Recharts Data Sets with User Recommended Cyber-Agri Dark Palette
-  const cropDistributionData = [
-    { name: "Samba Paddy (CR 1009)", value: 55, color: "#00F5A0" }, // Cyber Emerald
-    { name: "Cotton (MCU-5)", value: 25, color: "#22D3EE" },        // Neon Aqua / Cyan
-    { name: "Black Gram (VBN 8)", value: 15, color: "#FFB703" },    // Sunset Amber
-    { name: "Irrigation Canal Buffer", value: 5, color: "#A855F7" },// AI Purple
-  ];
-
-  const financialOverviewData = [
-    { month: "Jan", expenses: 14500, projectedRevenue: 0 },
-    { month: "Feb", expenses: 18200, projectedRevenue: 0 },
-    { month: "Mar", expenses: 12000, projectedRevenue: 42000 },
-    { month: "Apr", expenses: 9500, projectedRevenue: 68000 },
-    { month: "May", expenses: 6200, projectedRevenue: 34000 },
-  ];
 
   return (
     <DashboardLayout>
@@ -470,111 +453,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Visual Data Analytics Section: Crop Distribution & Financial Overview Charts */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-          {/* Crop Distribution Donut Chart (2 cols) */}
-          <div className="lg:col-span-2 agro-card p-6 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
-                <div className="flex items-center gap-2">
-                  <PieIcon className="w-4 h-4 text-[#168653]" />
-                  <h3 className="text-sm font-bold text-[var(--text-primary)]">Crop Distribution</h3>
-                </div>
-                <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-                  {selectedFarm?.total_area || 5.5} Acres Total
-                </span>
-              </div>
-
-              <div className="h-56 mt-4 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={cropDistributionData}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={50}
-                      outerRadius={80}
-                      paddingAngle={4}
-                    >
-                      {cropDistributionData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "#071710",
-                        border: "1px solid rgba(0, 245, 160, 0.4)",
-                        borderRadius: "12px",
-                        fontSize: "12px",
-                        color: "#F8FAF5",
-                        boxShadow: "0 0 16px rgba(0, 245, 160, 0.25)",
-                      }}
-                      formatter={(val: any) => [`${val}% of land`, "Allocation"]}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-[var(--border)] text-xs">
-              {cropDistributionData.map((crop, idx) => (
-                <div key={idx} className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full shrink-0 shadow-xs" style={{ backgroundColor: crop.color, boxShadow: `0 0 8px ${crop.color}` }} />
-                  <span className="text-[11px] text-[var(--text-secondary)] truncate">{crop.name}</span>
-                  <span className="text-[11px] font-bold text-[var(--text-primary)] ml-auto">{crop.value}%</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Revenue & Expenses Bar Chart (3 cols) */}
-          <div className="lg:col-span-3 agro-card p-6 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
-                <div className="flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4 text-[#FFB703]" />
-                  <h3 className="text-sm font-bold text-[var(--text-primary)]">Cultivation Cost vs. Mandi Revenue</h3>
-                </div>
-                <div className="flex items-center gap-3 text-xs">
-                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#F43F5E] shadow-[0_0_6px_#F43F5E]" /> Expenses
-                  </span>
-                  <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#00F5A0] shadow-[0_0_6px_#00F5A0]" /> Projected Revenue
-                  </span>
-                </div>
-              </div>
-
-              <div className="h-56 mt-4 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={financialOverviewData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                    <XAxis dataKey="month" tick={{ fontSize: 11 }} tickLine={false} axisLine={false} stroke="#6B7280" />
-                    <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} stroke="#6B7280" />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "#071710",
-                        border: "1px solid rgba(0, 245, 160, 0.4)",
-                        borderRadius: "12px",
-                        fontSize: "12px",
-                        color: "#F8FAF5",
-                        boxShadow: "0 0 16px rgba(0, 245, 160, 0.25)",
-                      }}
-                      formatter={(val: any) => [`₹${val.toLocaleString()}`, ""]}
-                    />
-                    <Bar dataKey="expenses" fill="#F43F5E" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="projectedRevenue" fill="#00F5A0" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--text-secondary)]">
-              <span>Total Seed &amp; Input Outlay: <strong>₹60,400</strong></span>
-              <span className="text-[#00F5A0] font-bold">Estimated Net Margin: +₹83,600</span>
-            </div>
-          </div>
-        </div>
+        <DashboardCharts totalArea={selectedFarm?.total_area || 5.5} />
 
         {/* Middle Two-Column Grid: AI Recommendations & Soil Health Summary */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
