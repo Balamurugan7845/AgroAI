@@ -4,7 +4,7 @@ import { z } from 'zod';
 dotenv.config();
 
 const envSchema = z.object({
-  PORT: z.coerce.number().default(5000),
+  PORT: z.coerce.number().default(Number(process.env.X_ZOHO_CATALYST_LISTEN_PORT || process.env.PORT) || 5000),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   JWT_SECRET: z.string().min(16).default('agroai-super-secret-jwt-key-for-development-2026'),
   DATABASE_URL: z.string().default('postgresql://agroai_user:agroai_password@localhost:5432/agroai_db'),

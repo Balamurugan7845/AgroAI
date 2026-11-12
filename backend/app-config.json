@@ -1,0 +1,9 @@
+{
+  "command": "node dist/server.js",
+  "scripts": {
+    "package": "npm run build"
+  },
+  "env_variables": {
+    "NODE_ENV": "production"
+  }
+}
