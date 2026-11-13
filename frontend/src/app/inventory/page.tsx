@@ -279,7 +279,7 @@ export default function FarmInventoryPage() {
             className="relative z-10 flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-[#00F5A0] to-[#16A34A] hover:opacity-95 text-slate-950 font-black text-sm shadow-[0_0_20px_rgba(0,245,160,0.3)] transition-all active:scale-95 shrink-0"
           >
             <Plus className="w-4 h-4 stroke-[3]" />
-            {isTamil ? "புதிய இருப்பு சேர்" : "+ Add Stock Item"}
+            {isTamil ? "புதிய இருப்பு சேர்" : " Add Stock Item"}
           </Link>
         </div>
 

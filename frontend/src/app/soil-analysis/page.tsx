@@ -14,6 +14,54 @@ import {
   Activity
 } from "lucide-react";
 
+type SoilAnalysis = {
+  conditionStatus: string;
+  nutrientScore: number;
+  summaryExplanation: string;
+  deficiencies: string[];
+  recommendations: string[];
+};
+
+type SoilAnalysisResponse = Partial<SoilAnalysis> & {
+  soilHealthSummary?: Record<string, {
+    value: number;
+    status: string;
+    recommendation?: string;
+  }>;
+  stcrRecommendation?: {
+    commercialFertilizersKgHa?: Record<string, number>;
+  };
+  sustainabilityTips?: string[];
+};
+
+function normalizeAnalysis(data: SoilAnalysisResponse): SoilAnalysis {
+  const deficiencies = Array.isArray(data.deficiencies)
+    ? data.deficiencies
+    : Object.entries(data.soilHealthSummary || {})
+      .filter(([, result]) => ["low", "deficient"].includes(result.status.toLowerCase()))
+      .map(([nutrient, result]) => `${nutrient}: ${result.status}`);
+
+  const fertilizerAmounts = data.stcrRecommendation?.commercialFertilizersKgHa;
+  const fertilizerRecommendation = fertilizerAmounts
+    ? `Apply ${Object.entries(fertilizerAmounts)
+      .map(([fertilizer, amount]) => `${fertilizer.toUpperCase()} ${amount} kg/ha`)
+      .join(", ")} according to the recommended split schedule.`
+    : undefined;
+
+  return {
+    conditionStatus: data.conditionStatus || "moderate",
+    nutrientScore: data.nutrientScore ?? 0,
+    summaryExplanation: data.summaryExplanation ||
+      "Soil health analysis completed from the submitted laboratory values.",
+    deficiencies,
+    recommendations: [
+      ...(fertilizerRecommendation ? [fertilizerRecommendation] : []),
+      ...(Array.isArray(data.recommendations) ? data.recommendations : []),
+      ...(Array.isArray(data.sustainabilityTips) ? data.sustainabilityTips : []),
+    ],
+  };
+}
+
 export default function SoilAnalysisPage() {
   const [formData, setFormData] = useState({
     ph: 6.8,
@@ -27,19 +75,18 @@ export default function SoilAnalysisPage() {
   });
 
   const [loading, setLoading] = useState(false);
-  const [analysis, setAnalysis] = useState<any>(null);
+  const [analysis, setAnalysis] = useState<SoilAnalysis | null>(null);
 
   const handleAnalyze = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      const data = await api.post("/soil/analyze", formData);
-      setAnalysis(data);
+      const data = await api.post<SoilAnalysisResponse>("/soil/analyze", formData);
+      setAnalysis(normalizeAnalysis(data));
     } catch (err) {
       setTimeout(() => {
         setAnalysis({
-          parameters: formData,
           conditionStatus: "moderate",
           nutrientScore: 78,
           summaryExplanation: "Soil condition assessed as MODERATE with nutrient index of 78/100. Balanced pH, but shows nitrogen & organic carbon limitations.",
@@ -52,11 +99,6 @@ export default function SoilAnalysisPage() {
             "Incorporate green manure Daincha (Sesbania) @ 5 tons/acre before next ploughing",
             "Maintain gypsum buffer if electrical conductivity rises above 0.8 dS/m",
           ],
-          organicAmendments: [
-            "Well-decomposed Farmyard Manure (FYM) @ 5 tons/acre",
-            "Vermicompost @ 1 ton/acre enriched with Trichoderma viride",
-          ],
-          missingInformation: ["Micronutrient Zn / Boron lab assays"],
         });
         setLoading(false);
       }, 500);
