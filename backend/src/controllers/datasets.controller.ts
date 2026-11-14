@@ -2,6 +2,8 @@ import { Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../config/db';
 import { AuthRequest } from '../middleware/auth';
+import { DataSyncService } from '../services/data-sync.service';
+import { DatasetImportService } from '../services/dataset-import.service';
 
 export interface DatasetRecord {
   id: string;
@@ -761,6 +763,139 @@ export class DatasetsController {
       });
     } catch (err: any) {
       return res.status(500).json({ error: err.message || 'Failed to deploy model to production' });
+    }
+  }
+
+  /**
+   * GET /api/v1/datasets/sources/registry
+   * List all registered official data sources and their synchronization health
+   */
+  static async listDataSources(req: AuthRequest, res: Response) {
+    try {
+      await DataSyncService.seedDefaultDataSources();
+      const sources = await prisma.dataSource.findMany({
+        include: {
+          _count: { select: { imports: true, syncLogs: true } },
+        },
+        orderBy: { name: 'asc' },
+      });
+      return res.json({ success: true, sources });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message || 'Failed to list data sources' });
+    }
+  }
+
+  /**
+   * GET /api/v1/datasets/sources/sync-logs
+   * View live and historical synchronization audit logs
+   */
+  static async getSyncLogs(req: AuthRequest, res: Response) {
+    try {
+      const logs = await prisma.dataSyncLog.findMany({
+        orderBy: { executedAt: 'desc' },
+        take: 50,
+        include: { dataSource: { select: { name: true, code: true } } },
+      });
+      return res.json({ success: true, logs });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message || 'Failed to fetch sync logs' });
+    }
+  }
+
+  /**
+   * POST /api/v1/datasets/sources/sync/:code
+   * Trigger immediate on-demand live synchronization for an agricultural data provider
+   */
+  static async triggerProviderSync(req: AuthRequest, res: Response) {
+    try {
+      const { code } = req.params;
+      let result: any;
+      if (code === 'IMD_WEATHER') {
+        result = await DataSyncService.syncWeather();
+      } else if (code === 'AGMARKNET') {
+        result = await DataSyncService.syncMarketPrices();
+      } else if (code === 'DES_APY') {
+        result = await DataSyncService.syncCropStatistics();
+      } else if (code === 'SOIL_HEALTH_CARD') {
+        result = await DataSyncService.syncSoilData();
+      } else if (code === 'TN_AGRISNET') {
+        result = await DataSyncService.syncGovernmentSchemes();
+      } else if (code === 'ALL') {
+        result = await DataSyncService.syncAll();
+      } else {
+        return res.status(400).json({ error: `Unknown data source code: ${code}` });
+      }
+      return res.json({ success: true, result });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message || 'Failed to trigger synchronization' });
+    }
+  }
+
+  /**
+   * POST /api/v1/datasets/sources/import-file
+   * Ingest, validate, clean, deduplicate and upsert agricultural CSV/JSON datasets
+   */
+  static async importDatasetFile(req: AuthRequest, res: Response) {
+    try {
+      const { rawContent, format, category, datasetName, sourceAttribution, version } = req.body;
+      if (!rawContent || !format || !category) {
+        return res.status(400).json({ error: 'rawContent, format (CSV/JSON), and category are required' });
+      }
+
+      const rows = format.toUpperCase() === 'JSON'
+        ? DatasetImportService.parseJSON(rawContent)
+        : DatasetImportService.parseCSV(rawContent);
+
+      const result = await DatasetImportService.importDataset(rows, {
+        datasetName: datasetName || 'Custom Agronomic Ingest',
+        category,
+        format: format.toUpperCase(),
+        version: version || 'v1.0',
+        filename: datasetName ? `${datasetName}.${format.toLowerCase()}` : `upload_${Date.now()}.${format.toLowerCase()}`,
+        sourceAttribution: sourceAttribution || 'Administrator Direct Upload',
+        importedBy: req.user?.id || 'admin',
+      });
+      return res.json({ success: true, result });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message || 'Failed to import dataset' });
+    }
+  }
+
+  /**
+   * POST /api/v1/datasets/sources/preview
+   * Preview dataset with column mapping before final import
+   */
+  static async previewDataset(req: AuthRequest, res: Response) {
+    try {
+      const { rawContent, format, category, columnMapping } = req.body;
+      if (!rawContent || !format || !category) {
+        return res.status(400).json({ error: 'rawContent, format (CSV/JSON/XLSX), and category are required' });
+      }
+
+      const rows = format.toUpperCase() === 'JSON'
+        ? DatasetImportService.parseJSON(rawContent)
+        : DatasetImportService.parseCSV(rawContent);
+
+      const preview = DatasetImportService.previewDataset(rows, category, columnMapping);
+      return res.json({ success: true, preview });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message || 'Failed to preview dataset' });
+    }
+  }
+
+  /**
+   * POST /api/v1/datasets/sources/error-report
+   * Download CSV error report for failed records
+   */
+  static async downloadErrorReport(req: AuthRequest, res: Response) {
+    try {
+      const { failedRecords } = req.body;
+      const csv = DatasetImportService.generateErrorReportCsv(failedRecords || []);
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', 'attachment; filename="import_error_report.csv"');
+      return res.send(csv);
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message || 'Failed to generate error report' });
     }
   }
 }

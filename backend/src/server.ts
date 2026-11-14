@@ -9,6 +9,7 @@ import { optionalAuthenticateToken } from './middleware/auth';
 import { prisma, checkDatabaseConnection } from './config/db';
 import { cacheStore } from './config/redis';
 import { logger } from './utils/logger';
+import { initAgriculturalScheduledJobs } from './services/jobs.service';
 
 const app = express();
 
@@ -89,6 +90,9 @@ const server = app.listen(config.PORT, () => {
     nodeEnv: config.NODE_ENV,
     port: config.PORT,
   });
+
+  // Activate Background Agricultural Schedulers & Live Data Workers
+  initAgriculturalScheduledJobs();
 });
 
 // Graceful Shutdown Lifecycle Handler

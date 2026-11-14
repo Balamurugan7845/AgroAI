@@ -149,8 +149,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           ref={mainRef}
           className={`flex-1 min-h-0 ${
             pathname === "/assistant"
-              ? "flex flex-col p-2 sm:p-3 md:p-3.5 pb-20 md:pb-3.5 overflow-hidden"
-              : "p-2.5 sm:p-4 md:p-5 lg:p-6 pb-28 md:pb-12 overflow-y-auto overflow-x-hidden scrollbar-thin"
+              ? "flex flex-col p-2 sm:p-3 md:p-3.5 pb-24 md:pb-3.5 overflow-hidden"
+              : "p-2.5 sm:p-4 md:p-5 lg:p-6 pb-36 sm:pb-28 md:pb-12 overflow-y-auto overflow-x-hidden scrollbar-thin overscroll-contain"
           }`}
         >
           {pathname === "/assistant" ? (
@@ -213,14 +213,14 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               onClick={(e) => {
                 if (pathname === item.href) e.preventDefault();
               }}
-              className={`flex flex-col items-center py-1 px-3 rounded-lg transition-colors group shrink-0 ${
+              className={`flex flex-col items-center py-1 px-1 sm:px-2.5 rounded-lg transition-colors group flex-1 max-w-[72px] sm:max-w-none text-center min-w-0 ${
                 isActive ? "text-[#168653]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
-              <item.icon className={`w-5 h-5 transition-transform group-hover:scale-110 ${
+              <item.icon className={`w-5 h-5 transition-transform group-hover:scale-110 shrink-0 ${
                 isActive ? "text-[#168653]" : "text-[var(--text-secondary)]"
               }`} />
-              <span className={`text-[10px] mt-1 ${isActive ? "font-bold text-[#168653]" : "font-medium"}`}>
+              <span className={`text-[10px] mt-0.5 truncate max-w-full ${isActive ? "font-bold text-[#168653]" : "font-medium"}`}>
                 {item.name}
               </span>
             </Link>

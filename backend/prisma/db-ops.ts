@@ -1,5 +1,10 @@
 import fs from 'fs';
 import path from 'path';
+import dotenv from 'dotenv';
+
+// Ensure backend .env is loaded
+dotenv.config({ path: path.join(__dirname, '../.env') });
+
 import { prisma } from '../src/config/db';
 
 const BACKUP_DIR = path.join(__dirname, 'backups');
@@ -42,6 +47,22 @@ const ALL_MODELS = [
   'mLModelVersion',
   'auditLog',
   'systemSetting',
+  'dataSource',
+  'datasetImport',
+  'weatherForecast',
+  'cropStatistic',
+  'soilRecord',
+  'diseaseDataset',
+  'dataSyncLog',
+  'cropCycle',
+  'cropActivity',
+  'fertilizerProduct',
+  'fertilizerInventory',
+  'fertilizerApplication',
+  'farmExpense',
+  'cropBudget',
+  'cropProfitEstimate',
+  'cropSale',
 ] as const;
 
 export async function backupDatabase(): Promise<string> {

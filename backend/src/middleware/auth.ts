@@ -5,6 +5,7 @@ import { prisma } from '../config/db';
 import { supabase, isSupabaseConfigured } from '../config/supabase';
 import { RoleEnum } from '@prisma/client';
 import { logger } from '../utils/logger';
+import { SecurityService } from '../services/security.service';
 
 export interface AuthenticatedUser {
   id: string;
@@ -106,6 +107,17 @@ export const authenticateToken = async (req: AuthRequest, res: Response, next: N
       statusCode: 401,
       error: 'Unauthorized',
       message: 'Authentication token is required to access this resource.',
+    });
+    return;
+  }
+
+  // Check if session has been revoked
+  const isRevoked = await SecurityService.isTokenRevoked(token);
+  if (isRevoked) {
+    res.status(401).json({
+      statusCode: 401,
+      error: 'Unauthorized',
+      message: 'This session has been signed out or revoked. Please log in again.',
     });
     return;
   }

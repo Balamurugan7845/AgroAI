@@ -180,6 +180,7 @@ export const Sidebar: React.FC = () => {
     if (isAdmin) {
       adminItems.push(
         { name: "Admin Dashboard", href: "/admin/dashboard", icon: ShieldAlert },
+        { name: "Page Limits & Alignment", href: "/admin/settings", icon: SlidersHorizontal, badge: "DENSITY" },
         { name: "RBAC Roles & Permissions", href: "/admin/roles", icon: ShieldCheck, badge: "RBAC" },
         { name: "User Management & Roles", href: "/admin/users", icon: Users, badge: "Users" },
         { name: "Website CMS Customizer", href: "/admin/cms", icon: Sparkles, badge: "CMS" },

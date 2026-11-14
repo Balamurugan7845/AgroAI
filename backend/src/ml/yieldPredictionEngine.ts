@@ -83,6 +83,7 @@ export class YieldPredictionEngine {
 
     // 1. Fetch DB crop if available
     let dbCrop: any = null;
+    let empiricalStat: any = null;
     try {
       dbCrop = await prisma.crop.findFirst({
         where: {
@@ -92,11 +93,28 @@ export class YieldPredictionEngine {
           ],
         },
       });
+
+      // Query empirical district-level crop statistics from Directorate of Economics & Statistics (DES)
+      empiricalStat = await prisma.cropStatistic.findFirst({
+        where: {
+          district: { contains: input.district || 'Thanjavur', mode: 'insensitive' },
+          crop: { contains: input.crop || 'Rice', mode: 'insensitive' },
+        },
+        orderBy: { cropYear: 'desc' },
+      });
     } catch {}
 
     // Find base yield per acre
     let baseYieldPerAcre = dbCrop?.averageYieldPerAcreKg;
-    if (!baseYieldPerAcre) {
+    let statisticalProvenance = 'AgroAI Regional Agricultural Benchmark';
+
+    // If verified DES APY historical yield is available, anchor the baseline with empirical government data
+    if (empiricalStat?.yieldKgPerHectare) {
+      // 1 Hectare = 2.47105 Acres; conversion: kg/hectare / 2.47105 = kg/acre
+      const empiricalYieldPerAcre = Math.round(empiricalStat.yieldKgPerHectare / 2.47105);
+      baseYieldPerAcre = empiricalYieldPerAcre;
+      statisticalProvenance = `DES / data.gov.in APY (${empiricalStat.cropYear} ${empiricalStat.season} Historical Yield)`;
+    } else if (!baseYieldPerAcre) {
       // search in built-in benchmarks
       for (const [k, y] of Object.entries(BASE_CROP_YIELDS_KG_ACRE)) {
         if (cropKey.includes(k) || k.includes(cropKey)) {

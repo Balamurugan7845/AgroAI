@@ -67,6 +67,11 @@ model User {
   communityPosts    CommunityPost[]
   aiConversations   AIConversation[]
   auditLogs         AuditLog[]
+  diseaseCases      DiseaseCase[]
+  userSecuritySettings UserSecuritySettings?
+  securityAuditLogs    SecurityAuditLog[]
+  recoveryCodes        UserRecoveryCode[]
+  sessions             UserSession[]
 
   @@index([email])
   @@index([role])
@@ -215,6 +220,13 @@ model Farm {
   inventoryItems     InventoryItem[]
   cropCalendars      CropCalendar[]
   harvestRecords     HarvestRecord[]
+  cropCycles         CropCycle[]
+  fertilizerInventories FertilizerInventory[]
+  farmExpenses       FarmExpense[]
+  cropBudgets        CropBudget[]
+  cropProfitEstimates CropProfitEstimate[]
+  cropSales          CropSale[]
+  diseaseCases       DiseaseCase[]
 
   @@index([userId])
   @@index([district])
@@ -240,6 +252,11 @@ model FarmPlot {
 
   soilTests           SoilTest[]
   farmActivities      FarmActivity[]
+  cropCycles          CropCycle[]
+  cropActivities      CropActivity[]
+  fertilizerApplications FertilizerApplication[]
+  farmExpenses        FarmExpense[]
+  diseaseCases        DiseaseCase[]
 
   @@index([farmId])
   @@index([farmId, status])
@@ -369,9 +386,11 @@ model CropRecommendation {
 
 // 12. AI Yield Prediction
 model YieldPrediction {
-  id                 String   @id @default(uuid())
+  id                 String     @id @default(uuid())
   farmId             String
-  farm               Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  farm               Farm       @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  cropCycleId        String?
+  cropCycle          CropCycle? @relation(fields: [cropCycleId], references: [id], onDelete: SetNull)
   cropName           String
   district           String
   season             String
@@ -382,11 +401,12 @@ model YieldPrediction {
   productionQuintals Float
   keyInfluencingFactors Json
   confidenceScore    Float
-  modelVersion       String   @default("XGBoost-Yield-TN-v1.8")
-  createdAt          DateTime @default(now())
+  modelVersion       String     @default("XGBoost-Yield-TN-v1.8")
+  createdAt          DateTime   @default(now())
 
   @@index([farmId])
   @@index([farmId, createdAt])
+  @@index([cropCycleId])
 }
 
 // 13. Plant Disease Detection
@@ -468,19 +488,22 @@ model FarmActivity {
 
 // 16. Expense & Inventory Management
 model Expense {
-  id           String   @id @default(uuid())
+  id           String     @id @default(uuid())
   farmId       String
-  farm         Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
-  expenseDate  DateTime @default(now())
-  category     String   // seeds, fertilizers, pesticides, labour, machinery, transport, water
+  farm         Farm       @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  cropCycleId  String?
+  cropCycle    CropCycle? @relation(fields: [cropCycleId], references: [id], onDelete: SetNull)
+  expenseDate  DateTime   @default(now())
+  category     String     // seeds, fertilizers, pesticides, labour, machinery, transport, water
   amountInr    Float
-  paymentMode  String   @default("cash")
+  paymentMode  String     @default("cash")
   vendorName   String?
   notes        String?
-  createdAt    DateTime @default(now())
+  createdAt    DateTime   @default(now())
 
   @@index([farmId])
   @@index([farmId, expenseDate])
+  @@index([cropCycleId])
 }
 
 model InventoryItem {
@@ -503,18 +526,21 @@ model InventoryItem {
 
 // 17. Crop Calendar & Harvest
 model CropCalendar {
-  id               String   @id @default(uuid())
+  id               String     @id @default(uuid())
   farmId           String
-  farm             Farm     @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  farm             Farm       @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  cropCycleId      String?
+  cropCycle        CropCycle? @relation(fields: [cropCycleId], references: [id], onDelete: SetNull)
   cropName         String
   sowingWindow     String
   irrigationSchedule Json
   fertilizerSchedule Json
   harvestExpected  DateTime
   notes            String?
-  createdAt        DateTime @default(now())
+  createdAt        DateTime   @default(now())
 
   @@index([farmId])
+  @@index([cropCycleId])
 }
 
 model HarvestRecord {
@@ -551,6 +577,7 @@ model MarketPrice {
   source             String   @default("AGMARKNET")
   lastUpdated        DateTime @default(now())
 
+  @@unique([commodity, market, marketDate])
   @@index([commodity, district])
   @@index([commodity, marketDate])
   @@index([market, marketDate])
@@ -755,3 +782,650 @@ model SystemSetting {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+// ============================================================================
+// AGRICULTURAL DATA INGESTION & LIVE SYNCHRONIZATION INFRASTRUCTURE
+// ============================================================================
+
+// 27. Master Agricultural Data Sources (IMD, AGMARKNET, DES, SHC, PlantVillage, Agrisnet)
+model DataSource {
+  id                String          @id @default(uuid())
+  code              String          @unique // e.g. IMD, AGMARKNET, DES_APY, SOIL_HEALTH_CARD, PLANT_VILLAGE, TN_AGRISNET
+  name              String
+  providerType      String          // API, CSV_DATASET, WEB_PORTAL, RESEARCH_REPOSITORY
+  officialUrl       String
+  apiUrl            String?
+  syncIntervalHours Int             @default(24)
+  isActive          Boolean         @default(true)
+  lastSyncAt        DateTime?
+  lastSyncStatus    String?         // SUCCESS, FAILED, PARTIAL, IN_PROGRESS
+  recordsCount      Int             @default(0)
+  dataProvenance    String
+  licenseInfo       String
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  imports           DatasetImport[]
+  syncLogs          DataSyncLog[]
+
+  @@index([code])
+  @@index([isActive])
+}
+
+// 28. Ingested Dataset Versioning & Quality Audit
+model DatasetImport {
+  id                 String      @id @default(uuid())
+  dataSourceId       String?
+  dataSource         DataSource? @relation(fields: [dataSourceId], references: [id], onDelete: SetNull)
+  datasetName        String
+  category           String      // crop_production, weather, market_price, soil_health, plant_disease, government_scheme
+  format             String      // CSV, XLSX, JSON, IMAGE_TAR, PDF
+  version            String
+  filename           String
+  fileSizeKb         Float?
+  rowCount           Int         @default(0)
+  validRowsCount     Int         @default(0)
+  invalidRowsCount   Int         @default(0)
+  duplicateRowsCount Int         @default(0)
+  status             String      @default("PENDING") // PENDING, VALIDATING, COMPLETED, FAILED
+  validationReport   Json?
+  sourceAttribution  String
+  importedBy         String?
+  createdAt          DateTime    @default(now())
+  completedAt        DateTime?
+
+  @@index([category])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// 29. IMD Agrometeorological Forecasts & District Warnings
+model WeatherForecast {
+  id                         String   @id @default(uuid())
+  district                   String
+  state                      String   @default("Tamil Nadu")
+  forecastDate               DateTime
+  source                     String   @default("India Meteorological Department (IMD)")
+  tempMinC                   Float
+  tempMaxC                   Float
+  humidityPercent            Float
+  rainfallProbabilityPercent Float
+  rainfallExpectedMm         Float
+  windSpeedKmh               Float
+  windDirection              String?
+  weatherCondition           String
+  weatherConditionTa         String?
+  agrometAdvisoryEn          String?
+  agrometAdvisoryTa          String?
+  warningAlert               String?  // GREEN, YELLOW, ORANGE, RED
+  publishedAt                DateTime @default(now())
+  createdAt                  DateTime @default(now())
+
+  @@unique([district, forecastDate, source])
+  @@index([district, forecastDate])
+  @@index([forecastDate])
+  @@index([warningAlert])
+}
+
+// 30. Directorate of Economics and Statistics (DES / APY) Crop Production Statistics
+model CropStatistic {
+  id                 String   @id @default(uuid())
+  state              String   @default("Tamil Nadu")
+  district           String
+  crop               String
+  cropTa             String?
+  season             String   // Kharif, Rabi, Summer, Whole Year, Kuruvai, Samba, Thaladi
+  cropYear           Int      // e.g. 2024, 2025, 2026
+  areaHectares       Float
+  productionTonnes   Float?
+  yieldKgPerHectare  Float?
+  source             String   @default("Directorate of Economics and Statistics (DES)")
+  datasetVersion     String   @default("APY-v1")
+  createdAt          DateTime @default(now())
+
+  @@unique([state, district, crop, season, cropYear, source])
+  @@index([district, crop])
+  @@index([crop, season])
+  @@index([cropYear])
+}
+
+// 31. Soil Health Card Benchmark & Regional Soil Registry
+model SoilRecord {
+  id                   String   @id @default(uuid())
+  sampleNumber         String?  @unique
+  state                String   @default("Tamil Nadu")
+  district             String
+  village              String?
+  latitude             Float?
+  longitude            Float?
+  soilType             String
+  ph                   Float
+  ec                   Float
+  organicCarbonPercent Float
+  availableN           Float    // Nitrogen kg/ha
+  availableP           Float    // Phosphorus kg/ha
+  availableK           Float    // Potassium kg/ha
+  availableS           Float?   // Sulphur ppm
+  availableZn          Float?   // Zinc ppm
+  availableB           Float?   // Boron ppm
+  availableFe          Float?   // Iron ppm
+  fertilityIndex       String?  // Low, Medium, High
+  source               String   @default("Soil Health Card Portal")
+  testDate             DateTime @default(now())
+  farmerConfirmed      Boolean  @default(false)
+  createdAt            DateTime @default(now())
+
+  @@index([district, soilType])
+  @@index([district, testDate])
+}
+
+// 32. PlantVillage Plant Pathology Benchmark Dataset
+model DiseaseDataset {
+  id                 String   @id @default(uuid())
+  datasetCode        String   @default("PLANT_VILLAGE")
+  crop               String
+  diseaseClass       String
+  diseaseNameEn      String
+  diseaseNameTa      String?
+  scientificName     String?
+  pathogenType       String?
+  sampleImageCount   Int      @default(0)
+  metadataJson       Json?
+  sourceRepository   String   @default("https://github.com/spMohanty/PlantVillage-Dataset")
+  version            String   @default("v1.0")
+  license            String   @default("CC-BY-SA 4.0")
+  verificationStatus String   @default("VERIFIED")
+  createdAt          DateTime @default(now())
+
+  @@unique([datasetCode, crop, diseaseClass])
+  @@index([crop])
+  @@index([diseaseClass])
+}
+
+// 33. Agricultural Data Synchronization Audit Log
+model DataSyncLog {
+  id              String      @id @default(uuid())
+  dataSourceId    String?
+  dataSource      DataSource? @relation(fields: [dataSourceId], references: [id], onDelete: SetNull)
+  dataSourceCode  String
+  entityType      String      // weather, mandi_prices, crop_statistics, soil_records, government_schemes, plant_disease
+  recordsIngested Int         @default(0)
+  recordsUpdated  Int         @default(0)
+  recordsSkipped  Int         @default(0)
+  errorCount      Int         @default(0)
+  durationMs      Int         @default(0)
+  status          String      // SUCCESS, PARTIAL, FAILED
+  details         Json?
+  errorMessage    String?
+  executedAt      DateTime    @default(now())
+
+  @@index([dataSourceCode, executedAt])
+  @@index([entityType, executedAt])
+}
+
+// 34. Comprehensive Plot Crop Cycle
+model CropCycle {
+  id                   String                  @id @default(uuid())
+  farmId               String
+  farm                 Farm                    @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  plotId               String
+  plot                 FarmPlot                @relation(fields: [plotId], references: [id], onDelete: Cascade)
+  cropId               String?
+  cropName             String                  // e.g. "Paddy (CO-51)", "Cotton (MCU-5)", "Sugarcane"
+  cropVariety          String?
+  season               String                  // Kuruvai, Samba, Thaladi, Navarai, Kharif, Rabi, Summer
+  cropYear             String                  // 2026, 2025-2026
+  sowingDate           DateTime
+  expectedHarvestDate  DateTime?
+  actualHarvestDate    DateTime?
+  cultivatedArea       Float
+  areaUnit             String                  @default("acre") // acre, hectare, cent, sqft
+  normalizedAreaAcre   Float                   @default(1.0)
+  status               String                  @default("ACTIVE") // PLANNED, ACTIVE, HARVESTED, COMPLETED, CANCELLED
+  currentGrowthStage   String                  @default("Sowing / Nursery")
+  plannedBudgetInr     Float                   @default(0.0)
+  actualSpentInr       Float                   @default(0.0)
+  targetYieldKg        Float?
+  actualYieldKg        Float?
+  grossRevenueInr      Float                   @default(0.0)
+  netProfitInr         Float                   @default(0.0)
+  notes                String?
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+
+  activities           CropActivity[]
+  fertilizerApplications FertilizerApplication[]
+  farmExpenses         FarmExpense[]
+  legacyExpenses       Expense[]
+  budgets              CropBudget[]
+  profitEstimates      CropProfitEstimate[]
+  sales                CropSale[]
+  cropCalendars        CropCalendar[]
+  yieldPredictions     YieldPrediction[]
+
+  @@index([farmId])
+  @@index([plotId])
+  @@index([farmId, status])
+  @@index([season, cropYear])
+}
+
+// 35. Crop Cultivation Activity Timeline
+model CropActivity {
+  id               String       @id @default(uuid())
+  cropCycleId      String
+  cropCycle        CropCycle    @relation(fields: [cropCycleId], references: [id], onDelete: Cascade)
+  plotId           String?
+  plot             FarmPlot?    @relation(fields: [plotId], references: [id], onDelete: SetNull)
+  activityType     String       // LAND_PREPARATION, SEED_PURCHASE, SOWING, FERTILIZER, IRRIGATION, PESTICIDE, DISEASE_MONITORING, LABOUR, HARVEST, SALES
+  title            String
+  description      String?
+  scheduledDate    DateTime
+  completedDate    DateTime?
+  status           String       @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED, SKIPPED
+  labourHours      Float        @default(0.0)
+  labourCostInr    Float        @default(0.0)
+  materialCostInr  Float        @default(0.0)
+  totalCostInr     Float        @default(0.0)
+  notes            String?
+  createdAt        DateTime     @default(now())
+
+  @@index([cropCycleId])
+  @@index([cropCycleId, status])
+  @@index([scheduledDate])
+}
+
+// 36. Official Master Fertilizer Catalogue & NPK Compositions
+model FertilizerProduct {
+  id                    String                  @id @default(uuid())
+  name                  String                  @unique // e.g. "Urea (46-0-0)", "DAP (18-46-0)", "MOP (0-0-60)"
+  category              String                  // CHEMICAL, ORGANIC, BIOFERTILIZER, MICRONUTRIENT, COMPOST, VERMICOMPOST, GREEN_MANURE
+  nitrogenPercent       Float                   @default(0.0)
+  phosphorusPercent     Float                   @default(0.0)
+  potassiumPercent      Float                   @default(0.0)
+  secondaryNutrients    Json?                   // { sulphur: 13, zinc: 21, boron: 10 }
+  manufacturer          String?                 // SPIC, IFFCO, Coromandel, TNAU Bio-lab
+  packageSizeKg         Float                   @default(50.0)
+  defaultPriceInr       Float                   @default(270.0)
+  pricePerKgInr         Float                   @default(5.4)
+  applicationMethod     String?                 // BASAL, TOP_DRESSING, FOLIAR, FERTIGATION, SOIL_APPLICATION
+  guidelines            String?
+  isActive              Boolean                 @default(true)
+  createdAt             DateTime                @default(now())
+
+  inventories           FertilizerInventory[]
+  applications          FertilizerApplication[]
+
+  @@index([category])
+  @@index([isActive])
+}
+
+// 37. Farm Fertilizer Inventory & Stock Tracking
+model FertilizerInventory {
+  id                    String                  @id @default(uuid())
+  farmId                String
+  farm                  Farm                    @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  fertilizerProductId   String?
+  product               FertilizerProduct?      @relation(fields: [fertilizerProductId], references: [id], onDelete: SetNull)
+  fertilizerName        String
+  category              String                  @default("CHEMICAL")
+  batchNumber           String?
+  supplier              String?
+  purchaseDate          DateTime                @default(now())
+  expiryDate            DateTime?
+  quantityPurchasedKg   Float
+  availableStockKg      Float
+  unitCostInrPerKg      Float
+  totalCostInr          Float
+  storageLocation       String?                 // "Main Shed", "North Barn", "Drip Shed"
+  reorderThresholdKg    Float                   @default(50.0)
+  status                String                  @default("IN_STOCK") // IN_STOCK, LOW_STOCK, OUT_OF_STOCK, EXPIRED
+  notes                 String?
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+
+  applications          FertilizerApplication[]
+
+  @@index([farmId])
+  @@index([farmId, status])
+}
+
+// 38. Fertilizer Application Tracking
+model FertilizerApplication {
+  id                      String                @id @default(uuid())
+  cropCycleId             String
+  cropCycle               CropCycle             @relation(fields: [cropCycleId], references: [id], onDelete: Cascade)
+  plotId                  String?
+  plot                    FarmPlot?             @relation(fields: [plotId], references: [id], onDelete: SetNull)
+  fertilizerInventoryId   String?
+  inventoryItem           FertilizerInventory?  @relation(fields: [fertilizerInventoryId], references: [id], onDelete: SetNull)
+  fertilizerProductId     String?
+  product                 FertilizerProduct?    @relation(fields: [fertilizerProductId], references: [id], onDelete: SetNull)
+  fertilizerName          String
+  applicationDate         DateTime              @default(now())
+  applicationMethod       String                // BASAL, TOP_DRESSING, FOLIAR, FERTIGATION, SOIL_APPLICATION
+  growthStage             String                // BASAL, TILLERING, PANICLE_INITIATION, HEADING, FLOWERING, GRAIN_FILLING
+  quantityAppliedKg       Float
+  unit                    String                @default("kg")
+  costInr                 Float                 @default(0.0)
+  nitrogenAppliedKg       Float                 @default(0.0)
+  phosphorusAppliedKg     Float                 @default(0.0)
+  potassiumAppliedKg      Float                 @default(0.0)
+  isDeductedFromInventory Boolean               @default(true)
+  notes                   String?
+  appliedBy               String?
+  createdAt               DateTime              @default(now())
+
+  @@index([cropCycleId])
+  @@index([plotId])
+  @@index([applicationDate])
+}
+
+// 39. Dedicated Crop Cycle Expense Records (15 Categories)
+model FarmExpense {
+  id                           String           @id @default(uuid())
+  farmId                       String
+  farm                         Farm             @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  plotId                       String?
+  plot                         FarmPlot?        @relation(fields: [plotId], references: [id], onDelete: SetNull)
+  cropCycleId                  String?
+  cropCycle                    CropCycle?       @relation(fields: [cropCycleId], references: [id], onDelete: SetNull)
+  category                     String           // LAND_PREPARATION, SEEDS, SEED_TREATMENT, FERTILIZERS, PESTICIDES, HERBICIDES, LABOUR, IRRIGATION, ELECTRICITY, FUEL, MACHINERY_RENTAL, TRANSPORTATION, PACKAGING, STORAGE, MISCELLANEOUS
+  expenseDate                  DateTime         @default(now())
+  amountInr                    Float
+  quantity                     Float?
+  unit                         String?
+  unitPriceInr                 Float?
+  vendorName                   String?
+  receiptUrl                   String?
+  paymentMethod                String           @default("CASH") // CASH, UPI, BANK_TRANSFER, CREDIT
+  description                  String?
+  isFertilizerInventoryPurchase Boolean         @default(false)
+  isConsumedInCropCycle        Boolean          @default(true)
+  createdAt                    DateTime         @default(now())
+  updatedAt                    DateTime         @updatedAt
+
+  @@index([farmId])
+  @@index([cropCycleId])
+  @@index([category])
+  @@index([expenseDate])
+}
+
+// 40. Crop Budget Allocation & Variance Tracking
+model CropBudget {
+  id                    String      @id @default(uuid())
+  farmId                String
+  farm                  Farm        @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  cropCycleId           String
+  cropCycle             CropCycle   @relation(fields: [cropCycleId], references: [id], onDelete: Cascade)
+  cropName              String
+  season                String
+  allocatedLandPrepInr  Float       @default(0.0)
+  allocatedSeedsInr     Float       @default(0.0)
+  allocatedFertilizersInr Float     @default(0.0)
+  allocatedPesticidesInr Float      @default(0.0)
+  allocatedLabourInr    Float       @default(0.0)
+  allocatedIrrigationInr Float      @default(0.0)
+  allocatedMachineryInr Float       @default(0.0)
+  allocatedHarvestInr   Float       @default(0.0)
+  allocatedTransportInr Float       @default(0.0)
+  allocatedOtherInr     Float       @default(0.0)
+  totalPlannedBudgetInr Float       @default(0.0)
+  spentToDateInr        Float       @default(0.0)
+  remainingBudgetInr    Float       @default(0.0)
+  isOverBudget          Boolean     @default(false)
+  overrunPercentage     Float       @default(0.0)
+  notes                 String?
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  @@index([farmId])
+  @@index([cropCycleId])
+}
+
+// 41. Crop Profit Intelligence & Scenario Analysis
+model CropProfitEstimate {
+  id                            String      @id @default(uuid())
+  farmId                        String
+  farm                          Farm        @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  cropCycleId                   String?
+  cropCycle                     CropCycle?  @relation(fields: [cropCycleId], references: [id], onDelete: SetNull)
+  plotId                        String?
+  cropName                      String
+  cropVariety                   String?
+  season                        String
+  cultivatedAreaAcre            Float
+  estimatedYieldKgPerAcre       Float
+  estimatedTotalProductionKg    Float
+  expectedSellingPricePerKg     Float
+  expectedSellingPricePerQuintal Float
+  marketPriceSource             String?     // e.g. "AGMARKNET Thanjavur Mandi"
+  mandiModalPricePerQuintal     Float?
+  mandiPriceDate                DateTime?
+  totalEstimatedCostInr         Float
+  costPerAcreInr                Float
+  sellingExpensesInr            Float       @default(0.0) // transport, commission, packaging
+  estimatedGrossRevenueInr      Float
+  estimatedNetProfitInr         Float
+  estimatedProfitPerAcreInr     Float
+  profitMarginPct               Float
+  roiPct                        Float
+  breakEvenSellingPricePerKg    Float
+  breakEvenYieldKgPerAcre       Float
+  bestCaseScenario              Json        // { yieldKg, pricePerKg, netProfitInr, roiPct }
+  expectedCaseScenario          Json        // { yieldKg, pricePerKg, netProfitInr, roiPct }
+  worstCaseScenario             Json        // { yieldKg, pricePerKg, netProfitInr, roiPct }
+  costBreakdownJson             Json        // 15 categories itemized
+  assumptionsNotes              String?
+  createdAt                     DateTime    @default(now())
+
+  @@index([farmId])
+  @@index([cropCycleId])
+  @@index([cropName, season])
+}
+
+// 42. Crop Harvest Sales & Realized Revenue
+model CropSale {
+  id                   String       @id @default(uuid())
+  farmId               String
+  farm                 Farm         @relation(fields: [farmId], references: [id], onDelete: Cascade)
+  cropCycleId          String
+  cropCycle            CropCycle    @relation(fields: [cropCycleId], references: [id], onDelete: Cascade)
+  saleDate             DateTime     @default(now())
+  commodity            String
+  quantityQuintals     Float
+  ratePerQuintalInr    Float
+  grossAmountInr       Float
+  deductionsInr        Float        @default(0.0) // transport, market fee, unloading
+  netAmountReceivedInr Float
+  buyerName            String?
+  marketName           String?      // Mandi or local trader
+  paymentStatus        String       @default("RECEIVED") // PENDING, PARTIAL, RECEIVED
+  receiptNumber        String?
+  notes                String?
+  createdAt            DateTime     @default(now())
+
+  @@index([farmId])
+  @@index([cropCycleId])
+  @@index([saleDate])
+}
+
+// 41. Official Agricultural Officers Directory for Plant Pathology Escalation
+model AgriculturalOfficer {
+  id               String        @id @default(uuid())
+  name             String
+  designation      String        // e.g., "Assistant Director of Agriculture (Plant Protection)"
+  department       String        // e.g., "Department of Agriculture and Farmers Welfare, Govt of Tamil Nadu"
+  district         String        // e.g., "Thanjavur"
+  blockTaluk       String?       // e.g., "Kumbakonam"
+  email            String        @unique
+  phone            String?
+  isActive         Boolean       @default(true)
+  priority         Int           @default(1)
+  assignedCases    DiseaseCase[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([district])
+  @@index([isActive])
+}
+
+// 42. Comprehensive Plant Pathology Disease Case & Officer Escalation Dossier
+model DiseaseCase {
+  id                     String              @id @default(uuid())
+  caseNumber             String              @unique // e.g., "AGRO-DIS-2026-0842"
+  userId                 String?
+  user                   User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  farmId                 String?
+  farm                   Farm?               @relation(fields: [farmId], references: [id], onDelete: SetNull)
+  plotId                 String?
+  plot                   FarmPlot?           @relation(fields: [plotId], references: [id], onDelete: SetNull)
+  farmerName             String
+  farmerContact          String?
+  district               String
+  taluk                  String?
+  village                String?
+  crop                   String
+  cropVariety            String?
+  plantPart              String?             @default("leaf") // leaf, stem, fruit, root, whole_plant
+  symptoms               String?
+  durationDays           Int?                @default(3)
+  affectedPlants         String?             // e.g., "5-10% of field", "Scattered patches", "Severe widespread"
+  isSpreading            Boolean             @default(false)
+  recentFertilizer       String?
+  recentPesticide        String?
+  irrigationType         String?             // canal, drip, borewell, sprinkler
+  imageOriginalUrl       String              // base64 or stored url
+  imageProcessedUrl      String?
+  // CV2 Image Quality & Preprocessing Metrics
+  cv2QualityScore        Float?              // 0 - 100
+  cv2BlurScore           Float?              // Laplacian variance score
+  cv2Brightness          Float?              // 0 - 255
+  cv2Contrast            Float?              // RMS contrast std dev
+  cv2VegetationIndex     Float?              // Excess Green percentage
+  cv2Suitability         String?             // EXCELLENT, SUITABLE, RETAKE_RECOMMENDED
+  cv2RetakeReason        String?
+  // AI Disease Diagnosis
+  predictedDisease       String
+  predictedDiseaseTa     String?
+  scientificName         String?
+  pathogenType           String?
+  confidence             Float
+  severity               String              // healthy, mild, moderate, severe
+  alternativePredictions Json?               // Array of { disease: string, confidence: number }
+  // Weather Context Snapshot
+  weatherTemperature     Float?
+  weatherHumidity        Float?
+  weatherRainfall         Float?
+  weatherCondition       String?
+  weatherProvider        String?             @default("IMD_PULSE")
+  weatherTimestamp       DateTime?
+  // AI Agronomist Agent Transcript & Summary
+  aiAssessment           String?
+  aiFollowUpQa           Json?               // Array of { question: string, answer: string, timestamp: string }
+  // Officer Escalation & Email Tracking
+  farmerConsent          Boolean             @default(true)
+  officerId              String?
+  officer                AgriculturalOfficer? @relation(fields: [officerId], references: [id], onDelete: SetNull)
+  status                 String              @default("SUBMITTED") // SUBMITTED, EMAIL_SENT, UNDER_REVIEW, MORE_INFO_REQUIRED, RECOMMENDATION_ADDED, RESOLVED, CLOSED
+  officerNotes           String?
+  officerPrescription    String?             // Official chemical/organic recommendation
+  reviewedAt             DateTime?
+  emailDeliveryLogs      EmailDeliveryLog[]
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
+
+  @@index([district])
+  @@index([crop])
+  @@index([status])
+  @@index([farmerName])
+  @@index([createdAt])
+}
+
+// 43. Agricultural Officer Email Dispatch & Audit Delivery Log
+model EmailDeliveryLog {
+  id                 String       @id @default(uuid())
+  caseId             String
+  diseaseCase        DiseaseCase  @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  recipientEmail     String
+  recipientName      String
+  subject            String
+  status             String       // SENT, SIMULATED, FAILED, PENDING
+  providerMessageId  String?
+  hasPhotoAttachment Boolean      @default(true)
+  error              String?
+  sentAt             DateTime?
+  createdAt          DateTime     @default(now())
+
+  @@index([caseId])
+  @@index([status])
+  @@index([recipientEmail])
+}
+
+// 44. User Security Settings & Two-Factor Authentication (2FA / TOTP)
+model UserSecuritySettings {
+  id                            String    @id @default(uuid())
+  userId                        String    @unique
+  twoFactorEnabled              Boolean   @default(false)
+  twoFactorMethod               String    @default("NONE") // NONE, TOTP, EMAIL_OTP
+  totpSecret                    String?   // Encrypted or base32 secret
+  backupEmail                   String?
+  requireMfaForSensitiveActions Boolean   @default(true)
+  loginNotificationEmail        Boolean   @default(true)
+  createdAt                     DateTime  @default(now())
+  updatedAt                     DateTime  @updatedAt
+
+  user                          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// 45. Security & Authentication Audit Logs
+model SecurityAuditLog {
+  id          String    @id @default(uuid())
+  userId      String?
+  eventType   String    // LOGIN_SUCCESS, LOGIN_FAILED, MFA_ENROLLED, MFA_DISABLED, PASSWORD_CHANGED, GOOGLE_AUTH_LINKED, RECOVERY_CODE_USED, SESSION_REVOKED
+  eventStatus String    // SUCCESS, FAILURE, CHALLENGED
+  ipAddress   String?
+  userAgent   String?
+  metadata    Json?
+  createdAt   DateTime  @default(now())
+
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([eventType])
+  @@index([createdAt])
+}
+
+// 46. High-Entropy Single-Use Backup Recovery Codes
+model UserRecoveryCode {
+  id        String    @id @default(uuid())
+  userId    String
+  codeHash  String    // SHA-256 hash of single-use recovery code
+  isUsed    Boolean   @default(false)
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// 47. Active User Sessions & Device Invalidation
+model UserSession {
+  id         String    @id @default(uuid())
+  userId     String
+  tokenHash  String    @unique // SHA-256 hash of JWT signature
+  device     String?
+  browser    String?
+  ipAddress  String?
+  lastActive DateTime  @default(now())
+  expiresAt  DateTime
+  isRevoked  Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tokenHash])
+}
+
+

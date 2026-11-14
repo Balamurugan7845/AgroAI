@@ -34,7 +34,8 @@ import {
   Layers,
   HeartHandshake,
   Warehouse,
-  ChevronDown
+  ChevronDown,
+  SlidersHorizontal,
 } from "lucide-react";
 
 interface Scheme {
@@ -174,6 +175,10 @@ const SCHEME_CATEGORIES: CategoryMeta[] = [
 export default function SchemesDirectoryPage() {
   const { language, t } = useI18n();
   const { user } = useAuth();
+  const userRoleLower = (user?.role || "").toLowerCase().replace(/[\s-]/g, "_");
+  const isAdmin = Boolean(user && ["super_admin", "superadmin", "admin"].includes(userRoleLower));
+  const isStaff = Boolean(user && ["super_admin", "superadmin", "admin", "expert", "content_manager", "support_staff"].includes(userRoleLower));
+
   const [schemes, setSchemes] = useState<Scheme[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -478,6 +483,17 @@ export default function SchemesDirectoryPage() {
                 <Bookmark className="w-3.5 h-3.5" />
                 <span>{language === "ta" ? "சேமிக்கப்பட்டவை" : "Saved Only"}</span>
               </button>
+
+              {(isAdmin || isStaff) && (
+                <Link
+                  href="/admin/settings#density-settings"
+                  className="px-3 py-2 rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-bold inline-flex items-center gap-1.5 transition-all shadow-xs"
+                  title="Configure page limits, columns, and layout density in Admin Settings"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Density Settings</span>
+                </Link>
+              )}
 
               {comparedSchemes.length > 0 && (
                 <button
@@ -833,6 +849,16 @@ function SchemeCard({
           <span>Mode: <strong className="text-slate-700 dark:text-emerald-200">{scheme.application_mode}</strong></span>
           <span className="flex items-center gap-1 text-emerald-700 dark:text-[#00F5A0] font-bold">
             <ShieldCheck className="w-3.5 h-3.5" /> Verified
+          </span>
+        </div>
+
+        {/* Source Provenance & Freshness Badge */}
+        <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-[var(--border)]/60 flex items-center justify-between text-[10px] text-slate-500 dark:text-emerald-200/60">
+          <span className="truncate max-w-[190px] font-mono text-[10px] text-slate-600 dark:text-emerald-300" title={scheme.official_source_name || "Tamil Nadu Agrisnet"}>
+            🏛️ {scheme.official_source_name || "Tamil Nadu Agrisnet (tnagrisnet.tn.gov.in)"}
+          </span>
+          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-[#00F5A0] border border-emerald-500/20 shrink-0">
+            ✓ Live Verified
           </span>
         </div>
       </div>

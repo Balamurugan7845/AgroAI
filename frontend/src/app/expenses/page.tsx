@@ -571,14 +571,21 @@ export default function ExpensesPage() {
                     onChange={(e) => setCategory(e.target.value)}
                     className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-[var(--surface-muted)] text-slate-900 dark:text-white focus:outline-hidden focus:border-[#00F5A0]"
                   >
-                    <option value="seeds">Seeds & Seedlings</option>
-                    <option value="fertilizers">Fertilizers & Organic Compost</option>
-                    <option value="pesticides">Bio-Pesticides & Crop Protection</option>
-                    <option value="labour">Farm Labour & Operations</option>
-                    <option value="machinery">Tractor & Machinery Rental</option>
-                    <option value="irrigation">Irrigation & Electricity</option>
-                    <option value="transport">Transport & Post-Harvest</option>
-                    <option value="other">Other Cultivation Expenses</option>
+                    <option value="LAND_PREPARATION">1. Land Preparation & Ploughing</option>
+                    <option value="SEEDS">2. Seeds & Nursery Sowing</option>
+                    <option value="SEED_TREATMENT">3. Seed Treatment & Inoculants</option>
+                    <option value="FERTILIZERS">4. Fertilizers & Nutrients</option>
+                    <option value="PESTICIDES">5. Pesticides & Plant Protection</option>
+                    <option value="HERBICIDES">6. Herbicides & Weed Control</option>
+                    <option value="LABOUR">7. Farm Labour & Operations</option>
+                    <option value="IRRIGATION">8. Irrigation & Water Management</option>
+                    <option value="ELECTRICITY">9. Electricity & Motor Power</option>
+                    <option value="FUEL">10. Diesel & Fuel for Haulage</option>
+                    <option value="MACHINERY_RENTAL">11. Machinery & Harvester Rental</option>
+                    <option value="TRANSPORTATION">12. Transportation to Mandi</option>
+                    <option value="PACKAGING">13. Packaging, Gunny Bags & Stitching</option>
+                    <option value="STORAGE">14. Storage & Holding Charges</option>
+                    <option value="MISCELLANEOUS">15. Miscellaneous Farm Overheads</option>
                   </select>
                 </div>
 

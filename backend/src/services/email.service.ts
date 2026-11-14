@@ -117,7 +117,7 @@ export class EmailService {
                 </ul>
               </div>
               <div style="text-align: center;">
-                <a href="http://localhost:3000/dashboard" class="btn" target="_blank">Access Your Farm Dashboard</a>
+                <a href="${config.FRONTEND_URL}/dashboard" class="btn" target="_blank">Access Your Farm Dashboard</a>
               </div>
             </div>
             <div class="footer">
@@ -149,6 +149,158 @@ export class EmailService {
       console.log(`[EmailService - Dev Mode] Resend API key not configured. Welcome email simulated for ${to}`);
       return { success: true, simulated: true };
     }
+  }
+
+  /**
+   * Helper to securely dispatch via Resend with sandbox fallback to verified account
+   */
+  private static async dispatchWithFallback(options: {
+    to: string;
+    subject: string;
+    html: string;
+  }) {
+    const from = config.EMAIL_FROM;
+    if (!resend) {
+      console.log(`[EmailService - Dev Mode] Simulated email to ${options.to}: "${options.subject}"`);
+      return { success: true, simulated: true };
+    }
+
+    try {
+      const res = await resend.emails.send({
+        from,
+        to: options.to,
+        subject: options.subject,
+        html: options.html,
+      });
+
+      if (res.error) {
+        if (res.error.message.includes('only send testing emails to your own email address')) {
+          const fallbackEmail = config.FALLBACK_SANDBOX_EMAIL || config.VERIFIED_ADMIN_EMAIL;
+          const fallbackRes = await resend.emails.send({
+            from,
+            to: fallbackEmail,
+            subject: `[For: ${options.to}] ${options.subject}`,
+            html: options.html,
+          });
+          return { success: !fallbackRes.error, messageId: fallbackRes.data?.id };
+        }
+        return { success: false, error: res.error.message };
+      }
+      return { success: true, messageId: res.data?.id };
+    } catch (err: any) {
+      return { success: false, error: err.message };
+    }
+  }
+
+  /**
+   * Send 6-Digit Email OTP for Multi-Factor Authentication
+   */
+  static async sendEmailOtp(to: string, fullName: string, otp: string) {
+    const subject = `🔐 [AgroAI] ${otp} is your verification code`;
+    const html = `
+      <div style="font-family: sans-serif; max-width: 540px; margin: 20px auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px;">
+        <div style="background: #168653; color: white; padding: 12px 18px; border-radius: 8px; font-weight: bold; font-size: 18px; margin-bottom: 20px;">
+          AgroAI Account Verification
+        </div>
+        <p>Vanakkam <b>${fullName || 'Farmer'}</b>,</p>
+        <p>Use the following 6-digit one-time code to complete your sign-in verification:</p>
+        <div style="background: #f0fdf4; border: 2px dashed #168653; border-radius: 8px; font-size: 32px; font-weight: 800; text-align: center; letter-spacing: 6px; padding: 16px; margin: 20px 0; color: #166534;">
+          ${otp}
+        </div>
+        <p style="font-size: 13px; color: #64748b;">This code will expire in <b>10 minutes</b>. Never share this code with anyone.</p>
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;"/>
+        <p style="font-size: 11px; color: #94a3b8; text-align: center;">AgroAI Security Team • If you did not request this, please secure your account immediately.</p>
+      </div>
+    `;
+    return this.dispatchWithFallback({ to, subject, html });
+  }
+
+  /**
+   * Send MFA Status Notification (Enabled / Disabled)
+   */
+  static async sendMfaStatusNotification(to: string, fullName: string, enabled: boolean) {
+    const subject = enabled
+      ? '🛡️ Two-Factor Authentication (2FA) Activated on AgroAI'
+      : '⚠️ Two-Factor Authentication (2FA) Disabled on AgroAI';
+    const html = `
+      <div style="font-family: sans-serif; max-width: 540px; margin: 20px auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px;">
+        <div style="background: ${enabled ? '#168653' : '#dc2626'}; color: white; padding: 12px 18px; border-radius: 8px; font-weight: bold; font-size: 18px; margin-bottom: 20px;">
+          ${enabled ? 'Two-Factor Authentication Enabled' : 'Two-Factor Authentication Disabled'}
+        </div>
+        <p>Hello <b>${fullName || 'Farmer'}</b>,</p>
+        <p>${
+          enabled
+            ? 'Two-Factor Authentication (Authenticator App TOTP) has been successfully activated on your AgroAI account. You will now be required to enter a 6-digit code when logging in.'
+            : 'Two-Factor Authentication has been disabled on your AgroAI account. If you did not make this change, please sign in and secure your password immediately.'
+        }</p>
+        <p style="font-size: 12px; color: #64748b;">Timestamp: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</p>
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;"/>
+        <p style="font-size: 11px; color: #94a3b8; text-align: center;">AgroAI Platform Security Gateway</p>
+      </div>
+    `;
+    return this.dispatchWithFallback({ to, subject, html });
+  }
+
+  /**
+   * Send Password Changed Notification
+   */
+  static async sendPasswordChangedNotification(to: string, fullName: string) {
+    const subject = '🔒 Your AgroAI Account Password Was Changed';
+    const html = `
+      <div style="font-family: sans-serif; max-width: 540px; margin: 20px auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px;">
+        <div style="background: #1e293b; color: white; padding: 12px 18px; border-radius: 8px; font-weight: bold; font-size: 18px; margin-bottom: 20px;">
+          Password Updated Successfully
+        </div>
+        <p>Hello <b>${fullName || 'Farmer'}</b>,</p>
+        <p>This is confirmation that the password for your AgroAI account (<b>${to}</b>) was recently changed.</p>
+        <p style="font-size: 12px; color: #dc2626; font-weight: bold;">If you did not initiate this change, your account may be compromised. Please reset your password immediately or contact our security officer.</p>
+        <p style="font-size: 12px; color: #64748b;">Timestamp: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</p>
+        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;"/>
+        <p style="font-size: 11px; color: #94a3b8; text-align: center;">AgroAI Security Team</p>
+      </div>
+    `;
+    return this.dispatchWithFallback({ to, subject, html });
+  }
+
+  /**
+   * Send Email Verification Link
+   */
+  static async sendVerificationEmail(to: string, fullName: string, token: string, verificationUrl: string) {
+    const subject = '✉️ Verify Your AgroAI Email Address';
+    const html = `
+      <div style="font-family: sans-serif; max-width: 540px; margin: 20px auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px;">
+        <div style="background: #168653; color: white; padding: 12px 18px; border-radius: 8px; font-weight: bold; font-size: 18px; margin-bottom: 20px;">
+          AgroAI Email Verification
+        </div>
+        <p>Vanakkam <b>${fullName || 'Farmer'}</b>,</p>
+        <p>Please click the button below to verify your email address and unlock all farming features:</p>
+        <div style="text-align: center; margin: 24px 0;">
+          <a href="${verificationUrl}" style="background: #168653; color: white; padding: 12px 24px; border-radius: 8px; font-weight: bold; text-decoration: none; display: inline-block;">
+            Verify Email Address
+          </a>
+        </div>
+        <p style="font-size: 12px; color: #64748b;">Or paste this link in your browser: <br/><code>${verificationUrl}</code></p>
+      </div>
+    `;
+    return this.dispatchWithFallback({ to, subject, html });
+  }
+
+  /**
+   * Send General Security Alert Email
+   */
+  static async sendSecurityAlertEmail(to: string, fullName: string, alertMessage: string) {
+    const subject = '⚠️ [Security Alert] AgroAI Account Activity';
+    const html = `
+      <div style="font-family: sans-serif; max-width: 540px; margin: 20px auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px;">
+        <div style="background: #ea580c; color: white; padding: 12px 18px; border-radius: 8px; font-weight: bold; font-size: 18px; margin-bottom: 20px;">
+          Security Alert
+        </div>
+        <p>Hello <b>${fullName || 'Farmer'}</b>,</p>
+        <p>${alertMessage}</p>
+        <p style="font-size: 12px; color: #64748b;">Timestamp: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</p>
+      </div>
+    `;
+    return this.dispatchWithFallback({ to, subject, html });
   }
 }
 

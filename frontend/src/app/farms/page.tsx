@@ -1,11 +1,18 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useI18n } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api-client";
 import { Farm, Plot } from "@/lib/types";
+import {
+  getPageDensityConfig,
+  getEffectivePageLimit,
+  ScreenDensityConfig,
+  MANAGED_PAGES
+} from "@/lib/page-density";
 import {
   MapPin,
   Plus,
@@ -19,16 +26,36 @@ import {
   ShieldCheck,
   CheckCircle2,
   Compass,
-  ArrowRight
+  ArrowRight,
+  Search,
+  LayoutGrid,
+  List,
+  ChevronLeft,
+  ChevronRight,
+  SlidersHorizontal,
+  Settings2,
 } from "lucide-react";
 
 export default function FarmsPage() {
   const { t } = useI18n();
+  const { user } = useAuth();
+  const userRoleLower = (user?.role || "").toLowerCase().replace(/[\s-]/g, "_");
+  const isAdmin = Boolean(user && ["super_admin", "superadmin", "admin"].includes(userRoleLower));
+  const isStaff = Boolean(user && ["super_admin", "superadmin", "admin", "expert", "content_manager", "support_staff"].includes(userRoleLower));
 
   const [farms, setFarms] = useState<Farm[]>([]);
   const [selectedFarm, setSelectedFarm] = useState<Farm | null>(null);
   const [plots, setPlots] = useState<Plot[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Responsive Density & Page Limits State
+  const [densityConfig, setDensityConfig] = useState<ScreenDensityConfig>(MANAGED_PAGES.farms.defaultConfig);
+  const [screenWidth, setScreenWidth] = useState(1280);
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [adminLimitOverride, setAdminLimitOverride] = useState<number | null>(null);
+  const farmsSectionRef = useRef<HTMLDivElement>(null);
 
   // Modal States
   const [showFarmModal, setShowFarmModal] = useState(false);
@@ -71,7 +98,64 @@ export default function FarmsPage() {
 
   useEffect(() => {
     loadFarms();
+
+    const cfg = getPageDensityConfig("farms");
+    setDensityConfig(cfg);
+    setViewMode(cfg.defaultViewMode || "grid");
+
+    if (typeof window !== "undefined") {
+      setScreenWidth(window.innerWidth);
+      const handleResize = () => setScreenWidth(window.innerWidth);
+      const handleDensityChange = (e: any) => {
+        if (!e.detail?.pageId || e.detail.pageId === "farms") {
+          const updated = getPageDensityConfig("farms");
+          setDensityConfig(updated);
+        }
+      };
+      window.addEventListener("resize", handleResize);
+      window.addEventListener("agroai_density_changed", handleDensityChange);
+      return () => {
+        window.removeEventListener("resize", handleResize);
+        window.removeEventListener("agroai_density_changed", handleDensityChange);
+      };
+    }
   }, []);
+
+  const effectiveLimit = adminLimitOverride || getEffectivePageLimit(densityConfig, viewMode, screenWidth);
+
+  const filteredFarms = useMemo(() => {
+    if (!searchTerm.trim()) return farms;
+    const q = searchTerm.toLowerCase();
+    return farms.filter((f) =>
+      (f.name || "").toLowerCase().includes(q) ||
+      (f.location_name || "").toLowerCase().includes(q) ||
+      (f.district || "").toLowerCase().includes(q) ||
+      (f.irrigation_method || "").toLowerCase().includes(q)
+    );
+  }, [farms, searchTerm]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, effectiveLimit]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredFarms.length / effectiveLimit));
+  const startIndex = (currentPage - 1) * effectiveLimit;
+  const paginatedFarms = filteredFarms.slice(startIndex, startIndex + effectiveLimit);
+
+  const handlePageChange = (p: number) => {
+    setCurrentPage(p);
+    if (farmsSectionRef.current) {
+      farmsSectionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  const getGridClasses = () => {
+    const mCols = densityConfig.mobileCols === 2 ? "grid-cols-2" : "grid-cols-1";
+    const tCols = densityConfig.tabletCols === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2";
+    const lCols = densityConfig.laptopCols === 4 ? "lg:grid-cols-4" : densityConfig.laptopCols === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3";
+    const dCols = densityConfig.desktopCols === 5 ? "2xl:grid-cols-5" : densityConfig.desktopCols === 4 ? "2xl:grid-cols-4" : "2xl:grid-cols-3";
+    return `grid ${mCols} ${tCols} ${lCols} ${dCols} gap-4`;
+  };
 
   const loadFarms = async () => {
     setLoading(true);
@@ -183,7 +267,18 @@ export default function FarmsPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {(isAdmin || isStaff) && (
+              <Link
+                href="/admin/settings#density-settings"
+                className="px-3.5 py-2 text-xs font-bold rounded-xl border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+                title="Configure screen alignment, horizontal columns, and page limits in Admin Settings"
+              >
+                <Settings2 className="w-4 h-4 text-amber-400" />
+                <span>Admin Density Settings</span>
+              </Link>
+            )}
+
             <Link
               href="/farms/new"
               className="px-4 py-2.5 text-xs font-black rounded-xl bg-gradient-to-r from-[#168653] to-[#00F5A0] text-slate-950 shadow-md hover:opacity-95 transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
@@ -194,82 +289,329 @@ export default function FarmsPage() {
           </div>
         </div>
 
-        {/* Farms Grid / Cards */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Registered Farms ({farms.length})
-            </h2>
-            <span className="text-[11px] text-slate-400">Click a card to switch active plots</span>
+        {/* Farms Grid / Cards Section */}
+        <div ref={farmsSectionRef} className="space-y-4 scroll-mt-20">
+          {/* Section Header with Controls */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-[#00F5A0] flex items-center justify-center font-bold">
+                <Compass className="w-4 h-4" />
+              </div>
+              <div>
+                <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-2">
+                  <span>Registered Farms ({farms.length})</span>
+                  <span className="text-[10px] text-emerald-600 dark:text-[#00F5A0] font-normal normal-case">
+                    (பதிவு செய்யப்பட்ட பண்ணைகள்)
+                  </span>
+                </h2>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Click a card to switch active plots &bull; Showing {filteredFarms.length > 0 ? startIndex + 1 : 0}–{Math.min(startIndex + effectiveLimit, filteredFarms.length)} of {filteredFarms.length}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Search Bar */}
+              <div className="relative min-w-[200px] flex-1 sm:flex-none">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Filter farms by name or district..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                />
+              </div>
+
+              {/* View Mode Toggle */}
+              <div className="flex items-center p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("grid")}
+                  className={`p-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    viewMode === "grid"
+                      ? "bg-white dark:bg-slate-700 text-emerald-600 dark:text-[#00F5A0] shadow-xs"
+                      : "text-slate-500 dark:text-slate-400 hover:text-slate-900"
+                  }`}
+                  title="Grid View"
+                >
+                  <LayoutGrid className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("list")}
+                  className={`p-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    viewMode === "list"
+                      ? "bg-white dark:bg-slate-700 text-emerald-600 dark:text-[#00F5A0] shadow-xs"
+                      : "text-slate-500 dark:text-slate-400 hover:text-slate-900"
+                  }`}
+                  title="Table / List View"
+                >
+                  <List className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Admin Quick Per-Page Dropdown */}
+              {(isAdmin || isStaff) && (
+                <div className="flex items-center gap-1 text-xs">
+                  <span className="text-[10px] font-bold text-slate-400 hidden sm:inline">Limit:</span>
+                  <select
+                    value={effectiveLimit}
+                    onChange={(e) => setAdminLimitOverride(Number(e.target.value))}
+                    className="px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-emerald-700 dark:text-[#00F5A0] cursor-pointer"
+                    title="Admin override for items per page"
+                  >
+                    {[4, 6, 8, 10, 12, 16, 20].map((n) => (
+                      <option key={n} value={n}>{n} / page</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {farms.map((farm) => {
-              const isSelected = selectedFarm?.id === farm.id;
-              return (
-                <div
-                  key={farm.id}
-                  onClick={() => selectFarm(farm)}
-                  className={`p-5 rounded-2xl cursor-pointer transition-all relative overflow-hidden ${
-                    isSelected
-                      ? "border-2 border-emerald-500 bg-white dark:bg-slate-900 shadow-lg dark:shadow-emerald-950/40 ring-2 ring-emerald-500/30"
-                      : "border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-300 dark:hover:border-slate-700 shadow-xs hover:shadow-md"
-                  }`}
+          {/* Farms List / Grid Rendering */}
+          {loading ? (
+            <div className="py-12 text-center space-y-2">
+              <div className="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
+              <p className="text-xs text-slate-400">Loading registered farms...</p>
+            </div>
+          ) : filteredFarms.length === 0 ? (
+            <div className="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-3">
+              <MapPin className="w-8 h-8 text-slate-400 mx-auto" />
+              <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                {searchTerm ? `No farms match "${searchTerm}"` : "No registered farms found"}
+              </p>
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm("")}
+                  className="px-3 py-1 text-xs font-bold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200"
                 >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-bold text-slate-900 dark:text-white text-base">
-                          {farm.name}
-                        </h3>
-                        {isSelected && (
-                          <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                            Active
-                          </span>
+                  Clear Filter
+                </button>
+              )}
+            </div>
+          ) : viewMode === "list" ? (
+            /* Table View Mode */
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <tr>
+                      <th className="py-3 px-4">Farm Name</th>
+                      <th className="py-3 px-4">Location &amp; District</th>
+                      <th className="py-3 px-4">Total Area</th>
+                      <th className="py-3 px-4">Irrigation Method</th>
+                      <th className="py-3 px-4">Status</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {paginatedFarms.map((farm) => {
+                      const isSelected = selectedFarm?.id === farm.id;
+                      return (
+                        <tr
+                          key={farm.id}
+                          onClick={() => selectFarm(farm)}
+                          className={`cursor-pointer transition-colors ${
+                            isSelected
+                              ? "bg-emerald-500/10 dark:bg-emerald-950/30 font-semibold"
+                              : "hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                          }`}
+                        >
+                          <td className="py-3 px-4 font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                            <span>{farm.name}</span>
+                          </td>
+                          <td className="py-3 px-4 text-slate-600 dark:text-slate-300">
+                            {farm.location_name}, {farm.district}
+                          </td>
+                          <td className="py-3 px-4 font-mono font-bold text-emerald-700 dark:text-[#00F5A0]">
+                            {farm.total_area} {farm.area_unit}
+                          </td>
+                          <td className="py-3 px-4 capitalize text-slate-600 dark:text-slate-300">
+                            {farm.irrigation_method || "Drip"}
+                          </td>
+                          <td className="py-3 px-4">
+                            {isSelected ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                Active
+                              </span>
+                            ) : (
+                              <span className="text-[10px] text-slate-400">Click to activate</span>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteFarm(farm.id);
+                              }}
+                              className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors"
+                              title="Delete Farm"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : (
+            /* Grid View Mode */
+            <div className={getGridClasses()}>
+              {paginatedFarms.map((farm) => {
+                const isSelected = selectedFarm?.id === farm.id;
+                const isHorizontal = densityConfig.cardOrientation === "horizontal";
+
+                return (
+                  <div
+                    key={farm.id}
+                    onClick={() => selectFarm(farm)}
+                    className={`p-5 rounded-2xl cursor-pointer transition-all relative overflow-hidden ${
+                      isHorizontal ? "flex flex-col sm:flex-row sm:items-center justify-between gap-4" : ""
+                    } ${
+                      isSelected
+                        ? "border-2 border-emerald-500 bg-white dark:bg-slate-900 shadow-lg dark:shadow-emerald-950/40 ring-2 ring-emerald-500/30"
+                        : "border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-300 dark:hover:border-slate-700 shadow-xs hover:shadow-md"
+                    }`}
+                  >
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <div className="flex items-center gap-2 mb-1">
+                            <h3 className="font-bold text-slate-900 dark:text-white text-base truncate">
+                              {farm.name}
+                            </h3>
+                            {isSelected && (
+                              <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 flex items-center gap-1 shrink-0">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                Active
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                            <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <span className="truncate">{farm.location_name}, {farm.district}</span>
+                          </p>
+                        </div>
+
+                        {!isHorizontal && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteFarm(farm.id);
+                            }}
+                            title="Remove farm"
+                            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors shrink-0"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         )}
                       </div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span>{farm.location_name}, {farm.district}</span>
-                      </p>
+
+                      <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                          <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 dark:text-slate-500 block">
+                            Total Area
+                          </span>
+                          <span className="font-bold text-slate-900 dark:text-slate-100 text-sm">
+                            {farm.total_area} {farm.area_unit}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 dark:text-slate-500 block">
+                            Irrigation Mode
+                          </span>
+                          <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm capitalize flex items-center gap-1">
+                            <Droplets className="w-3.5 h-3.5" />
+                            {farm.irrigation_method || "Drip"}
+                          </span>
+                        </div>
+                      </div>
                     </div>
 
+                    {isHorizontal && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteFarm(farm.id);
+                        }}
+                        title="Remove farm"
+                        className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors self-end sm:self-center shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Pagination Controls */}
+          {filteredFarms.length > 0 && totalPages > 1 && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+              <span className="text-xs text-slate-500 dark:text-slate-400">
+                Page <strong className="text-slate-900 dark:text-white">{currentPage}</strong> of <strong className="text-slate-900 dark:text-white">{totalPages}</strong> &bull; ({filteredFarms.length} total farms)
+              </span>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage <= 1}
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 transition-all cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>Previous</span>
+                </button>
+
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
+                  if (totalPages > 7) {
+                    if (p !== 1 && p !== totalPages && Math.abs(p - currentPage) > 2) {
+                      if (p === 2 || p === totalPages - 1) {
+                        return <span key={p} className="px-1 text-slate-400 text-xs">&hellip;</span>;
+                      }
+                      return null;
+                    }
+                  }
+
+                  const isCurrent = p === currentPage;
+                  return (
                     <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteFarm(farm.id);
-                      }}
-                      title="Remove farm"
-                      className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors"
+                      key={p}
+                      type="button"
+                      onClick={() => handlePageChange(p)}
+                      className={`w-8 h-8 rounded-xl text-xs font-bold flex items-center justify-center transition-all cursor-pointer ${
+                        isCurrent
+                          ? "bg-[#168653] text-white shadow-xs"
+                          : "border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      }`}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      {p}
                     </button>
-                  </div>
+                  );
+                })}
 
-                  <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-3 text-xs">
-                    <div>
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 dark:text-slate-500 block">
-                        Total Area
-                      </span>
-                      <span className="font-bold text-slate-900 dark:text-slate-100 text-sm">
-                        {farm.total_area} {farm.area_unit}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 dark:text-slate-500 block">
-                        Irrigation Mode
-                      </span>
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm capitalize flex items-center gap-1">
-                        <Droplets className="w-3.5 h-3.5" />
-                        {farm.irrigation_method}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage >= totalPages}
+                  className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 transition-all cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Selected Farm Plots Section */}

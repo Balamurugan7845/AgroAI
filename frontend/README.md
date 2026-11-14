@@ -45,8 +45,19 @@ Modern, accessible, bilingual (English & Tamil) Agricultural Decision Support Sa
 - **Website CMS Customizer** (`/admin/cms`): Visual builder for navigation links, sidebar categories, footer columns, and announcement banners.
 - **ML Model Tournament** (`/admin/datasets`): Multi-algorithm training and benchmark tournament (Random Forest, XGBoost, LightGBM, SVM, Voting Ensemble) with 1-click production deployment.
 - **System Audit Trail** (`/admin/audit-logs`): Full chronological audit log of all administrative actions and security events.
+- **Responsive Screen Density Manager** (`/admin/settings`): Configure horizontal columns and vertical page limits across 10 agricultural modules.
 
-### 6. 🌐 Dual Theme & Bilingual Accessibility
+### 6. 🔐 Security Control Center & Multi-Factor Auth (`/settings/security`, `/auth/mfa`)
+- **Google Sign-In / Sign-Up**: Seamless OAuth authentication via Supabase.
+- **Authenticator App (TOTP)**: 2FA enrollment with live QR code and Base32 setup key.
+- **Single-Use Recovery Codes**: 10 backup codes with instant copy and download.
+- **Device & Active Session Manager**: View connected devices, IPs, and terminate unauthorized sessions remotely.
+
+### 7. 🌿 Plant Disease Scanner & Extension Officer Escalation (`/disease-detection`)
+- **OpenCV Quality Check**: Real-time pre-flight analysis of photo sharpness, blur, and lighting.
+- **One-Click Officer Escalation**: Send official email escalation reports to agricultural officers with attached leaf photos, GPS plots, and micro-climate details.
+
+### 8. 🌐 Dual Theme & Bilingual Accessibility
 - **Dual Display Themes**: 1-click toggle between **White / Nature Green** (light mode) and **Cyber-Agri Forest** (dark mode), calibrated for outdoor sunlight and night visibility.
 - **Bilingual Interface**: 1-click toggle between **English** and **Tamil (தமிழ்)** across all 82 routes.
 - **Emergency Helpline Bar**: Direct one-tap dials for Kisan Call Centre (`1800-180-1551`) and Veterinary Animal Emergency (`1962`).

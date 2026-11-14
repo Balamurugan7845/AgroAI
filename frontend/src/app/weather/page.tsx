@@ -146,15 +146,18 @@ export default function WeatherPage() {
         {/* Page Header & Location Tracking Controls */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{t.weather}</h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-1">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-1.5 shadow-2xs">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                WeatherAPI Real-Time
+                <span>IMD & WeatherAPI Live Agromet</span>
+              </span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                Freshness: Real-time (6h sync)
               </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Precision agrometeorological tracking via WeatherAPI, FAO-56 Penman-Monteith Evapotranspiration ($ET_0$), and agronomic alerts.
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-3xl">
+              Precision agrometeorological tracking via India Meteorological Department (IMD) bulletins, WeatherAPI surface telemetry, FAO-56 Penman-Monteith Evapotranspiration ($ET_0$), and district advisory alerts.
             </p>
           </div>
 

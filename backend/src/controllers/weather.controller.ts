@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { prisma } from '../config/db';
 import { config } from '../config/env';
 import { AuthRequest } from '../middleware/auth';
+import { WeatherProviderService } from '../services/weather-provider.service';
 
 // 38 Verified Tamil Nadu Agricultural District Coordinates
 export const TN_DISTRICT_COORDS: Record<string, { lat: number; lon: number; name: string }> = {
@@ -334,5 +335,20 @@ export class WeatherController {
       longitude: TN_DISTRICT_COORDS[k].lon,
     }));
     res.json(list);
+  }
+
+  /**
+   * GET /api/v1/weather/imd-agromet
+   * Returns verified IMD 5-day agromet forecast, advisories and rainfall probabilities
+   */
+  static async getImdAgrometWeather(req: Request, res: Response) {
+    try {
+      const district = (req.query.district as string) || 'Thanjavur';
+      const data = await WeatherProviderService.getDistrictAgrometWeather(district);
+      res.json(data);
+    } catch (err: any) {
+      console.error('[WeatherController] IMD Agromet retrieval error:', err);
+      res.status(500).json({ error: err.message || 'Failed to retrieve IMD agromet weather' });
+    }
   }
 }

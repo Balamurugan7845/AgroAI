@@ -20,6 +20,7 @@ import {
   Lock,
   BrainCircuit,
   BotMessageSquare,
+  SlidersHorizontal,
 } from "lucide-react";
 
 interface AdminDashboardData {
@@ -159,6 +160,37 @@ export default function AdminDashboardPage() {
             <span className="text-sm font-bold text-emerald-600 mt-1 block">Active (Edge-TTS + RAG)</span>
             <span className="text-[11px] text-slate-400 block mt-1">Tamil & English neural voice</span>
           </div>
+        </div>
+
+        {/* Page Limits & Screen Alignment Quick Action Card */}
+        <div className="p-4 sm:p-5 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-emerald-950/40 via-[var(--surface)] to-[var(--surface)] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-[#168653] dark:text-[#00F5A0] flex items-center justify-center font-bold shrink-0">
+              <SlidersHorizontal className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                  Page Limits &amp; Responsive Screen Alignment Manager
+                </h3>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-[#168653] dark:text-[#00F5A0] font-black uppercase">
+                  Speed Optimization
+                </span>
+              </div>
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                Set per-page record limits and horizontal column grids across Mobile, Tablet, Laptop, and Desktop for lightning-fast pagination.
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/admin/settings#density-settings"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#168653] hover:bg-[#123B2A] text-white text-xs font-bold shadow-xs transition-all shrink-0 cursor-pointer active:scale-95"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>Configure Page Limits</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
 
         {/* Audited Actions Table */}

@@ -6,6 +6,14 @@ export const datasetsRouter = Router();
 
 datasetsRouter.use(authenticateToken);
 
+// Official Agricultural Data Sources & Live Sync Endpoints (must precede /:id)
+datasetsRouter.get('/sources/registry', DatasetsController.listDataSources);
+datasetsRouter.get('/sources/sync-logs', DatasetsController.getSyncLogs);
+datasetsRouter.post('/sources/sync/:code', DatasetsController.triggerProviderSync);
+datasetsRouter.post('/sources/import-file', DatasetsController.importDatasetFile);
+datasetsRouter.post('/sources/preview', DatasetsController.previewDataset);
+datasetsRouter.post('/sources/error-report', DatasetsController.downloadErrorReport);
+
 // Agronomic Dataset Ingestion & MLOps Dataset Endpoints
 datasetsRouter.get('/', DatasetsController.listDatasets);
 datasetsRouter.get('/:id', DatasetsController.getDatasetById);

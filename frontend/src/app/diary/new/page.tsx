@@ -195,245 +195,251 @@ export default function NewDiaryEntryPage() {
         )}
 
         {/* Form Card */}
-        <form onSubmit={handleSubmit} className="p-6 sm:p-8 rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-sm space-y-6">
-          {/* Section 1: Basic Classification */}
-          <div>
-            <h2 className="text-sm font-bold text-[var(--text-primary)] mb-3 flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#168653] dark:text-[#00F5A0]" />
-              {isTamil ? "1. தேதி & செயல்பாட்டு வகை" : "1. Date & Category"}
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-md space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+            {/* Left Column: Basic Classification & Details */}
+            <div className="space-y-6">
+              {/* Section 1: Basic Classification */}
               <div>
-                <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5">
-                  {isTamil ? "செயல்பாட்டு தேதி *" : "Activity Date *"}
-                </label>
-                <input
-                  type="date"
-                  required
-                  value={formDate}
-                  onChange={(e) => setFormDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
-                />
-              </div>
+                <h2 className="text-sm font-bold text-[var(--text-primary)] mb-3 flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-[#168653] dark:text-[#00F5A0]" />
+                  {isTamil ? "1. தேதி & செயல்பாட்டு வகை" : "1. Date & Category"}
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5">
+                      {isTamil ? "செயல்பாட்டு தேதி *" : "Activity Date *"}
+                    </label>
+                    <input
+                      type="date"
+                      required
+                      value={formDate}
+                      onChange={(e) => setFormDate(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
+                    />
+                  </div>
 
-              <div>
-                <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5">
-                  {isTamil ? "பண்ணை தேர்வு" : "Target Farm"}
-                </label>
-                <select
-                  value={formFarmId}
-                  onChange={(e) => setFormFarmId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
-                >
-                  {farms.map((farm) => (
-                    <option key={farm.id} value={farm.id}>
-                      {farm.name} {farm.district ? `(${farm.district})` : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Category Select Pills */}
-            <div className="mt-4">
-              <label className="block text-xs font-bold text-[var(--text-secondary)] mb-2">
-                {isTamil ? "செயல்பாட்டின் வகை *" : "Operation Category *"}
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {CATEGORIES.map((cat) => {
-                  const Icon = cat.icon;
-                  const isSelected = formCategory === cat.id;
-                  return (
-                    <button
-                      type="button"
-                      key={cat.id}
-                      onClick={() => setFormCategory(cat.id)}
-                      className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition-all cursor-pointer ${
-                        isSelected
-                          ? "bg-[#168653] text-white border-[#168653] shadow-md font-bold"
-                          : "bg-[var(--surface-muted)] text-[var(--text-primary)] border-[var(--border)] hover:border-[#168653]/50"
-                      }`}
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5">
+                      {isTamil ? "பண்ணை தேர்வு" : "Target Farm"}
+                    </label>
+                    <select
+                      value={formFarmId}
+                      onChange={(e) => setFormFarmId(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
                     >
-                      <Icon className={`w-4 h-4 shrink-0 ${isSelected ? "text-white" : "text-[#168653] dark:text-[#00F5A0]"}`} />
-                      <div className="min-w-0">
-                        <p className="text-xs truncate">{isTamil ? cat.label_ta : cat.label_en}</p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
+                      {farms.map((farm) => (
+                        <option key={farm.id} value={farm.id}>
+                          {farm.name} {farm.district ? `(${farm.district})` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
 
-          <div className="h-px bg-[var(--border)]" />
-
-          {/* Section 2: Activity Details */}
-          <div>
-            <h2 className="text-sm font-bold text-[var(--text-primary)] mb-3 flex items-center gap-2">
-              <FileText className="w-4 h-4 text-[#168653] dark:text-[#00F5A0]" />
-              {isTamil ? "2. பயிர் & செயல்பாட்டு விவரங்கள்" : "2. Crop & Operation Details"}
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5">
-                  {isTamil ? "செயல்பாட்டு தலைப்பு * (எ.கா: சொட்டு நீர் பாசனம்)" : "Activity Title * (e.g. Drip Irrigation for Plot A)"}
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder={isTamil ? "எ.கா: யூரியா உரம் இடுதல் - 2வது சுற்று" : "e.g. Secondary Urea Top Dressing"}
-                  value={formTitle}
-                  onChange={(e) => setFormTitle(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5">
-                  {isTamil ? "பயிர் பெயர் & ரகம்" : "Crop Name & Variety"}
-                </label>
-                <input
-                  type="text"
-                  placeholder={isTamil ? "எ.கா: நெல் (கோ-51), பருத்தி" : "e.g. Paddy (CO-51), Cotton"}
-                  value={formCrop}
-                  onChange={(e) => setFormCrop(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="h-px bg-[var(--border)]" />
-
-          {/* Section 3: Labour & Expenditure Metrics */}
-          <div>
-            <h2 className="text-sm font-bold text-[var(--text-primary)] mb-3 flex items-center gap-2">
-              <IndianRupee className="w-4 h-4 text-[#168653] dark:text-[#00F5A0]" />
-              {isTamil ? "3. வேலை நேரம் & செலவுகள்" : "3. Hours & Expenses"}
-            </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5 flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-[#168653]" />
-                  {isTamil ? "நேரம் (மணி)" : "Hours Spent"}
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.5"
-                  value={formHours}
-                  onChange={(e) => setFormHours(parseFloat(e.target.value) || 0)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
-                />
+                {/* Category Select Pills */}
+                <div className="mt-4">
+                  <label className="block text-xs font-bold text-[var(--text-secondary)] mb-2">
+                    {isTamil ? "செயல்பாட்டின் வகை *" : "Operation Category *"}
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {CATEGORIES.map((cat) => {
+                      const Icon = cat.icon;
+                      const isSelected = formCategory === cat.id;
+                      return (
+                        <button
+                          type="button"
+                          key={cat.id}
+                          onClick={() => setFormCategory(cat.id)}
+                          className={`p-2 sm:p-2.5 rounded-xl border text-left flex items-center gap-2 transition-all cursor-pointer ${
+                            isSelected
+                              ? "bg-[#168653] text-white border-[#168653] shadow-md font-bold"
+                              : "bg-[var(--surface-muted)] text-[var(--text-primary)] border-[var(--border)] hover:border-[#168653]/50"
+                          }`}
+                        >
+                          <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? "text-white" : "text-[#168653] dark:text-[#00F5A0]"}`} />
+                          <div className="min-w-0">
+                            <p className="text-xs truncate font-medium">{isTamil ? cat.label_ta : cat.label_en}</p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5 flex items-center gap-1">
-                  <Users className="w-3.5 h-3.5 text-[#168653]" />
-                  {isTamil ? "ஆட்கள் எண்ணிக்கை" : "Labour Count"}
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  value={formLaborCount}
-                  onChange={(e) => setFormLaborCount(parseInt(e.target.value, 10) || 0)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
-                />
-              </div>
+              <div className="h-px bg-[var(--border)]" />
 
+              {/* Section 2: Activity Details */}
               <div>
-                <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5 flex items-center gap-1">
-                  <IndianRupee className="w-3.5 h-3.5 text-[#168653]" />
-                  {isTamil ? "கூலி செலவு (₹)" : "Labour Cost (₹)"}
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  value={formLaborCost}
-                  onChange={(e) => setFormLaborCost(parseFloat(e.target.value) || 0)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
-                />
-              </div>
+                <h2 className="text-sm font-bold text-[var(--text-primary)] mb-3 flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-[#168653] dark:text-[#00F5A0]" />
+                  {isTamil ? "2. பயிர் & செயல்பாட்டு விவரங்கள்" : "2. Crop & Operation Details"}
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5">
+                      {isTamil ? "செயல்பாட்டு தலைப்பு *" : "Activity Title *"}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder={isTamil ? "எ.கா: யூரியா உரம் இடுதல்" : "e.g. Urea Top Dressing"}
+                      value={formTitle}
+                      onChange={(e) => setFormTitle(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
+                    />
+                  </div>
 
-              <div>
-                <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5 flex items-center gap-1">
-                  <IndianRupee className="w-3.5 h-3.5 text-[#168653]" />
-                  {isTamil ? "உள்ளீட்டு செலவு (₹)" : "Inputs Cost (₹)"}
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  value={formInputsCost}
-                  onChange={(e) => setFormInputsCost(parseFloat(e.target.value) || 0)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="h-px bg-[var(--border)]" />
-
-          {/* Section 4: Weather & Notes */}
-          <div>
-            <h2 className="text-sm font-bold text-[var(--text-primary)] mb-3 flex items-center gap-2">
-              <CloudSun className="w-4 h-4 text-[#168653] dark:text-[#00F5A0]" />
-              {isTamil ? "4. வானிலை & களக் குறிப்புகள்" : "4. Weather & Field Notes"}
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-              <div>
-                <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5">
-                  {isTamil ? "வானிலை நிலை" : "Weather Condition"}
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. Sunny 32°C, Light rain, Humid"
-                  value={formWeather}
-                  onChange={(e) => setFormWeather(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5 flex items-center gap-1">
-                  <Tag className="w-3.5 h-3.5 text-[#168653]" />
-                  {isTamil ? "குறிச்சொற்கள் (காற்புள்ளியால் பிரிக்கவும்)" : "Tags (comma-separated)"}
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. drip, neem-oil, organic"
-                  value={formTags}
-                  onChange={(e) => setFormTags(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
-                />
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5">
+                      {isTamil ? "பயிர் பெயர் & ரகம்" : "Crop Name & Variety"}
+                    </label>
+                    <input
+                      type="text"
+                      placeholder={isTamil ? "எ.கா: நெல் (கோ-51)" : "e.g. Paddy (CO-51)"}
+                      value={formCrop}
+                      onChange={(e) => setFormCrop(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5">
-                {isTamil ? "களக் குறிப்புகள் & அவதானிப்புகள்" : "Field Notes & Observations"}
-              </label>
-              <textarea
-                rows={4}
-                placeholder={isTamil ? "பயிரின் வளர்ச்சி நிலை, பூச்சி தாக்குதல் அறிகுறிகள், அல்லது பிற அவதானிப்புகள்..." : "Crop growth observations, pest spotting, soil moisture levels, fertilizer reaction..."}
-                value={formNotes}
-                onChange={(e) => setFormNotes(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40 resize-none"
-              />
+            {/* Right Column: Hours, Expenses & Weather Notes */}
+            <div className="space-y-6">
+              {/* Section 3: Labour & Expenditure Metrics */}
+              <div>
+                <h2 className="text-sm font-bold text-[var(--text-primary)] mb-3 flex items-center gap-2">
+                  <IndianRupee className="w-4 h-4 text-[#168653] dark:text-[#00F5A0]" />
+                  {isTamil ? "3. வேலை நேரம் & செலவுகள்" : "3. Hours & Expenses"}
+                </h2>
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5 flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5 text-[#168653]" />
+                      {isTamil ? "நேரம் (மணி)" : "Hours Spent"}
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.5"
+                      value={formHours}
+                      onChange={(e) => setFormHours(parseFloat(e.target.value) || 0)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5 flex items-center gap-1">
+                      <Users className="w-3.5 h-3.5 text-[#168653]" />
+                      {isTamil ? "ஆட்கள் எண்ணிக்கை" : "Labour Count"}
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={formLaborCount}
+                      onChange={(e) => setFormLaborCount(parseInt(e.target.value, 10) || 0)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5 flex items-center gap-1">
+                      <IndianRupee className="w-3.5 h-3.5 text-[#168653]" />
+                      {isTamil ? "கூலி செலவு (₹)" : "Labour Cost (₹)"}
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={formLaborCost}
+                      onChange={(e) => setFormLaborCost(parseFloat(e.target.value) || 0)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5 flex items-center gap-1">
+                      <IndianRupee className="w-3.5 h-3.5 text-[#168653]" />
+                      {isTamil ? "உள்ளீட்டு செலவு (₹)" : "Inputs Cost (₹)"}
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={formInputsCost}
+                      onChange={(e) => setFormInputsCost(parseFloat(e.target.value) || 0)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="h-px bg-[var(--border)]" />
+
+              {/* Section 4: Weather & Notes */}
+              <div>
+                <h2 className="text-sm font-bold text-[var(--text-primary)] mb-3 flex items-center gap-2">
+                  <CloudSun className="w-4 h-4 text-[#168653] dark:text-[#00F5A0]" />
+                  {isTamil ? "4. வானிலை & களக் குறிப்புகள்" : "4. Weather & Field Notes"}
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-3">
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5">
+                      {isTamil ? "வானிலை நிலை" : "Weather Condition"}
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Sunny 32°C, Light rain"
+                      value={formWeather}
+                      onChange={(e) => setFormWeather(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5 flex items-center gap-1">
+                      <Tag className="w-3.5 h-3.5 text-[#168653]" />
+                      {isTamil ? "குறிச்சொற்கள்" : "Tags"}
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. drip, neem-oil, organic"
+                      value={formTags}
+                      onChange={(e) => setFormTags(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[var(--text-secondary)] mb-1.5">
+                    {isTamil ? "களக் குறிப்புகள் & அவதானிப்புகள்" : "Field Notes & Observations"}
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder={isTamil ? "பயிரின் வளர்ச்சி நிலை, பூச்சி தாக்குதல் அறிகுறிகள்..." : "Crop growth observations, soil moisture, fertilizer reaction..."}
+                    value={formNotes}
+                    onChange={(e) => setFormNotes(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl bg-[var(--surface-muted)] text-[var(--text-primary)] text-xs border border-[var(--border)] focus:outline-none focus:ring-2 focus:ring-[#00F5A0]/40 resize-none"
+                  />
+                </div>
+              </div>
             </div>
           </div>
 
           {/* Form Actions (Sticky Bottom Bar) */}
-          <div className="sticky bottom-0 -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 p-4 sm:p-5 bg-[var(--surface)]/95 backdrop-blur-md border-t border-[var(--border)] rounded-b-3xl flex items-center justify-end gap-3 z-10 shadow-lg">
+          <div className="pt-4 border-t border-[var(--border)] flex items-center justify-between sm:justify-end gap-3 z-20">
             <Link
               href="/diary"
-              className="px-5 py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer"
+              className="px-4 sm:px-5 py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] transition-colors cursor-pointer text-center"
             >
               {isTamil ? "ரத்து செய்" : "Cancel"}
             </Link>
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-2.5 rounded-xl bg-[#168653] hover:bg-[#123B2A] text-white font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-5 sm:px-6 py-2.5 rounded-xl bg-[#168653] hover:bg-[#123B2A] text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 active:scale-95"
             >
               <Save className="w-4 h-4" />
               <span>{submitting ? (isTamil ? "சேமிக்கப்படுகிறது..." : "Saving...") : (isTamil ? "பதிவை சேமி" : "Save Activity Log")}</span>

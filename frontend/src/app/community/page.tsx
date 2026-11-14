@@ -1,8 +1,15 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { useAuth } from "@/lib/auth-context";
+import {
+  getPageDensityConfig,
+  getEffectivePageLimit,
+  ScreenDensityConfig,
+  MANAGED_PAGES
+} from "@/lib/page-density";
 import {
   Users,
   MessageSquare,
@@ -17,7 +24,10 @@ import {
   Sprout,
   Send,
   HelpCircle,
-  Stethoscope
+  Stethoscope,
+  Settings2,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 interface CommunityPost {
@@ -90,7 +100,43 @@ const INITIAL_POSTS: CommunityPost[] = [
 ];
 
 export default function CommunityPage() {
+  const { user } = useAuth();
+  const userRoleLower = (user?.role || "").toLowerCase().replace(/[\s-]/g, "_");
+  const isAdmin = Boolean(user && ["super_admin", "superadmin", "admin"].includes(userRoleLower));
+  const isStaff = Boolean(user && ["super_admin", "superadmin", "admin", "expert", "content_manager", "support_staff"].includes(userRoleLower));
+
   const [posts, setPosts] = useState<CommunityPost[]>(INITIAL_POSTS);
+
+  // Responsive Density & Page Limits State
+  const [densityConfig, setDensityConfig] = useState<ScreenDensityConfig>(MANAGED_PAGES.community.defaultConfig);
+  const [screenWidth, setScreenWidth] = useState(1280);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [adminLimitOverride, setAdminLimitOverride] = useState<number | null>(null);
+  const postsSectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const cfg = getPageDensityConfig("community");
+    setDensityConfig(cfg);
+
+    if (typeof window !== "undefined") {
+      setScreenWidth(window.innerWidth);
+      const handleResize = () => setScreenWidth(window.innerWidth);
+      const handleDensityChange = (e: any) => {
+        if (!e.detail?.pageId || e.detail.pageId === "community") {
+          const updated = getPageDensityConfig("community");
+          setDensityConfig(updated);
+        }
+      };
+      window.addEventListener("resize", handleResize);
+      window.addEventListener("agroai_density_changed", handleDensityChange);
+      return () => {
+        window.removeEventListener("resize", handleResize);
+        window.removeEventListener("agroai_density_changed", handleDensityChange);
+      };
+    }
+  }, []);
+
+  const effectiveLimit = adminLimitOverride || getEffectivePageLimit(densityConfig, "list", screenWidth);
 
   useEffect(() => {
     try {
@@ -169,6 +215,14 @@ export default function CommunityPage() {
     return matchesCategory && matchesSearch;
   });
 
+  const totalPages = Math.ceil(filteredPosts.length / effectiveLimit) || 1;
+  const startIndex = (currentPage - 1) * effectiveLimit;
+  const paginatedPosts = filteredPosts.slice(startIndex, startIndex + effectiveLimit);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, searchQuery, effectiveLimit]);
+
   return (
     <DashboardLayout>
       <div className="space-y-6 pb-16">
@@ -186,53 +240,91 @@ export default function CommunityPage() {
               Ask questions, exchange field practices, discover local harvest tips, and get advice verified by TNAU agricultural scientists.
             </p>
           </div>
-          <Link
-            href="/community/new"
-            className="px-4 py-2.5 rounded-xl bg-[#168653] hover:bg-[#123B2A] text-white font-bold text-xs shadow-xs flex items-center gap-2 transition-all cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Ask a Question</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            {(isAdmin || isStaff) && (
+              <Link
+                href="/admin/settings#density-settings"
+                className="px-3 py-2 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 font-bold text-xs shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
+                title="Configure page limits and responsive layout in Admin Settings"
+              >
+                <Settings2 className="w-4 h-4" />
+                <span className="hidden sm:inline">Admin Density</span>
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowNewPostModal(true)}
+              className="px-4 py-2.5 rounded-xl bg-[#168653] hover:bg-[#123B2A] text-white font-bold text-xs shadow-xs flex items-center gap-2 transition-all cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Ask a Question</span>
+            </button>
+          </div>
         </div>
 
         {/* Filter and Search Bar */}
-        <div className="flex flex-col sm:flex-row items-center gap-3">
-          <div className="relative flex-1 w-full">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search community discussions, crops, diseases, or districts..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]"
-            />
+        <div className="space-y-3">
+          <div className="flex flex-col sm:flex-row items-center gap-3">
+            <div className="relative flex-1 w-full">
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search community discussions, crops, diseases, or districts..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]"
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto no-scrollbar pb-1 sm:pb-0">
+              {categories.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => setSelectedCategory(c)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                    selectedCategory === c
+                      ? "bg-[#168653] text-white shadow-xs"
+                      : "bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {c === "all" ? "All Topics" : c}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto no-scrollbar pb-1 sm:pb-0">
-            {categories.map((c) => (
-              <button
-                key={c}
-                onClick={() => setSelectedCategory(c)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                  selectedCategory === c
-                    ? "bg-[#168653] text-white shadow-xs"
-                    : "bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                {c === "all" ? "All Topics" : c}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center justify-between text-xs text-[var(--text-secondary)] px-1">
+            <span>
+              Showing {filteredPosts.length === 0 ? 0 : startIndex + 1} - {Math.min(startIndex + effectiveLimit, filteredPosts.length)} of {filteredPosts.length} discussions
+            </span>
+
+            {(isAdmin || isStaff) && (
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">Admin Page Limit:</span>
+                <select
+                  value={adminLimitOverride || effectiveLimit}
+                  onChange={(e) => setAdminLimitOverride(Number(e.target.value))}
+                  className="px-2 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
+                >
+                  {[3, 5, 8, 10, 15, 20].map((lim) => (
+                    <option key={lim} value={lim}>
+                      {lim} / page
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Posts Feed */}
-        <div className="space-y-4">
+        <div ref={postsSectionRef} className="space-y-4">
           {filteredPosts.length === 0 ? (
             <div className="p-12 text-center rounded-2xl bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--text-secondary)]">
               No discussions found matching your search. Be the first to start a conversation!
             </div>
           ) : (
-            filteredPosts.map((post) => (
+            paginatedPosts.map((post) => (
               <div
                 key={post.id}
                 className="p-5 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs hover:border-[#168653]/50 transition-all space-y-3"
@@ -303,6 +395,63 @@ export default function CommunityPage() {
             ))
           )}
         </div>
+
+        {/* Pagination Controls */}
+        {totalPages > 1 && (
+          <div className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+            <span className="text-[var(--text-secondary)] font-medium">
+              Page {currentPage} of {totalPages} &bull; {filteredPosts.length} Total Topics
+            </span>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentPage((p) => Math.max(p - 1, 1));
+                  postsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                disabled={currentPage === 1}
+                className="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[#168653] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer font-semibold"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span>Previous</span>
+              </button>
+
+              <div className="flex items-center gap-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pg) => (
+                  <button
+                    key={pg}
+                    type="button"
+                    onClick={() => {
+                      setCurrentPage(pg);
+                      postsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                    className={`w-7 h-7 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      currentPage === pg
+                        ? "bg-[#168653] text-white shadow-xs"
+                        : "bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {pg}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentPage((p) => Math.min(p + 1, totalPages));
+                  postsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                disabled={currentPage === totalPages}
+                className="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[#168653] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer font-semibold"
+              >
+                <span>Next</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* New Question Modal */}
         {showNewPostModal && (

@@ -1,78 +1,125 @@
 # AgroAI Deployment & Operations Manual
 
-AgroAI can be deployed using either **Docker Compose** (recommended for production) or **Local Node.js & Python environments** (for developers).
+AgroAI can be deployed using either **Docker Compose** (recommended for production containerization) or **Local Node.js & pnpm workspaces** (for development).
 
 ---
 
-## Method 1: Docker Compose (Full Stack with PostgreSQL)
+## Method 1: Docker Compose (Full Stack Containerized)
 
-1. Ensure Docker and Docker Compose are installed and running.
+1. Ensure Docker Desktop is installed and running.
 2. Clone the repository and navigate to the project root:
    ```bash
-   cd "c:\Users\Balamurugan\Desktop\Agro AI"
+   git clone https://github.com/Balamurugan7845/AgroAI.git
+   cd AgroAI
    ```
-3. Start all services in detached mode:
+3. Launch all containers in detached mode:
    ```bash
-   docker compose up -d --build
+   docker compose up --build -d
    ```
-4. Access the applications:
-   - **Frontend**: `http://localhost:3000`
-   - **Backend API**: `http://localhost:8000`
-   - **OpenAPI Documentation**: `http://localhost:8000/docs`
-   - **PostgreSQL**: `localhost:5432` (`agroai_user` / `agroai_password`)
+4. Access active endpoints:
+   - **Frontend Web App**: `http://localhost:3000`
+   - **Backend REST API**: `http://localhost:5000/api/v1`
+   - **Liveness Health Check**: `http://localhost:5000/health/live`
+   - **Readiness Health Check**: `http://localhost:5000/health/ready`
+   - **Database (PostgreSQL 16)**: `localhost:5432` (`agroai_db`)
+
+To monitor logs:
+```bash
+docker compose logs -f
+```
+
+To stop containers:
+```bash
+docker compose down
+```
 
 ---
 
-## Method 2: Local Developer Run (Without Docker)
+## Method 2: Local Developer Run (pnpm Workspaces)
 
-### Backend (FastAPI + Python 3.11+)
+### 1. Prerequisites
+- **Node.js**: v20+ LTS
+- **pnpm**: v10+ (`npm install -g pnpm`)
+- **PostgreSQL Database**: Supabase instance or local PostgreSQL 16
 
-1. Navigate to `backend/`:
-   ```bash
-   cd backend
-   ```
-2. Activate the virtual environment:
-   - Windows PowerShell:
-     ```powershell
-     .\.venv\Scripts\Activate.ps1
-     ```
-   - Linux/macOS:
-     ```bash
-     source .venv/bin/activate
-     ```
-3. Run database migrations or launch the application:
-   ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-   ```
-   *Note: On first startup, the database tables and verified crops are automatically initialized.*
+### 2. Environment Configuration
+Copy the template files:
+```bash
+# Backend
+cp backend/.env.example backend/.env
 
-4. Run the automated test suite:
-   ```bash
-   pytest app/tests -v
-   ```
+# Frontend
+cp frontend/.env.example frontend/.env.local
+```
 
-### Frontend (Next.js 15 + React 19)
+Ensure `DATABASE_URL` and `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` are populated in `backend/.env`.
 
-1. Open a new terminal and navigate to `frontend/`:
-   ```bash
-   cd frontend
-   ```
-2. Run development dev server:
-   ```bash
-   npm run dev
-   ```
-   *Frontend starts at `http://localhost:3000`.*
+### 3. Install Monorepo Dependencies
+```bash
+pnpm install
+```
 
-3. Run production build validation:
-   ```bash
-   npm run build
-   ```
+### 4. Database Schema Sync & Health Check
+```bash
+# Generate Prisma Client
+pnpm --filter @agroai/api run prisma:generate
+
+# Push schema and composite indexes to PostgreSQL
+pnpm --filter @agroai/api run prisma:push
+
+# Verify database connection and row integrity
+pnpm --filter @agroai/api run db:check
+```
+
+### 5. Launch Development Servers
+```bash
+# Starts both Frontend (:3000) and Backend (:5000) concurrently
+pnpm dev
+```
+
+### 6. Automated Testing
+```bash
+# Run unit, integration, ML, and security test suites
+pnpm test
+```
 
 ---
 
-## Default Demo Credentials
+## Production Build & Process Management
 
-For immediate exploration, a pre-seeded farmer account is ready out of the box:
-- **Email**: `farmer@agroai.org`
-- **Password**: `farmer123`
-*(A "One-Click Demo Login" button is also provided on the login page)*
+### Production Build
+```bash
+# Build frontend and backend
+pnpm build
+```
+
+### Starting Production Services via PM2 or Node
+```bash
+# Backend
+cd backend
+pnpm start
+
+# Frontend
+cd frontend
+pnpm start
+```
+
+---
+
+## Environment Variables Reference
+
+| Variable | Description | Target Environment |
+| :--- | :--- | :--- |
+| `NODE_ENV` | `development` / `production` | Backend & Frontend |
+| `PORT` | API Server port (Default: `5000`) | Backend |
+| `DATABASE_URL` | PostgreSQL connection pool URI with SSL | Backend |
+| `DIRECT_URL` | Direct PostgreSQL migration URI | Backend |
+| `SUPABASE_URL` | Supabase project endpoint | Backend & Frontend |
+| `SUPABASE_ANON_KEY` | Public client token for Supabase client | Frontend |
+| `SUPABASE_SERVICE_ROLE_KEY`| Administrative secret for server verification | Backend |
+| `JWT_SECRET` | Secret key for signing and verifying user JWTs | Backend |
+| `REDIS_URL` | Redis cache & rate-limiting instance URL | Backend |
+| `CORS_ORIGIN` | Allowed web origins (e.g. `http://localhost:3000`) | Backend |
+| `SMTP_HOST` / `SMTP_PORT` | Transactional email provider for officer escalation | Backend |
+| `SMTP_USER` / `SMTP_PASS` | SMTP authentication credentials | Backend |
+| `GEMINI_API_KEY` | Optional Google Gemini API key for Voice AI | Backend |

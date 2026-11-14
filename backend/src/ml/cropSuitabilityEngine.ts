@@ -225,6 +225,48 @@ export class CropSuitabilityEngine {
   static async predict(input: CropRecommendationInput): Promise<CropRecommendationResult> {
     const districtKey = (input.district || 'thanjavur').toLowerCase().replace(/[^a-z]/g, '');
 
+    // Enrich with verified Soil Health Card & IMD Weather datasets if inputs are missing or uncalibrated
+    let enrichedPh = input.ph;
+    let enrichedN = input.nitrogen;
+    let enrichedP = input.phosphorus;
+    let enrichedK = input.potassium;
+    let enrichedTemp = input.temperature;
+    let enrichedHumidity = input.humidity;
+    let enrichedRainfall = input.rainfall;
+
+    try {
+      if (!enrichedPh || enrichedPh === 0 || !enrichedN) {
+        const soilDoc = await prisma.soilRecord.findFirst({
+          where: { district: { contains: input.district || 'Thanjavur', mode: 'insensitive' } },
+          orderBy: { createdAt: 'desc' },
+        });
+        if (soilDoc) {
+          enrichedPh = enrichedPh || soilDoc.ph;
+          enrichedN = enrichedN || soilDoc.availableN;
+          enrichedP = enrichedP || soilDoc.availableP;
+          enrichedK = enrichedK || soilDoc.availableK;
+        }
+      }
+
+      if (!enrichedTemp || enrichedTemp === 0) {
+        const imdDoc = await prisma.weatherForecast.findFirst({
+          where: { district: { contains: input.district || 'Thanjavur', mode: 'insensitive' } },
+          orderBy: { forecastDate: 'desc' },
+        });
+        if (imdDoc) {
+          enrichedTemp = enrichedTemp || (imdDoc.tempMinC + imdDoc.tempMaxC) / 2;
+          enrichedHumidity = enrichedHumidity || imdDoc.humidityPercent;
+          enrichedRainfall = enrichedRainfall || imdDoc.rainfallExpectedMm;
+        }
+      }
+    } catch {}
+
+    // Fallbacks if still absent
+    enrichedPh = enrichedPh || 7.0;
+    enrichedTemp = enrichedTemp || 28;
+    enrichedHumidity = enrichedHumidity || 70;
+    enrichedRainfall = enrichedRainfall || 850;
+
     // Attempt to enrich with PostgreSQL Crop catalog if available
     let dbCrops: any[] = [];
     try {
@@ -242,40 +284,40 @@ export class CropSuitabilityEngine {
       const limitingFactors: string[] = [];
 
       // 1. Soil pH Fit (Weight: 25%)
-      if (input.ph >= profile.phMin && input.ph <= profile.phMax) {
-        positiveFactors.push(`Soil pH (${input.ph}) is in the optimal range [${profile.phMin} - ${profile.phMax}]`);
+      if (enrichedPh >= profile.phMin && enrichedPh <= profile.phMax) {
+        positiveFactors.push(`Soil pH (${enrichedPh}) is in the optimal range [${profile.phMin} - ${profile.phMax}]`);
       } else {
-        const phDiff = input.ph < profile.phMin ? profile.phMin - input.ph : input.ph - profile.phMax;
+        const phDiff = enrichedPh < profile.phMin ? profile.phMin - enrichedPh : enrichedPh - profile.phMax;
         const penalty = Math.min(30, phDiff * 15);
         score -= penalty;
-        limitingFactors.push(`Soil pH (${input.ph}) deviates from optimal range [${profile.phMin} - ${profile.phMax}]`);
+        limitingFactors.push(`Soil pH (${enrichedPh}) deviates from optimal range [${profile.phMin} - ${profile.phMax}]`);
       }
 
       // 2. Temperature Fit (Weight: 20%)
-      if (input.temperature >= profile.tempMin && input.temperature <= profile.tempMax) {
-        positiveFactors.push(`Temperature (${input.temperature}°C) ideal for vegetative and reproductive stages`);
+      if (enrichedTemp >= profile.tempMin && enrichedTemp <= profile.tempMax) {
+        positiveFactors.push(`Temperature (${enrichedTemp}°C) ideal for vegetative and reproductive stages`);
       } else {
-        const tDiff = input.temperature < profile.tempMin ? profile.tempMin - input.temperature : input.temperature - profile.tempMax;
+        const tDiff = enrichedTemp < profile.tempMin ? profile.tempMin - enrichedTemp : enrichedTemp - profile.tempMax;
         const penalty = Math.min(25, tDiff * 3);
         score -= penalty;
-        limitingFactors.push(`Ambient temperature (${input.temperature}°C) outside peak growth bracket`);
+        limitingFactors.push(`Ambient temperature (${enrichedTemp}°C) outside peak growth bracket`);
       }
 
       // 3. Humidity Fit (Weight: 15%)
-      if (input.humidity >= profile.humidityMin && input.humidity <= profile.humidityMax) {
-        positiveFactors.push(`Relative humidity (${input.humidity}%) prevents moisture stress`);
+      if (enrichedHumidity >= profile.humidityMin && enrichedHumidity <= profile.humidityMax) {
+        positiveFactors.push(`Relative humidity (${enrichedHumidity}%) prevents moisture stress`);
       } else {
         score -= 8;
-        limitingFactors.push(`Humidity (${input.humidity}%) sub-optimal`);
+        limitingFactors.push(`Humidity (${enrichedHumidity}%) sub-optimal`);
       }
 
       // 4. Rainfall / Moisture Fit (Weight: 20%)
-      if (input.rainfall >= profile.rainfallMin && input.rainfall <= profile.rainfallMax) {
-        positiveFactors.push(`Precipitation (${input.rainfall} mm) satisfies seasonal crop water demand`);
-      } else if (input.rainfall < profile.rainfallMin) {
-        const deficit = (profile.rainfallMin - input.rainfall) / profile.rainfallMin;
+      if (enrichedRainfall >= profile.rainfallMin && enrichedRainfall <= profile.rainfallMax) {
+        positiveFactors.push(`Precipitation (${enrichedRainfall} mm) satisfies seasonal crop water demand`);
+      } else if (enrichedRainfall < profile.rainfallMin) {
+        const deficit = (profile.rainfallMin - enrichedRainfall) / profile.rainfallMin;
         score -= Math.min(22, deficit * 20);
-        limitingFactors.push(`Seasonal rainfall (${input.rainfall} mm) lower than crop requirement; supplemental irrigation required`);
+        limitingFactors.push(`Seasonal rainfall (${enrichedRainfall} mm) lower than crop requirement; supplemental irrigation required`);
       } else {
         score -= 6;
         limitingFactors.push(`Excessive rainfall (${input.rainfall} mm) requires adequate furrow drainage`);

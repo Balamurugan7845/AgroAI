@@ -182,34 +182,34 @@ export default function DashboardPage() {
               </p>
             </div>
 
-            {/* Responsive Quick Action Buttons - 2x2 grid on mobile, flex row on tablet/desktop */}
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 shrink-0 w-full lg:w-auto pt-1 sm:pt-0">
+            {/* Responsive Quick Action Buttons - Compact 2x2 grid on mobile, flex row on tablet/desktop */}
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2.5 shrink-0 w-full lg:w-auto pt-1 sm:pt-0">
               <Link
                 href="/decision-center"
-                className="w-full sm:w-auto px-3 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-[#FFB703] to-[#F59E0B] text-slate-950 shadow-md shadow-[#FFB703]/25 hover:brightness-105 flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer text-center"
+                className="w-full sm:w-auto px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold rounded-xl bg-gradient-to-r from-[#FFB703] to-[#F59E0B] text-slate-950 shadow-md shadow-[#FFB703]/25 hover:brightness-105 flex items-center justify-center gap-1 sm:gap-1.5 transition-all active:scale-95 cursor-pointer text-center"
               >
-                <BrainCircuit className="w-4 h-4 text-slate-950 shrink-0" />
+                <BrainCircuit className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-950 shrink-0" />
                 <span>Decision Center</span>
               </Link>
               <Link
                 href="/disease-detection"
-                className="w-full sm:w-auto px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 dark:text-[#00F5A0] border border-emerald-400/40 dark:border-[#00F5A0]/40 backdrop-blur-sm shadow-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer text-center"
+                className="w-full sm:w-auto px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 dark:text-[#00F5A0] border border-emerald-400/40 dark:border-[#00F5A0]/40 backdrop-blur-sm shadow-xs flex items-center justify-center gap-1 sm:gap-1.5 transition-all active:scale-95 cursor-pointer text-center"
               >
-                <Activity className="w-4 h-4 text-emerald-300 dark:text-[#00F5A0] shrink-0" />
+                <Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-300 dark:text-[#00F5A0] shrink-0" />
                 <span>Leaf Scan</span>
               </Link>
               <Link
                 href="/assistant"
-                className="w-full sm:w-auto px-3 py-2 text-xs font-semibold rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 dark:text-[#C084FC] border border-purple-400/40 dark:border-[#A855F7]/40 backdrop-blur-sm shadow-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer text-center"
+                className="w-full sm:w-auto px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 dark:text-[#C084FC] border border-purple-400/40 dark:border-[#A855F7]/40 backdrop-blur-sm shadow-xs flex items-center justify-center gap-1 sm:gap-1.5 transition-all active:scale-95 cursor-pointer text-center"
               >
-                <Sparkles className="w-4 h-4 text-purple-300 dark:text-[#C084FC] shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-300 dark:text-[#C084FC] shrink-0" />
                 <span>AI Copilot</span>
               </Link>
               <Link
                 href="/documents"
-                className="w-full sm:w-auto px-3 py-2 text-xs font-semibold rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 dark:text-[#22D3EE] border border-cyan-400/40 dark:border-[#06B6D4]/40 backdrop-blur-sm shadow-xs flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer text-center"
+                className="w-full sm:w-auto px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 dark:text-[#22D3EE] border border-cyan-400/40 dark:border-[#06B6D4]/40 backdrop-blur-sm shadow-xs flex items-center justify-center gap-1 sm:gap-1.5 transition-all active:scale-95 cursor-pointer text-center"
               >
-                <FolderLock className="w-4 h-4 text-cyan-300 dark:text-[#22D3EE] shrink-0" />
+                <FolderLock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-300 dark:text-[#22D3EE] shrink-0" />
                 <span>Vault</span>
               </Link>
             </div>
@@ -217,22 +217,22 @@ export default function DashboardPage() {
         </div>
 
         {/* Live Mandi Rates Ticker Strip with Multi-Color Spot Markers */}
-        <div className="rounded-xl bg-white dark:bg-[#071710]/95 border border-emerald-200/90 dark:border-[#00F5A0]/30 text-slate-800 dark:text-white p-2 sm:p-2.5 px-2.5 sm:px-3.5 flex items-center justify-between overflow-hidden shadow-xs backdrop-blur-md gap-2">
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 pr-2 sm:pr-3 border-r border-slate-200 dark:border-white/10">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-[#00F5A0] animate-pulse" />
-            <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-[#00F5A0]" />
-            <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-[#00F5A0]">
+        <div className="rounded-xl bg-white dark:bg-[#071710]/95 border border-emerald-200/90 dark:border-[#00F5A0]/30 text-slate-800 dark:text-white p-1.5 sm:p-2.5 px-2 sm:px-3.5 flex items-center justify-between overflow-hidden shadow-xs backdrop-blur-md gap-1 sm:gap-2">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 pr-1.5 sm:pr-3 border-r border-slate-200 dark:border-white/10">
+            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 dark:bg-[#00F5A0] animate-pulse" />
+            <TrendingUp className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-600 dark:text-[#00F5A0]" />
+            <span className="text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-[#00F5A0]">
               <span className="hidden sm:inline">AGMARKNET </span>Rates
             </span>
           </div>
 
-          <div className="flex items-center gap-4 sm:gap-8 overflow-x-auto no-scrollbar text-xs px-1 sm:px-3 flex-1 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 overflow-x-auto no-scrollbar scroll-smooth text-xs px-1 sm:px-2 flex-1 min-w-0">
             {mandiPrices.length > 0 ? (
               mandiPrices.map((m, idx) => (
-                <div key={idx} className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0">
-                  <span className="font-semibold text-slate-800 dark:text-white">{m.commodity_name || m.commodity}</span>
-                  <span className="text-[10px] text-slate-500 dark:text-white/60">({m.market_name || m.market || m.district})</span>
-                  <span className="font-mono text-emerald-600 dark:text-[#22D3EE] font-bold">
+                <div key={idx} className="inline-flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-0.5 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/20 text-xs whitespace-nowrap shrink-0">
+                  <span className="font-bold text-slate-800 dark:text-white text-[10px] sm:text-xs">{m.commodity_name || m.commodity}</span>
+                  <span className="text-[9px] sm:text-[10px] text-slate-500 dark:text-emerald-300/80">({m.market_name || m.market || m.district})</span>
+                  <span className="font-mono text-emerald-600 dark:text-[#00F5A0] font-black text-[10px] sm:text-xs">
                     ₹{(m.modal_price || m.modalPricePerQuintal || 0).toLocaleString()}/q
                   </span>
                 </div>
@@ -246,10 +246,10 @@ export default function DashboardPage() {
 
           <Link
             href="/market"
-            className="text-[10px] sm:text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 dark:text-[#00F5A0] dark:hover:underline shrink-0 pl-2 sm:pl-3 border-l border-slate-200 dark:border-white/15 flex items-center gap-1 cursor-pointer"
+            className="text-[9px] sm:text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 dark:text-[#00F5A0] dark:hover:underline shrink-0 pl-1 sm:pl-3 border-l border-slate-200 dark:border-white/15 flex items-center gap-0.5 sm:gap-1 cursor-pointer"
           >
-            <span><span className="hidden sm:inline">All 8 </span>Mandis</span>
-            <ChevronRight className="w-3 h-3" />
+            <span><span className="hidden xs:inline sm:inline">All </span>Mandis</span>
+            <ChevronRight className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" />
           </Link>
         </div>
 

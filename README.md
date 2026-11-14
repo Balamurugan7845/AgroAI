@@ -114,6 +114,37 @@ Preserved **7,093 live production records** across 37 tables while applying targ
 - **White (Light) & Cyber-Agri (Dark) Themes**: High-contrast, WCAG AAA accessible color palettes designed for outdoor sunlight legibility and nighttime eye comfort.
 - **Emergency Helpline Bar**: Direct one-tap dials for the National Kisan Call Centre (`1800-180-1551`) and Veterinary Animal Emergency (`1962`).
 
+### 9. 🔐 Advanced Multi-Factor Authentication (2FA) & Google OAuth
+- **Google Sign-In & Sign-Up**: Production-ready Supabase OAuth integration with verified email linking and automatic onboarding flow.
+- **RFC 6238 TOTP Authenticator 2FA**: Compatible with Google Authenticator, Microsoft Authenticator, and Authy with live QR code generation and Base32 secret enrollment.
+- **Single-Use Backup Recovery Codes**: Generates 10 SHA-256 hashed recovery codes for emergency access when authenticator devices are unavailable.
+- **Device & Active Session Management**: Live monitoring of signed-in browsers, operating systems, and IP addresses with one-click remote session revocation.
+- **Security Audit Logging (`SecurityAuditLog`)**: Chronological audit trail tracking logins, OAuth callbacks, MFA challenges, password resets, and session revocations.
+- **Centralized Secret Management**: 100% of sensitive API keys and credentials centralized into `.env` files with zero exposure in client code.
+
+### 10. 🌿 AI Plant Disease Pathology & Agricultural Officer Email Escalation
+- **Computer Vision Leaf Quality Analysis**: OpenCV-based image preprocessing evaluating sharpness, blur detection, brightness, contrast, and leaf visibility before running model inference.
+- **Pure TypeScript Disease Model**: Instant diagnostics for Paddy Blast, Brown Spot, Sheath Rot, Bacterial Blight, and healthy leaves with scientific TNAU treatments.
+- **Automated Agricultural Officer Email Notification**:
+  - Automatically dispatches real-time transactional alert emails to district agricultural extension officers.
+  - Automatically attaches the uploaded leaf photo, micro-climate weather conditions (temperature, humidity, rainfall), farm plot survey details, and farmer-reported symptoms.
+  - Officer response tracking and in-app farmer follow-up conversation channel.
+
+### 11. 📐 Responsive Density & Screen Alignment Manager
+- **Admin Responsive Layout Controls (`/admin/settings`)**: Granular per-page screen alignment and density configuration across 10 agricultural modules:
+  - Live Mandi Intelligence (`/market`)
+  - Agronomic Crop Species & Seed Library (`/crops`)
+  - Government Schemes & Subsidies (`/schemes`)
+  - Agricultural Datasets (`/admin/datasets`)
+  - Farm Diary & Activity Ledger (`/diary`)
+  - Registered Farms (`/farms`)
+  - Farm Plots & Parcels (`/plots`)
+  - Fertilizer Guidance & Nutrients (`/fertilizer-guidance`)
+  - Algorithmic Directives & Guidance (`/decision-center`)
+  - Farmer Community & Agronomist Forum (`/community`)
+- **Device-Specific Matrix**: Configurable horizontal columns (Mobile 1-2, Tablet 1-3, Laptop 1-4, Desktop 1-5), vertical items-per-page limits, card orientation (vertical/horizontal), and default view modes (grid/list).
+- **Symmetric UI & Collision-Free Keys**: Responsive chart containers with zero empty voids and clean 3-item paginated alternative mandi realizations with collision-free unique keys.
+
 ---
 
 ## 🏗️ Monorepo Architecture
@@ -163,7 +194,8 @@ AgroAI/
 | **Cache & Limiting** | **Redis** (ioredis) with resilient in-memory fallback |
 | **Validation & Schema** | **Zod 3.23** strict schema parsing & environment validation |
 | **Security Headers** | **Helmet 8.0**, Strict CORS Dynamic Allowlist, `X-Request-Id` |
-| **Auth & Storage** | **Supabase Auth (JWT)**, **Supabase S3 Private Storage Buckets** |
+| **Auth & Security** | **Supabase Auth (JWT)**, **Google OAuth 2.0**, **RFC 6238 TOTP 2FA**, **SHA-256 Recovery Codes** |
+| **Storage & Email** | **Supabase S3 Private Storage Buckets**, **Nodemailer / Transactional SMTP** |
 | **Machine Learning** | **100% Pure TypeScript** (In-Process ML Ensemble, Random Forest heuristics, XGBoost rules, OpenCV pathology) |
 | **Package Management** | **pnpm v10+ Workspaces** |
 

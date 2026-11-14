@@ -256,6 +256,7 @@ export const Header: React.FC = () => {
       title: "Administration & Governance",
       items: [
         { name: "Admin Dashboard", href: "/admin/dashboard", icon: ShieldAlert },
+        { name: "Page Limits & Screen Density", href: "/admin/settings", icon: SlidersHorizontal },
         { name: "Website Customization CMS", href: "/admin/cms", icon: Palette },
         { name: "Livestock Schemes & Governance", href: "/admin/livestock", icon: Building2 },
         { name: "Dataset Management (Auto/Manual)", href: "/admin/datasets", icon: Boxes },
@@ -339,7 +340,7 @@ export const Header: React.FC = () => {
           {/* Center: Global Search Trigger Button (Ctrl+K) */}
           <button
             onClick={() => setCommandOpen(true)}
-            className="hidden sm:flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-[var(--surface-muted)]/70 hover:bg-[var(--surface-muted)] border border-[var(--border)] text-xs text-[var(--text-secondary)] transition-all cursor-pointer shadow-2xs max-w-sm w-full mx-4"
+            className="hidden md:flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-[var(--surface-muted)]/70 hover:bg-[var(--surface-muted)] border border-[var(--border)] text-xs text-[var(--text-secondary)] transition-all cursor-pointer shadow-2xs max-w-sm w-full mx-3 lg:mx-4"
           >
             <Search className="w-3.5 h-3.5 text-[#168653] shrink-0" />
             <span className="flex-1 text-left font-medium truncate">Search AgroAI pages, tools, schemes...</span>
@@ -349,13 +350,13 @@ export const Header: React.FC = () => {
           </button>
 
           {/* Right Action Controls */}
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            {/* Mobile Compact Search Trigger */}
+          <div className="flex items-center gap-1 sm:gap-1.5 md:gap-2 shrink-0">
+            {/* Mobile / Tablet Compact Search Trigger */}
             <button
               onClick={() => setCommandOpen(true)}
               aria-label="Search AgroAI"
               title="Search AgroAI"
-              className="sm:hidden p-1.5 rounded-lg border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] transition-colors shrink-0"
+              className="md:hidden p-1.5 rounded-lg border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] transition-colors shrink-0"
             >
               <Search className="w-4 h-4 text-[#168653]" />
             </button>
@@ -441,16 +442,16 @@ export const Header: React.FC = () => {
               </div>
             )}
 
-            {/* Language Switcher - Compact single toggle on mobile, full segmented switch on tablet/desktop */}
+            {/* Language Switcher - Compact single toggle on mobile/small-tablet, segmented switch on desktop */}
             <button
               onClick={() => setLanguage(language === "en" ? "ta" : "en")}
               title={language === "en" ? "தமிழுக்கு மாற்றவும்" : "Switch to English"}
-              className="sm:hidden px-2 py-1 rounded-lg border border-[var(--border)] font-bold text-[11px] text-[#168653] dark:text-[#00F5A0] bg-[var(--surface-muted)] shrink-0 transition-all active:scale-95 cursor-pointer"
+              className="md:hidden px-2 py-1 rounded-lg border border-[var(--border)] font-bold text-[11px] text-[#168653] dark:text-[#00F5A0] bg-[var(--surface-muted)] shrink-0 transition-all active:scale-95 cursor-pointer"
             >
               {language === "en" ? "தமிழ்" : "EN"}
             </button>
 
-            <div className="hidden sm:flex items-center rounded-xl bg-[var(--surface-muted)] p-0.5 border border-[var(--border)] text-xs font-medium shrink-0">
+            <div className="hidden md:flex items-center rounded-xl bg-[var(--surface-muted)] p-0.5 border border-[var(--border)] text-xs font-medium shrink-0">
               <button
                 onClick={() => setLanguage("en")}
                 className={`px-2 py-1 rounded-lg text-[11px] transition-all cursor-pointer ${
@@ -490,7 +491,7 @@ export const Header: React.FC = () => {
 
             {/* User Profile with Dropdown (Authenticated) OR Guest Action Bar */}
             {user ? (
-              <div className="relative" ref={profileDropdownRef}>
+              <div className="relative shrink-0 pr-0.5 sm:pr-0" ref={profileDropdownRef}>
                 <button
                   type="button"
                   onClick={() => setProfileDropdownOpen((prev) => !prev)}
@@ -587,6 +588,14 @@ export const Header: React.FC = () => {
                               Platform Controls
                             </span>
                           </div>
+                          <Link
+                            href="/admin/settings"
+                            onClick={() => setProfileDropdownOpen(false)}
+                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors group"
+                          >
+                            <SlidersHorizontal className="w-4 h-4 text-[#10B981] group-hover:scale-110 transition-transform" />
+                            <span>Page Limits &amp; Alignment</span>
+                          </Link>
                           <Link
                             href="/admin/roles"
                             onClick={() => setProfileDropdownOpen(false)}

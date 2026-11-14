@@ -1,7 +1,7 @@
 # AgroAI Database Schema Design
 
 ## 1. Overview
-The AgroAI data model is implemented using **PostgreSQL** (and compatible with SQLite for local development) with **SQLAlchemy 2.0 ORM**, strict relational integrity, foreign key cascading, timestamps, and indexes.
+The AgroAI data model is implemented on **PostgreSQL 16 (hosted on Supabase)** using **Prisma ORM 5.22.0**, maintaining strict relational integrity, foreign key cascading, timestamps, and optimized single and composite indexes across 37 tables.
 
 ---
 
@@ -18,9 +18,16 @@ Users (1) ─────────────< (N) Farms (1) ─────
   │                            │                                   ├──< ResourceEstimates
   │                            └──< InventoryItems                 └──< HarvestRecords
   │
+  ├── (1)── UserSecuritySettings
+  ├──< (N)─ UserSessions
+  ├──< (N)─ UserRecoveryCodes
+  ├──< (N)─ SecurityAuditLogs
+  │
   ├──< FarmerDocuments (1) ────< (N) DocumentAccessLogs
   │
   ├──< ExpertQueries (1) ──────< (N) ExpertResponses
+  │
+  ├──< DiseaseDetections (1) ──< (N) DiseaseEscalationLogs
   │
   ├──< SavedSchemes >────────── AgriculturalSchemes (1) ─< SchemeApplicationTrackers
   │
@@ -46,6 +53,49 @@ Users (1) ─────────────< (N) Farms (1) ─────
 - `preferred_language` (VARCHAR(10): `en`, `ta`)
 - `is_active` (BOOLEAN DEFAULT TRUE)
 - `created_at`, `updated_at` (TIMESTAMP)
+
+#### `user_security_settings` (`UserSecuritySettings`)
+- `id` (VARCHAR PK)
+- `user_id` (INT UNIQUE FK -> users.id CASCADE)
+- `is_two_factor_enabled` (BOOLEAN DEFAULT FALSE)
+- `totp_secret` (VARCHAR, Encrypted Base32)
+- `totp_verified_at` (TIMESTAMP)
+- `email_otp_enabled` (BOOLEAN DEFAULT FALSE)
+- `last_password_change` (TIMESTAMP)
+- `login_notifications_enabled` (BOOLEAN DEFAULT TRUE)
+- `created_at`, `updated_at` (TIMESTAMP)
+
+#### `user_sessions` (`UserSession`)
+- `id` (VARCHAR PK)
+- `user_id` (INT FK -> users.id CASCADE)
+- `token_hash` (VARCHAR UNIQUE)
+- `device_name` (VARCHAR)
+- `browser` (VARCHAR)
+- `operating_system` (VARCHAR)
+- `ip_address` (VARCHAR(50))
+- `is_active` (BOOLEAN DEFAULT TRUE)
+- `last_active_at`, `expires_at`, `created_at` (TIMESTAMP)
+- *Index*: `@@index([userId, isActive])`
+
+#### `user_recovery_codes` (`UserRecoveryCode`)
+- `id` (VARCHAR PK)
+- `user_id` (INT FK -> users.id CASCADE)
+- `code_hash` (VARCHAR, SHA-256 Hashed single-use recovery code)
+- `is_used` (BOOLEAN DEFAULT FALSE)
+- `used_at` (TIMESTAMP)
+- `created_at` (TIMESTAMP)
+- *Index*: `@@index([userId, isUsed])`
+
+#### `security_audit_logs` (`SecurityAuditLog`)
+- `id` (VARCHAR PK)
+- `user_id` (INT FK -> users.id CASCADE)
+- `action` (VARCHAR(100): `LOGIN_SUCCESS`, `OAUTH_LOGIN`, `MFA_VERIFIED`, `SESSION_REVOKED`, etc.)
+- `status` (`SUCCESS`, `FAILURE`)
+- `ip_address` (VARCHAR(50))
+- `user_agent` (TEXT)
+- `metadata` (JSON)
+- `timestamp` (TIMESTAMP)
+- *Index*: `@@index([userId, action, timestamp])`
 
 ### Farmer Land & Crop Assets
 #### `farms`

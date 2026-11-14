@@ -10,4 +10,5 @@ weatherRouter.use(optionalAuthenticateToken);
 // Real-Time Agromet Weather Endpoints
 weatherRouter.get('/current', WeatherController.getWeatherForecast);
 weatherRouter.get('/forecast', WeatherController.getWeatherForecast);
+weatherRouter.get('/imd-agromet', WeatherController.getImdAgrometWeather);
 weatherRouter.get('/districts', WeatherController.getDistricts);

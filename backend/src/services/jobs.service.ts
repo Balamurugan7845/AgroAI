@@ -1,5 +1,7 @@
 import crypto from 'crypto';
 import { logger } from '../utils/logger';
+import { config } from '../config/env';
+import { DataSyncService } from './data-sync.service';
 
 export interface BackgroundJob<T = any> {
   id: string;
@@ -21,6 +23,7 @@ class JobQueueManager {
   private handlers = new Map<string, JobHandler>();
   private completedKeys = new Set<string>();
   private isProcessing = false;
+  private intervalTimers: NodeJS.Timeout[] = [];
 
   registerHandler<T>(type: string, handler: JobHandler<T>) {
     this.handlers.set(type, handler);
@@ -116,9 +119,96 @@ class JobQueueManager {
       pendingJobsCount: this.queue.length,
       registeredJobTypes: Array.from(this.handlers.keys()),
       completedKeysCount: this.completedKeys.size,
+      activeSchedulersCount: this.intervalTimers.length,
     };
+  }
+
+  clearSchedulers() {
+    for (const timer of this.intervalTimers) {
+      clearInterval(timer);
+    }
+    this.intervalTimers = [];
+  }
+
+  addRecurringScheduler(name: string, intervalMs: number, onTick: () => Promise<void>) {
+    logger.info(`[JobScheduler] Registering recurring task: ${name} (Interval: ${Math.round(intervalMs / 1000 / 60)} mins)`);
+    const timer = setInterval(async () => {
+      try {
+        logger.info(`[JobScheduler] Executing scheduled tick for: ${name}`);
+        await onTick();
+      } catch (err: any) {
+        logger.error(`[JobScheduler] Error during scheduled tick for ${name}: ${err.message}`);
+      }
+    }, intervalMs);
+
+    // Don't prevent process termination
+    timer.unref();
+    this.intervalTimers.push(timer);
   }
 }
 
 export const jobQueue = new JobQueueManager();
 
+/**
+ * Initialize all Agricultural Data Ingestion & Live Sync Handlers
+ */
+export function initAgriculturalScheduledJobs() {
+  // 1. Register Core Job Handlers
+  jobQueue.registerHandler('SYNC_WEATHER', async () => {
+    await DataSyncService.syncWeather();
+  });
+
+  jobQueue.registerHandler('SYNC_MARKET_PRICES', async () => {
+    await DataSyncService.syncMarketPrices();
+  });
+
+  jobQueue.registerHandler('SYNC_CROP_STATISTICS', async () => {
+    await DataSyncService.syncCropStatistics();
+  });
+
+  jobQueue.registerHandler('SYNC_SOIL_DATA', async () => {
+    await DataSyncService.syncSoilData();
+  });
+
+  jobQueue.registerHandler('SYNC_GOVERNMENT_SCHEMES', async () => {
+    await DataSyncService.syncGovernmentSchemes();
+  });
+
+  jobQueue.registerHandler('SYNC_ALL_DATA', async () => {
+    await DataSyncService.syncAll();
+  });
+
+  // 2. Seed Default Registers & Trigger Initial Synchronization Asynchronously
+  setImmediate(async () => {
+    try {
+      await DataSyncService.seedDefaultDataSources();
+      logger.info('[JobScheduler] Official agricultural data sources registered successfully.');
+    } catch (err: any) {
+      logger.warn(`[JobScheduler] Startup data source seeding noticed: ${err.message}`);
+    }
+  });
+
+  // 3. Register Recurring Background Tasks
+  const weatherMs = (config.WEATHER_SYNC_INTERVAL_HOURS || 6) * 3600 * 1000;
+  const marketMs = (config.MARKET_SYNC_INTERVAL_HOURS || 4) * 3600 * 1000;
+  const cropMs = (config.CROP_STATS_SYNC_INTERVAL_HOURS || 24) * 3600 * 1000;
+  const schemeMs = (config.SCHEMES_SYNC_INTERVAL_HOURS || 12) * 3600 * 1000;
+
+  jobQueue.addRecurringScheduler('IMD Agromet Weather Sync', weatherMs, async () => {
+    await jobQueue.enqueue('SYNC_WEATHER', {}, { idempotencyKey: `weather:${new Date().toISOString().slice(0, 13)}` });
+  });
+
+  jobQueue.addRecurringScheduler('AGMARKNET Mandi Price Sync', marketMs, async () => {
+    await jobQueue.enqueue('SYNC_MARKET_PRICES', {}, { idempotencyKey: `mandi:${new Date().toISOString().slice(0, 13)}` });
+  });
+
+  jobQueue.addRecurringScheduler('DES Crop Statistics Sync', cropMs, async () => {
+    await jobQueue.enqueue('SYNC_CROP_STATISTICS', {}, { idempotencyKey: `crops:${new Date().toISOString().slice(0, 10)}` });
+  });
+
+  jobQueue.addRecurringScheduler('TN Agrisnet Schemes Sync', schemeMs, async () => {
+    await jobQueue.enqueue('SYNC_GOVERNMENT_SCHEMES', {}, { idempotencyKey: `schemes:${new Date().toISOString().slice(0, 10)}` });
+  });
+
+  logger.info('[JobScheduler] Agricultural background synchronization workers activated.');
+}

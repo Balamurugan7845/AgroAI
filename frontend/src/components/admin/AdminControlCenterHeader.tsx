@@ -14,20 +14,27 @@ import {
   Building2,
   Sparkles,
   Boxes,
+  SlidersHorizontal,
 } from "lucide-react";
 
 interface AdminHeaderProps {
-  activeTab?: "assistant" | "predictions" | "schemes" | "users" | "roles" | "audit-logs" | "dashboard" | "crops" | "livestock" | "cms" | "datasets";
+  activeTab?: "assistant" | "predictions" | "schemes" | "users" | "roles" | "audit-logs" | "dashboard" | "crops" | "livestock" | "cms" | "datasets" | "settings";
 }
 
 interface NavButton {
-  tabKey: "assistant" | "predictions" | "schemes" | "users" | "roles" | "audit-logs" | "livestock" | "cms" | "datasets";
+  tabKey: "assistant" | "predictions" | "schemes" | "users" | "roles" | "audit-logs" | "livestock" | "cms" | "datasets" | "settings";
   href: string;
   label: string;
   icon: React.ElementType;
 }
 
 const NAV_BUTTONS: NavButton[] = [
+  {
+    tabKey: "settings",
+    href: "/admin/settings",
+    label: "Page Limits & Settings",
+    icon: SlidersHorizontal,
+  },
   {
     tabKey: "livestock",
     href: "/admin/livestock",
@@ -89,6 +96,7 @@ export function AdminControlCenterHeader({ activeTab }: AdminHeaderProps) {
   const pathname = usePathname();
 
   const currentTab = activeTab || (
+    pathname.includes("/admin/settings") ? "settings" :
     pathname.includes("/admin/livestock") ? "livestock" :
     pathname.includes("/admin/cms") ? "cms" :
     pathname.includes("/admin/datasets") ? "datasets" :

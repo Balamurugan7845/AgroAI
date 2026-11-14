@@ -86,3 +86,8 @@ adminRouter.get('/predictions/performance', AdminController.getPredictionPerform
 adminRouter.get('/predictions', AdminController.getPredictionLogs);
 adminRouter.get('/recommendations/rules', AdminController.getRecommendationRules);
 adminRouter.get('/ai/feedback', AdminController.getAIFeedback);
+
+// 10. Enterprise System Settings & Screen Alignment/Density
+adminRouter.get('/settings/:key', AdminController.getSystemSetting);
+adminRouter.put('/settings/:key', AdminController.updateSystemSetting);
+

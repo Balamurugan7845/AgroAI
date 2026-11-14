@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { AdminControlCenterHeader } from "@/components/admin/AdminControlCenterHeader";
+import { PageDensitySettingsSection } from "@/components/admin/PageDensitySettingsSection";
 import { apiRequest } from "@/lib/api-client";
 import {
   Settings,
@@ -73,21 +74,45 @@ export default function AdminSettingsPage() {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6 max-w-4xl">
+      <div className="space-y-6 max-w-6xl w-full mx-auto pb-16">
         {/* Admin Navigation Hub */}
-        <AdminControlCenterHeader />
+        <AdminControlCenterHeader activeTab="settings" />
 
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#168653]/10 text-[#168653] dark:text-[#86B94A] text-xs font-semibold mb-1">
-            <Settings className="w-3.5 h-3.5" />
-            Platform Architecture & Governance
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#168653]/10 text-[#168653] dark:text-[#86B94A] text-xs font-semibold mb-1">
+              <Settings className="w-3.5 h-3.5" />
+              Platform Architecture &amp; Governance
+            </div>
+            <h1 className="text-2xl font-black text-[var(--text-primary)]">
+              Enterprise System Settings &amp; Integrations
+            </h1>
+            <p className="text-xs text-[var(--text-secondary)]">
+              Configure external government API adapters, ML inference service connectivity, and database synchronization.
+            </p>
           </div>
-          <h1 className="text-2xl font-black text-[var(--text-primary)]">
-            Enterprise System Settings & Integrations
-          </h1>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Configure external government API adapters, ML inference service connectivity, and database synchronization.
-          </p>
+
+          {/* Quick Anchor Navigation Pills */}
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="#density-settings"
+              className="px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-[#168653] dark:text-[#00F5A0] border border-emerald-500/30 text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
+            >
+              <span>📐 Page Limits &amp; Alignment</span>
+            </a>
+            <a
+              href="#llm-settings"
+              className="px-3 py-1.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)] text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
+            >
+              <span>🤖 AI &amp; LLM Provider</span>
+            </a>
+            <a
+              href="#service-settings"
+              className="px-3 py-1.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)] text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5"
+            >
+              <span>🌐 External Feeds</span>
+            </a>
+          </div>
         </div>
 
         {isSaved && (
@@ -97,9 +122,14 @@ export default function AdminSettingsPage() {
           </div>
         )}
 
+        {/* Page Density & Screen Alignment Settings for Individual Pages */}
+        <div id="density-settings" className="scroll-mt-20">
+          <PageDensitySettingsSection />
+        </div>
+
         <form onSubmit={handleSave} className="space-y-6">
           {/* AI & LLM Inference Engine & API Keys Card */}
-          <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 shadow-sm space-y-4">
+          <div id="llm-settings" className="scroll-mt-20 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
               <div>
                 <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
@@ -236,7 +266,7 @@ export default function AdminSettingsPage() {
           </div>
 
           {/* External Integrations */}
-          <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 shadow-sm space-y-4">
+          <div id="service-settings" className="scroll-mt-20 bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-6 shadow-sm space-y-4">
             <h2 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
               <Globe className="w-4 h-4 text-[#168653]" />
               Government & External Integration Adapters

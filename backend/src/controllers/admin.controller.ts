@@ -1642,4 +1642,34 @@ export class AdminController {
       res.status(500).json({ error: err.message || 'Failed to load farmer feedback from database' });
     }
   }
+
+  static async getSystemSetting(req: Request, res: Response) {
+    try {
+      const { key } = req.params;
+      const setting = await prisma.systemSetting.findUnique({
+        where: { key },
+      });
+      if (!setting) {
+        return res.json({ key, value: null });
+      }
+      return res.json({ key: setting.key, value: setting.value, updatedAt: setting.updatedAt });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message || 'Failed to fetch system setting' });
+    }
+  }
+
+  static async updateSystemSetting(req: Request, res: Response) {
+    try {
+      const { key } = req.params;
+      const { value } = req.body;
+      const updated = await prisma.systemSetting.upsert({
+        where: { key },
+        update: { value: value as any },
+        create: { key, value: value as any },
+      });
+      return res.json({ message: 'Setting saved successfully', key: updated.key, value: updated.value });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message || 'Failed to update system setting' });
+    }
+  }
 }

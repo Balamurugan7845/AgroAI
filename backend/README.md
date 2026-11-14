@@ -63,6 +63,17 @@ Preserved **7,093 live production records** across 37 tables while applying targ
 - **Background Job Queue (`src/services/jobs.service.ts`)**: Asynchronous worker with exponential backoff retries and idempotency keys to process market price sync and emails.
 - **Caching Layer (`src/services/cache.service.ts`)**: In-memory and Redis caching for slow-changing public data (Mandi prices, commodities, government schemes) with automated invalidation.
 
+### 6. 🔐 Advanced Multi-Factor Authentication & Google OAuth (`src/services/`)
+- **RFC 6238 TOTP Engine (`totp.service.ts`)**: Time-based one-time password generation and verification with Base32 secret encoding and QR code URI generation.
+- **Google OAuth Verification (`google-auth.service.ts`)**: Validates Supabase Google OAuth callbacks and links verified Google emails to existing farmer accounts.
+- **Account Security & Session Management (`security.service.ts`)**: Tracks active browser sessions, user-agent details, client IPs, and handles 10 single-use hashed recovery backup codes.
+- **Security Audit Logger**: Records authentication attempts, password resets, MFA challenges, and administrative privilege modifications in `SecurityAuditLog`.
+
+### 7. 🌿 Plant Disease Pathology & Officer Escalation (`src/services/disease-escalation.service.ts`)
+- **Leaf Image Quality Preprocessing**: Analyzes sharpness, contrast, brightness, and leaf visibility using computer vision algorithms.
+- **Disease Detection Model**: Pure TypeScript inference for Paddy Blast, Brown Spot, Sheath Rot, and healthy leaves.
+- **Officer Email Escalation**: Automatically sends multi-part HTML emails with leaf image attachments, weather metrics, and farm GPS coordinates to extension officers via `src/services/email.service.ts`.
+
 ---
 
 ## 📁 Directory Structure
@@ -136,12 +147,22 @@ pnpm start
 | `/api/v1/health` | `GET` | API platform version and status | No |
 | `/api/v1/auth/login` | `POST` | Authenticate user & return JWT (Rate limited: 5/15m) | No |
 | `/api/v1/auth/register` | `POST` | Register farmer account (Rate limited: 5/1h) | No |
+| `/api/v1/auth/google` | `POST` | Google OAuth callback & verified account linking | No |
+| `/api/v1/auth/mfa/enroll` | `POST` | Request RFC 6238 TOTP QR code & setup key | Yes (Token) |
+| `/api/v1/auth/mfa/verify` | `POST` | Verify TOTP code and activate 2FA protection | Yes (Token) |
+| `/api/v1/auth/mfa/challenge` | `POST` | Validate 2FA TOTP code or backup recovery code during login | No |
+| `/api/v1/auth/sessions` | `GET` / `DELETE` | List and revoke active device sessions | Yes (Token) |
+| `/api/v1/auth/security-settings` | `GET` / `PUT` | Retrieve or update user security & 2FA toggles | Yes (Token) |
 | `/api/v1/farms` | `GET` | List farmer's owned farms | Yes (Token) |
 | `/api/v1/farms/:id` | `GET` | View farm details (Enforces tenant ownership) | Yes (Token) |
 | `/api/v1/predictions/crops` | `POST` | Pure TypeScript crop suitability ML inference | Optional |
 | `/api/v1/predictions/yield` | `POST` | Pure TypeScript yield forecasting ML inference | Optional |
 | `/api/v1/predictions/disease-detect` | `POST` | Computer vision leaf pathology diagnosis | Optional |
+| `/api/v1/disease/escalate` | `POST` | Escalate disease diagnosis to Agricultural Officer with email attachment | Yes (Token) |
 | `/api/v1/documents/upload` | `POST` | Upload land document to secure vault | Yes (Token) |
 | `/api/v1/market/prices` | `GET` | AGMARKNET live Mandi rates across Tamil Nadu | No |
+| `/api/v1/market/trends` | `GET` | 30-Day Modal price historical trend pattern | No |
+| `/api/v1/market/arbitrage` | `GET` | Mandi transport net realization & alternative markets | No |
+| `/api/v1/admin/page-density` | `GET` / `PUT` | Configure responsive column and page density limits | Yes (`ADMIN`) |
 | `/api/v1/schemes` | `GET` | Verified government agricultural schemes directory | No |
 | `/api/v1/admin/*` | `*` | Platform governance, user directory, audit trails | Yes (`ADMIN`) |

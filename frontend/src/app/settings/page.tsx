@@ -916,9 +916,16 @@ export default function SettingsPage() {
                 Update account password, enable two-factor protection, and manage login sessions.
               </p>
             </div>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-500">
-              Security
-            </span>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/settings/security"
+                className="px-3 py-1 rounded-xl bg-[#168653] hover:bg-[#123B2A] text-white text-[11px] font-bold flex items-center gap-1.5 transition-all shadow-2xs"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Security Center &amp; 2FA</span>
+                <ArrowRight className="w-3 h-3" />
+              </Link>
+            </div>
           </div>
 
           <form onSubmit={handlePasswordUpdate} className="space-y-4 text-xs">

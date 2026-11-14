@@ -1,4 +1,16 @@
 export * from './auth.service';
 export * from './llmService';
 export * from './mlClient';
-
+export * from './cache.service';
+export * from './email.service';
+export * from './jobs.service';
+export * from './data-validation.service';
+export * from './data-normalization.service';
+export * from './dataset-import.service';
+export * from './imd-integration.service';
+export * from './weather-provider.service';
+export * from './mandi-price.service';
+export * from './crop-statistics.service';
+export * from './soil-data.service';
+export * from './government-scheme.service';
+export * from './data-sync.service';
