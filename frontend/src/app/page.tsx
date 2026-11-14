@@ -37,11 +37,8 @@ import {
   Sun,
   Satellite
 } from "lucide-react";
-import { motion } from "framer-motion";
-import { useI18n } from "@/lib/i18n";
 
 export default function LandingPage() {
-  const { t } = useI18n();
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<"farm" | "disease" | "water" | "soil" | "mandi">("farm");
   const [cmsConfig, setCmsConfig] = useState<any>(null);
@@ -71,14 +68,15 @@ export default function LandingPage() {
             src="/hero-farm.jpg"
             alt="Lush Paddy Farmland at Sunrise"
             fill
-            priority
+            preload
+            quality={60}
             sizes="100vw"
             className="object-cover object-center scale-105 brightness-85 contrast-105"
           />
           {/* Multi-layered Vignette & Dark Cyber-Agri Scrim for Crystal Clear Typography */}
           <div className="absolute inset-0 bg-gradient-to-b from-[#071911]/85 via-[#0B1F17]/75 to-[#071911]/95" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-[#00F5A0]/20 via-[#06B6D4]/10 to-transparent pointer-events-none" />
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-r from-[#00F5A0]/15 via-[#06B6D4]/12 to-[#A855F7]/12 blur-[140px] rounded-full pointer-events-none" />
+          <div className="hidden sm:block absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-r from-[#00F5A0]/15 via-[#06B6D4]/12 to-[#A855F7]/12 blur-[140px] rounded-full pointer-events-none" />
           <div className="absolute inset-0 agro-texture-grid opacity-15 pointer-events-none" />
         </div>
 
@@ -86,9 +84,7 @@ export default function LandingPage() {
           <div className="text-center max-w-4xl mx-auto mb-12 sm:mb-16">
             {/* Global Announcement Banner from CMS */}
             {cmsConfig?.pageContent?.announcementBanner?.enabled && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
+              <div
                 className="mb-4"
               >
                 <Link
@@ -101,26 +97,20 @@ export default function LandingPage() {
                   <span>{cmsConfig.pageContent.announcementBanner.text}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
-              </motion.div>
+              </div>
             )}
 
             {/* Ecosystem Badge */}
-            <motion.div
-              initial={{ opacity: 0, y: -12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
+            <div
               className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-[#00F5A0]/15 border border-[#00F5A0]/35 text-[#00F5A0] text-[11px] sm:text-xs font-semibold mb-6 shadow-sm backdrop-blur-md max-w-full truncate"
             >
               <span className="w-2 h-2 rounded-full bg-[#00F5A0] animate-pulse shrink-0" />
               <Sprout className="w-4 h-4 text-[#00F5A0] shrink-0" />
               <span className="truncate">AgroAI Ecosystem &bull; Cyber-Agri Intelligence &bull; Tamil Nadu &amp; India</span>
-            </motion.div>
+            </div>
 
             {/* Main Headline with Vibrant 3-Color Gradient */}
-            <motion.h1
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
+            <h1
               className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-[1.12] mb-6"
             >
               {cmsConfig?.pageContent?.heroTitle ? (
@@ -133,24 +123,18 @@ export default function LandingPage() {
                   </span>
                 </>
               )}
-            </motion.h1>
+            </h1>
 
             {/* Subheading */}
-            <motion.p
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
+            <p
               className="max-w-3xl mx-auto text-base sm:text-lg lg:text-xl text-[#F8FAF5]/85 mb-10 leading-relaxed font-normal"
             >
               {cmsConfig?.pageContent?.heroSubtitle ||
                 "The intelligent operating system for Indian farmers. Combining validated agronomic science, computer vision disease diagnosis, FAO-56 AWD water budgeting, AGMARKNET live mandi prices, and verified government subsidies."}
-            </motion.p>
+            </p>
 
             {/* Action Buttons with Radiant Neon Colors */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.4, delay: 0.3 }}
+            <div
               className="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4"
             >
               <Link
@@ -175,15 +159,12 @@ export default function LandingPage() {
                 <ScanEye className="w-4 h-4 text-[#22D3EE]" />
                 <span>Try Leaf Scan</span>
               </Link>
-            </motion.div>
+            </div>
           </div>
 
           {/* Interactive AgriTech Interactive Mockup Showcase */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="rounded-3xl p-3 sm:p-5 bg-gradient-to-b from-[#11281E]/90 to-[#0B1F17]/95 border border-[#16A34A]/40 shadow-2xl backdrop-blur-2xl max-w-5xl mx-auto"
+          <div
+            className="rounded-3xl p-3 sm:p-5 bg-gradient-to-b from-[#11281E]/90 to-[#0B1F17]/95 border border-[#16A34A]/40 shadow-2xl backdrop-blur-none sm:backdrop-blur-2xl max-w-5xl mx-auto"
           >
             {/* Top Device Window Bar */}
             <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-[#16A34A]/20 px-2 sm:px-3 text-xs">
@@ -554,7 +535,7 @@ export default function LandingPage() {
                 </div>
               )}
             </div>
-          </motion.div>
+          </div>
 
           {/* Trust Metrics Pill Strip */}
           <div className="mt-14 pt-8 border-t border-white/10 grid grid-cols-2 md:grid-cols-4 gap-4 text-left">
