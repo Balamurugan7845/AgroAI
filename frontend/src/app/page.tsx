@@ -68,7 +68,7 @@ export default function LandingPage() {
             src="/hero-farm.jpg"
             alt="Lush Paddy Farmland at Sunrise"
             fill
-            preload
+            fetchPriority="high"
             quality={60}
             sizes="100vw"
             className="object-cover object-center scale-105 brightness-85 contrast-105"
@@ -142,7 +142,7 @@ export default function LandingPage() {
                 className="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-[#16A34A] to-[#00F5A0] text-[#071911] font-black text-sm shadow-xl shadow-[#00F5A0]/25 transition-all flex items-center justify-center gap-2 group active:scale-95 cursor-pointer ring-1 ring-[#00F5A0]/50 hover:brightness-110"
               >
                 <Sprout className="w-4 h-4 text-[#071911]" />
-                <span>{cmsConfig?.pageContent?.heroCtaText || "Launch Farmer Dashboard"}</span>
+                <span className="min-w-0 truncate">{cmsConfig?.pageContent?.heroCtaText || "Launch Farmer Dashboard"}</span>
                 <ArrowRight className="w-4 h-4 text-[#071911] group-hover:translate-x-1 transition-transform" />
               </Link>
               <Link
@@ -150,14 +150,14 @@ export default function LandingPage() {
                 className="w-full sm:w-auto px-7 py-4 rounded-xl bg-gradient-to-r from-[#FFB703] to-[#F59E0B] text-[#0B1F17] font-black text-sm shadow-xl shadow-[#FFB703]/25 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer hover:brightness-110"
               >
                 <Activity className="w-4 h-4 text-[#0B1F17]" />
-                <span>AI Farm Decision Center</span>
+                <span className="min-w-0 truncate">AI Farm Decision Center</span>
               </Link>
               <Link
                 href="/disease-detection"
                 className="w-full sm:w-auto px-6 py-4 rounded-xl bg-gradient-to-r from-[#06B6D4]/15 to-[#0EA5E9]/25 hover:bg-[#06B6D4]/30 text-[#22D3EE] font-bold text-sm border border-[#06B6D4]/40 backdrop-blur-md transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer shadow-md shadow-[#06B6D4]/15"
               >
                 <ScanEye className="w-4 h-4 text-[#22D3EE]" />
-                <span>Try Leaf Scan</span>
+                <span className="min-w-0 truncate">Try Leaf Scan</span>
               </Link>
             </div>
           </div>
