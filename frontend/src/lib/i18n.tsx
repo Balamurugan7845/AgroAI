@@ -208,7 +208,17 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const token = typeof window !== "undefined" ? localStorage.getItem("agroai_token") : null;
       if (token) {
-        fetch("/api/v1/settings", {
+        // Use the env-aware API base URL instead of hardcoded /api/v1
+        const apiBase = (() => {
+          let url = process.env.NEXT_PUBLIC_API_URL?.trim() ?? "";
+          if (url) {
+            url = url.replace(/\/+$/, "");
+            if (!url.endsWith("/api/v1")) url = `${url}/api/v1`;
+            return url;
+          }
+          return "/api/v1";
+        })();
+        fetch(`${apiBase}/settings`, {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",

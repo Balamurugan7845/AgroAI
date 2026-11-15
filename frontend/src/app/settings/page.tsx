@@ -132,33 +132,39 @@ export default function SettingsPage() {
     const savedDensity = (localStorage.getItem("agroai_density") as any) || "comfortable";
     const savedAnimations = localStorage.getItem("agroai_animations") !== "false";
     const savedLandUnit = (localStorage.getItem("agroai_land_unit") as any) || "acre";
+    const savedLang = (localStorage.getItem("agroai_lang") as "en" | "ta") || "en";
+    const savedAiDetail = (localStorage.getItem("agroai_ai_detail") as any) || "detailed";
 
     setTheme(savedTheme);
     setAccent(savedAccent);
     setLayoutDensity(savedDensity);
     setAnimationsEnabled(savedAnimations);
     if (savedLandUnit) setLandUnit(savedLandUnit);
+    setAiLang(savedLang);
+    setAiDetail(savedAiDetail);
 
     document.documentElement.setAttribute("data-accent", savedAccent);
 
-    // Fetch persisted settings from backend API
+    // Fetch persisted settings from backend API (optional — localStorage takes priority)
     api.get("/settings")
       .then((res) => {
         if (res) {
-          if (res.theme) setTheme(res.theme);
-          if (res.accentColor) setAccent(res.accentColor);
-          
+          if (res.theme) { setTheme(res.theme); localStorage.setItem("agroai_theme", res.theme); }
+          if (res.accentColor) { setAccent(res.accentColor); localStorage.setItem("agroai_accent", res.accentColor); document.documentElement.setAttribute("data-accent", res.accentColor); }
+          if (res.layoutDensity) { setLayoutDensity(res.layoutDensity); localStorage.setItem("agroai_density", res.layoutDensity); }
+          if (res.landUnit) { setLandUnit(res.landUnit); localStorage.setItem("agroai_land_unit", res.landUnit); }
+          if (res.aiResponseDetail) { setAiDetail(res.aiResponseDetail); localStorage.setItem("agroai_ai_detail", res.aiResponseDetail); }
+          if (res.aiVoiceEnabled !== undefined) setAiVoiceEnabled(Boolean(res.aiVoiceEnabled));
+
           // Never overwrite explicit user localStorage choice with stale database language
-          const savedLocalLang = typeof window !== "undefined" ? (localStorage.getItem("agroai_lang") as "en" | "ta" | null) : null;
+          const savedLocalLang = localStorage.getItem("agroai_lang") as "en" | "ta" | null;
           if (savedLocalLang) {
             setAiLang(savedLocalLang);
           } else if (res.language) {
             setLanguage(res.language);
             setAiLang(res.language);
+            localStorage.setItem("agroai_lang", res.language);
           }
-
-          if (res.landUnit) setLandUnit(res.landUnit);
-          if (res.aiResponseDetail) setAiDetail(res.aiResponseDetail);
         }
       })
       .catch(() => {});
