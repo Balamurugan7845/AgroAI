@@ -36,8 +36,8 @@ export default function ContactPage() {
   };
 
   return (
-    <DashboardLayout requireAuth={false}>
-      <div className="max-w-6xl mx-auto space-y-10 pb-16">
+    <DashboardLayout requireAuth={false} showSidebar={false}>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10">
         {/* Header */}
         <div className="rounded-3xl bg-gradient-to-br from-emerald-900 via-teal-950 to-slate-950 text-white p-8 sm:p-10 relative overflow-hidden border border-emerald-800/40 shadow-xl">
           <div className="relative z-10 max-w-2xl space-y-3">

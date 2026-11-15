@@ -94,6 +94,7 @@ const DEFAULT_FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Agri & Vet Experts", href: "/experts" },
       { label: "Weather Forecast", href: "/weather" },
       { label: "Terms & Scientific Basis", href: "/about" },
+      { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Contact & Support", href: "/contact" },
     ],
   },
@@ -673,6 +674,14 @@ export const Footer: React.FC<FooterProps> = ({ variant = "full" }) => {
               className="hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-600 dark:text-slate-300 font-medium transition-colors focus-visible:outline-hidden focus-visible:underline"
             >
               {isTamil ? "விதிமுறைகள்" : "Terms"}
+            </Link>
+            <span className="text-slate-300 dark:text-emerald-900">•</span>
+            <Link
+              href="/privacy-policy"
+              aria-label="View Privacy Policy"
+              className="hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-600 dark:text-slate-300 font-medium transition-colors focus-visible:outline-hidden focus-visible:underline"
+            >
+              {isTamil ? "தனியுரிமை" : "Privacy"}
             </Link>
             <span className="text-slate-300 dark:text-emerald-900">•</span>
             <Link

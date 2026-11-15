@@ -2,8 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import {
   Sprout,
   BrainCircuit,
@@ -98,12 +97,10 @@ export default function FeaturesPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[var(--background)] flex flex-col font-sans text-[var(--text-primary)]">
-      <Header />
-
-      <main className="flex-1 max-w-6xl mx-auto px-4 py-12 w-full">
+    <DashboardLayout requireAuth={false} showSidebar={false}>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-12">
         {/* Hero Section */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto pt-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#168653]/10 text-[#168653] dark:text-[#86B94A] text-xs font-bold mb-4">
             <BrainCircuit className="w-4 h-4" />
             Complete Enterprise AgriTech SaaS Platform
@@ -171,10 +168,8 @@ export default function FeaturesPage() {
             );
           })}
         </div>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </DashboardLayout>
   );
 }
 

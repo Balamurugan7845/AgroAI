@@ -32,6 +32,9 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "AgroAI — Predict. Recommend. Guide. Grow.",
   description: "AI-Powered Smart Agriculture and Farm Management SaaS Platform. Grounded agronomy, crop disease diagnosis, FAO-56 water modeling, and verified government scheme directory.",
+  verification: {
+    google: "Pu2jIZMiihZ9mWjouggFiXvYLNIa2m-eaElfZV9GKdg",
+  },
   manifest: "/manifest.json",
   icons: {
     icon: [

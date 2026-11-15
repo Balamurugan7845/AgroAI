@@ -21,11 +21,21 @@ import { useAuth } from "@/lib/auth-context";
 interface DashboardLayoutProps {
   children: React.ReactNode;
   requireAuth?: boolean;
+  showSidebar?: boolean;
 }
+
+const PUBLIC_PAGES_NO_SIDEBAR = [
+  "/",
+  "/about",
+  "/features",
+  "/contact",
+  "/privacy-policy",
+];
 
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   children,
-  requireAuth = true
+  requireAuth = true,
+  showSidebar,
 }) => {
   const pathname = usePathname();
   const router = useRouter();
@@ -137,6 +147,31 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     );
   }
 
+  const isPublicNoSidebarRoute = PUBLIC_PAGES_NO_SIDEBAR.some(
+    (p) => pathname === p || (p !== "/" && pathname.startsWith(p))
+  );
+
+  const shouldShowSidebar = showSidebar !== undefined ? showSidebar : !isPublicNoSidebarRoute;
+
+  // 1. Full-Width Public Page Layout (No Sidebar, Edge-to-Edge Footer, Natural Window Scroll)
+  if (!shouldShowSidebar) {
+    return (
+      <div className="min-h-screen bg-[var(--background)] flex flex-col font-sans text-[var(--text-primary)]">
+        {/* Top Global Navigation Bar */}
+        <Header />
+
+        {/* Public Content Container (Natural Browser Window Scrolling) */}
+        <main ref={mainRef} className="flex-1 w-full animate-page-enter">
+          {children}
+        </main>
+
+        {/* 100% Full-Width Public Footer spanning edge-to-edge */}
+        <Footer />
+      </div>
+    );
+  }
+
+  // 2. Authenticated App Dashboard Layout (With Sidebar & Inner Viewport Scroll)
   return (
     <div className="h-[100dvh] bg-[var(--background)] flex flex-col font-sans text-[var(--text-primary)] overflow-hidden">
       {/* Top Global Navigation Bar */}

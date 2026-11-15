@@ -281,7 +281,9 @@ export const Header: React.FC = () => {
         { name: t.assistant, href: "/assistant", icon: BotMessageSquare },
         { name: t.weather, href: "/weather", icon: CloudSun },
         { name: "Alerts & Advisories", href: "/alerts", icon: Bell },
+        { name: "Platform Features", href: "/features", icon: BrainCircuit },
         { name: t.about, href: "/about", icon: Sprout },
+        { name: "Privacy Policy", href: "/privacy-policy", icon: ShieldCheck },
         { name: t.contact, href: "/contact", icon: PhoneCall },
       ]
     }

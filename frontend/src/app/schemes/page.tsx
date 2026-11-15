@@ -36,6 +36,14 @@ import {
   Warehouse,
   ChevronDown,
   SlidersHorizontal,
+  Share2,
+  Copy,
+  Check,
+  PhoneCall,
+  FileCheck,
+  ListOrdered,
+  AlertCircle,
+  Calendar,
 } from "lucide-react";
 
 interface Scheme {
@@ -188,10 +196,35 @@ export default function SchemesDirectoryPage() {
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [comparedSchemes, setComparedSchemes] = useState<Scheme[]>([]);
   const [showCompareModal, setShowCompareModal] = useState(false);
+  const [selectedSchemeForDetails, setSelectedSchemeForDetails] = useState<Scheme | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const handleCopyLink = (schemeId: number) => {
+    if (typeof window !== "undefined") {
+      const url = `${window.location.origin}/schemes?id=${schemeId}`;
+      navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2200);
+    }
+  };
 
   useEffect(() => {
     loadSchemes();
   }, []);
+
+  // Listen to ?scheme=ID or ?id=ID in URL to auto-open full details modal
+  useEffect(() => {
+    if (typeof window !== "undefined" && schemes.length > 0) {
+      const params = new URLSearchParams(window.location.search);
+      const targetId = params.get("id") || params.get("scheme");
+      if (targetId) {
+        const found = schemes.find((s) => String(s.id) === String(targetId) || s.slug === targetId);
+        if (found) {
+          setSelectedSchemeForDetails(found);
+        }
+      }
+    }
+  }, [schemes]);
 
   const loadSchemes = async () => {
     setLoading(true);
@@ -334,8 +367,8 @@ export default function SchemesDirectoryPage() {
   const centralSchemesCount = schemes.filter((s) => (s.government_level || (s as any).governmentLevel) === "Central").length;
 
   return (
-    <DashboardLayout requireAuth={false}>
-      <div className="space-y-6 pb-16">
+    <DashboardLayout requireAuth={false} showSidebar={true}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         {/* Hero Banner with Official Tamil Nadu Agriculture Header */}
         <div className="rounded-3xl bg-gradient-to-br from-emerald-900 via-teal-950 to-green-950 text-white p-6 sm:p-8 shadow-xl relative overflow-hidden border border-emerald-800/40">
           <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-radial from-emerald-500/10 to-transparent pointer-events-none" />
@@ -647,6 +680,7 @@ export default function SchemesDirectoryPage() {
                         isCompared={comparedSchemes.some((s) => s.id === scheme.id)}
                         onToggleSave={() => toggleSave(scheme)}
                         onToggleCompare={() => toggleCompare(scheme)}
+                        onViewDetails={() => setSelectedSchemeForDetails(scheme)}
                       />
                     ))}
                   </div>
@@ -668,6 +702,7 @@ export default function SchemesDirectoryPage() {
                 isCompared={comparedSchemes.some((s) => s.id === scheme.id)}
                 onToggleSave={() => toggleSave(scheme)}
                 onToggleCompare={() => toggleCompare(scheme)}
+                onViewDetails={() => setSelectedSchemeForDetails(scheme)}
               />
             ))}
           </div>
@@ -743,6 +778,379 @@ export default function SchemesDirectoryPage() {
             </div>
           </div>
         )}
+
+        {/* ========================================================================= */}
+        {/* COMPREHENSIVE SCHEME FULL DETAILS MODAL (DIRECT PUBLIC ACCESS ON /schemes) */}
+        {/* ========================================================================= */}
+        {selectedSchemeForDetails && (
+          <div
+            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setSelectedSchemeForDetails(null);
+            }}
+          >
+            <div className="bg-white dark:bg-[#0c1611] rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 dark:border-emerald-900/40 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+              {/* Sticky Header */}
+              <div className="p-4 sm:p-6 border-b border-slate-200 dark:border-[var(--border)] bg-slate-50/90 dark:bg-[#111f17] flex items-start justify-between gap-3 shrink-0">
+                <div className="space-y-1.5 flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-800 dark:text-[#00F5A0] border border-emerald-500/30">
+                      <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                      </span>
+                      {language === "ta" ? "பொதுமக்களுக்கு இப்போது கிடைக்கும் திட்டம்" : "Available for Public Now"}
+                    </span>
+
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                        selectedSchemeForDetails.government_level === "State"
+                          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300"
+                          : "bg-blue-100 text-blue-800 dark:bg-blue-950/70 dark:text-blue-300"
+                      }`}
+                    >
+                      {selectedSchemeForDetails.government_level === "State" ? "Tamil Nadu Govt Scheme" : "Central Govt Scheme"}
+                    </span>
+
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 dark:bg-[var(--surface-muted)] text-slate-700 dark:text-emerald-200">
+                      {selectedSchemeForDetails.category}
+                    </span>
+                  </div>
+
+                  <h2 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white leading-snug">
+                    {language === "ta" ? selectedSchemeForDetails.name_ta : selectedSchemeForDetails.name_en}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 font-medium">
+                    {language === "ta" ? selectedSchemeForDetails.name_en : selectedSchemeForDetails.name_ta}
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => setSelectedSchemeForDetails(null)}
+                  className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors shrink-0"
+                  title="Close modal"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Scrollable Modal Content */}
+              <div className="p-4 sm:p-6 overflow-y-auto space-y-6 flex-1 text-slate-800 dark:text-slate-200 text-sm">
+                {/* Administrative Authority & Quick Info */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-[var(--surface-muted)] border border-slate-200 dark:border-[var(--border)] text-xs">
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1">
+                      <Building2 className="w-3.5 h-3.5 text-emerald-600" /> Department
+                    </span>
+                    <p className="font-semibold text-slate-900 dark:text-slate-100 mt-1 line-clamp-2">
+                      {language === "ta" ? (selectedSchemeForDetails.department_ta || selectedSchemeForDetails.department_en) : selectedSchemeForDetails.department_en}
+                    </p>
+                  </div>
+
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1">
+                      <FileText className="w-3.5 h-3.5 text-blue-600" /> Application Mode
+                    </span>
+                    <p className="font-semibold text-slate-900 dark:text-slate-100 mt-1">
+                      {selectedSchemeForDetails.application_mode}
+                    </p>
+                  </div>
+
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" /> Status
+                    </span>
+                    <p className="font-semibold text-emerald-700 dark:text-[#00F5A0] mt-1 flex items-center gap-1">
+                      <span>● Active & Verified</span>
+                    </p>
+                  </div>
+
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-amber-500" /> Validity
+                    </span>
+                    <p className="font-semibold text-slate-900 dark:text-slate-100 mt-1">
+                      2025 – 2026 Season
+                    </p>
+                  </div>
+                </div>
+
+                {/* 1. Scheme Summary & Objectives */}
+                <div className="space-y-2">
+                  <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-400 flex items-center gap-2">
+                    <FileText className="w-4 h-4 text-emerald-600" />
+                    <span>{language === "ta" ? "திட்டத்தின் கண்ணோட்டம் & நோக்கங்கள்" : "Scheme Overview & Objectives"}</span>
+                  </h3>
+                  <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-xs sm:text-sm p-4 rounded-2xl bg-white dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800">
+                    {language === "ta" ? selectedSchemeForDetails.summary_ta : selectedSchemeForDetails.summary_en}
+                  </p>
+                </div>
+
+                {/* 2. Key Benefit & Subsidy Matrix */}
+                <div className="space-y-2">
+                  <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-400 flex items-center gap-2">
+                    <Percent className="w-4 h-4 text-emerald-600" />
+                    <span>{language === "ta" ? "மானிய விவரங்கள் மற்றும் நிதி சலுகைகள்" : "Financial Benefits & Subsidy Details"}</span>
+                  </h3>
+                  <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white shadow-xs">
+                        {selectedSchemeForDetails.benefit_type}
+                      </span>
+                      <span className="text-xs text-emerald-800 dark:text-emerald-300 font-semibold">
+                        Direct Benefit Transfer (DBT) to Bank Account
+                      </span>
+                    </div>
+
+                    <p className="text-slate-800 dark:text-slate-200 leading-relaxed text-xs sm:text-sm font-medium">
+                      {language === "ta" ? selectedSchemeForDetails.benefit_details_ta : selectedSchemeForDetails.benefit_details_en}
+                    </p>
+
+                    {/* Target Beneficiaries */}
+                    <div className="pt-2 border-t border-emerald-200/60 dark:border-emerald-800/40">
+                      <span className="text-[11px] font-bold text-slate-600 dark:text-emerald-300 uppercase block mb-1.5">
+                        {language === "ta" ? "பயனாளிகள் தகுதி:" : "Target Beneficiaries:"}
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {selectedSchemeForDetails.target_beneficiaries?.map((b, i) => (
+                          <span
+                            key={i}
+                            className="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-700/50 text-slate-800 dark:text-slate-200"
+                          >
+                            ✓ {b}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3. Eligibility Criteria */}
+                <div className="space-y-2">
+                  <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-400 flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <span>{language === "ta" ? "முழு தகுதி வரம்புகள்" : "Full Eligibility Criteria Checklist"}</span>
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 flex items-start gap-2.5 text-xs">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <div>
+                        <strong className="block text-slate-900 dark:text-white">
+                          {language === "ta" ? "நில உரிமை தகுதி" : "Landholding Status"}
+                        </strong>
+                        <span className="text-slate-600 dark:text-slate-400">
+                          {language === "ta" ? "சொந்த நிலம் அல்லது பதிவு செய்யப்பட்ட குத்தகை நிலம் வைத்துள்ள விவசாயிகள்." : "Small, marginal, and broadacre farmers with verifiable revenue land title."}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 flex items-start gap-2.5 text-xs">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <div>
+                        <strong className="block text-slate-900 dark:text-white">
+                          {language === "ta" ? "இருப்பிட சான்று" : "Domicile Requirement"}
+                        </strong>
+                        <span className="text-slate-600 dark:text-slate-400">
+                          {selectedSchemeForDetails.government_level === "State"
+                            ? (language === "ta" ? "தமிழ்நாட்டில் சாகுபடி நிலம் கொண்டுள்ள அனைத்து விவசாயிகள்." : "Resident farmers with agricultural operations located within Tamil Nadu.")
+                            : (language === "ta" ? "இந்திய குடியுரிமை கொண்ட அனைத்து விவசாய குடும்பங்கள்." : "Resident Indian farming families with seeded bank accounts.")}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 flex items-start gap-2.5 text-xs">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <div>
+                        <strong className="block text-slate-900 dark:text-white">
+                          {language === "ta" ? "வங்கி கணக்கு நிபந்தனை" : "Aadhaar Seeded DBT Account"}
+                        </strong>
+                        <span className="text-slate-600 dark:text-slate-400">
+                          {language === "ta" ? "ஆதார் மற்றும் மொபைல் எண் இணைக்கப்பட்ட நேரடி வங்கி கணக்கு (NPCI Active)." : "Bank account must be active, NPCI-mapped, and Aadhaar-linked for DBT releases."}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 flex items-start gap-2.5 text-xs">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <div>
+                        <strong className="block text-slate-900 dark:text-white">
+                          {language === "ta" ? "முந்தைய பயன்பாடு வரம்பு" : "Prior Utilization Limits"}
+                        </strong>
+                        <span className="text-slate-600 dark:text-slate-400">
+                          {language === "ta" ? "அதே உபகரணத்திற்கு கடந்த 5 முதல் 7 ஆண்டுகளில் மானியம் பெறாதவராக இருத்தல் வேண்டும்." : "No repeat capital subsidy claimed for identical assets in the preceding 5–7 crop years."}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 4. Required Documents */}
+                <div className="space-y-2">
+                  <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-400 flex items-center gap-2">
+                    <FileCheck className="w-4 h-4 text-emerald-600" />
+                    <span>{language === "ta" ? "விண்ணப்பிக்க தேவையான ஆவணங்கள்" : "Required Documents Checklist"}</span>
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    {(selectedSchemeForDetails.required_documents && selectedSchemeForDetails.required_documents.length > 0) ? (
+                      selectedSchemeForDetails.required_documents.map((doc, idx) => (
+                        <div
+                          key={idx}
+                          className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex items-center justify-between gap-2"
+                        >
+                          <div className="flex items-center gap-2">
+                            <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <span className="font-semibold text-slate-800 dark:text-slate-200">
+                              {language === "ta" ? (doc.name_ta || doc.name) : doc.name}
+                            </span>
+                          </div>
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                            doc.required !== false ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-slate-100 text-slate-600"
+                          }`}>
+                            {doc.required !== false ? "Mandatory" : "Optional"}
+                          </span>
+                        </div>
+                      ))
+                    ) : (
+                      <>
+                        <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex items-center gap-2">
+                          <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span className="font-semibold text-slate-800 dark:text-slate-200">
+                            {language === "ta" ? "கணினி பட்டா மற்றும் சிட்டா நகல்" : "Computer Patta & Chitta (eservices.tn.gov.in)"}
+                          </span>
+                        </div>
+                        <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex items-center gap-2">
+                          <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span className="font-semibold text-slate-800 dark:text-slate-200">
+                            {language === "ta" ? "விவசாயியின் ஆதார் அட்டை" : "Applicant Farmer Aadhaar Card"}
+                          </span>
+                        </div>
+                        <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex items-center gap-2">
+                          <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span className="font-semibold text-slate-800 dark:text-slate-200">
+                            {language === "ta" ? "வங்கி கணக்கு புத்தகம் (IFSC உடன்)" : "Bank Passbook Front Page (with IFSC & Account No)"}
+                          </span>
+                        </div>
+                        <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex items-center gap-2">
+                          <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span className="font-semibold text-slate-800 dark:text-slate-200">
+                            {language === "ta" ? "குடும்ப அட்டை / ரேஷன் கார்டு" : "Smart Ration Card / Family Card"}
+                          </span>
+                        </div>
+                        <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex items-center gap-2">
+                          <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span className="font-semibold text-slate-800 dark:text-slate-200">
+                            {language === "ta" ? "பாஸ்போர்ட் அளவு புகைப்படம் (2)" : "Recent Passport Size Photographs (2 copies)"}
+                          </span>
+                        </div>
+                        <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex items-center gap-2">
+                          <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span className="font-semibold text-slate-800 dark:text-slate-200">
+                            {language === "ta" ? "விஏஓ அடங்கல் சான்று (VAO Adangal)" : "VAO Adangal / Cultivation Certificate"}
+                          </span>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* 5. How to Apply & Offices */}
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[var(--surface-muted)] border border-slate-200 dark:border-[var(--border)] space-y-3">
+                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                    <ListOrdered className="w-4 h-4 text-emerald-600" />
+                    <span>{language === "ta" ? "விண்ணப்பிக்கும் முறை மற்றும் அரசு அலுவலகம்" : "Application Mode & Office Details"}</span>
+                  </h4>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                      <strong className="block text-slate-900 dark:text-white mb-1">
+                        🌐 {language === "ta" ? "இணையவழி விண்ணப்பம்" : "Online Application"}
+                      </strong>
+                      <p className="text-slate-600 dark:text-slate-400">
+                        {language === "ta"
+                          ? "உழவன் செயலி (Uzhavan App) அல்லது அதிகாரப்பூர்வ இணையதளம் மூலம் நேரடியாக விண்ணப்பிக்கலாம்."
+                          : "Apply directly online via the Uzhavan App, TNeGA e-Sevai, or the official government scheme portal."}
+                      </p>
+                    </div>
+
+                    <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                      <strong className="block text-slate-900 dark:text-white mb-1">
+                        🏛️ {language === "ta" ? "நேரடி அலுவலகம்" : "Offline / Physical Submission"}
+                      </strong>
+                      <p className="text-slate-600 dark:text-slate-400">
+                        {selectedSchemeForDetails.offline_office_info ||
+                          (language === "ta"
+                            ? "வட்டார வேளாண்மை உதவி இயக்குநர் அலுவலகம் (ADA Office) அல்லது தோட்டக்கலை அலுவலகம்."
+                            : "Block Agricultural Extension Centre (ADA Office) or Assistant Director of Horticulture.")}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800">
+                    <span className="flex items-center gap-1.5 font-medium">
+                      <PhoneCall className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>Kisan Helpline: <strong>1800-180-1551 (Toll-Free 24x7)</strong></span>
+                    </span>
+                    <span className="font-mono text-[11px] text-slate-500">
+                      Source: {selectedSchemeForDetails.official_source_name}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Sticky Footer Actions */}
+              <div className="p-4 sm:p-5 border-t border-slate-200 dark:border-[var(--border)] bg-slate-50/90 dark:bg-[#111f17] flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handleCopyLink(selectedSchemeForDetails.id)}
+                    className="py-2.5 px-3.5 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-slate-900 text-slate-700 dark:text-emerald-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-all flex items-center gap-1.5 shadow-2xs"
+                    title="Copy direct link to this scheme"
+                  >
+                    {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedLink ? (language === "ta" ? "இணைப்பு நகலெடுக்கப்பட்டது!" : "Link Copied!") : (language === "ta" ? "இணைப்பை பகிர்" : "Share Link")}</span>
+                  </button>
+
+                  <Link
+                    href={`/schemes/${selectedSchemeForDetails.id}`}
+                    className="py-2.5 px-3.5 rounded-xl border border-slate-200 dark:border-[var(--border)] bg-white dark:bg-slate-900 text-slate-700 dark:text-emerald-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-all flex items-center gap-1.5 shadow-2xs"
+                    title="Open in dedicated full page"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>{language === "ta" ? "தனிப் பக்கம்" : "Open Page"}</span>
+                  </Link>
+                </div>
+
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Link
+                    href={`/scheme-assistant?scheme_id=${selectedSchemeForDetails.id}`}
+                    className="py-2.5 px-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-800 dark:text-[#00F5A0] text-xs font-bold transition-all flex items-center gap-1.5"
+                  >
+                    <Sparkles className="w-4 h-4 text-[#00F5A0]" />
+                    <span>{language === "ta" ? "தகுதி சரிபார் (AI Assistant)" : "Check Eligibility (AI)"}</span>
+                  </Link>
+
+                  {selectedSchemeForDetails.official_source_url && (
+                    <a
+                      href={selectedSchemeForDetails.official_source_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#00F5A0] to-[#16A34A] hover:brightness-105 text-slate-950 text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm"
+                    >
+                      <span>{language === "ta" ? "அரசு இணையதளம் செல்ல" : "Official Govt Portal"}</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+
+                  <button
+                    onClick={() => setSelectedSchemeForDetails(null)}
+                    className="py-2.5 px-4 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold transition-colors"
+                  >
+                    {language === "ta" ? "மூடு" : "Close"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </DashboardLayout>
   );
@@ -755,7 +1163,8 @@ function SchemeCard({
   t,
   isCompared,
   onToggleSave,
-  onToggleCompare
+  onToggleCompare,
+  onViewDetails,
 }: {
   scheme: Scheme;
   language: string;
@@ -763,10 +1172,25 @@ function SchemeCard({
   isCompared: boolean;
   onToggleSave: () => void;
   onToggleCompare: () => void;
+  onViewDetails: () => void;
 }) {
   return (
     <div className="premium-card rounded-3xl border border-slate-200/80 dark:border-[var(--border)] bg-white dark:bg-[var(--surface)] p-5 shadow-md hover:border-emerald-400 dark:hover:border-[#00F5A0]/60 transition-all flex flex-col justify-between group relative overflow-hidden">
       <div>
+        {/* Availability & Public Status Banner */}
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold bg-emerald-500/15 text-emerald-800 dark:text-[#00F5A0] border border-emerald-500/30">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            {language === "ta" ? "பொதுமக்களுக்கு கிடைக்கும் திட்டம்" : "Available for Public"}
+          </span>
+          <span className="text-[10px] font-semibold text-slate-500 dark:text-emerald-300/80 truncate max-w-[120px]">
+            {scheme.application_mode}
+          </span>
+        </div>
+
         {/* Top Badges & Actions */}
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="flex flex-wrap gap-1.5 items-center">
@@ -812,7 +1236,10 @@ function SchemeCard({
         </div>
 
         {/* Titles */}
-        <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-[#00F5A0] transition-colors line-clamp-2 leading-snug">
+        <h3
+          onClick={onViewDetails}
+          className="text-base font-bold text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-[#00F5A0] transition-colors line-clamp-2 leading-snug cursor-pointer"
+        >
           {language === "ta" ? scheme.name_ta : scheme.name_en}
         </h3>
         <p className="text-xs text-emerald-800/80 dark:text-emerald-300/80 font-medium mt-1 truncate">
@@ -865,19 +1292,27 @@ function SchemeCard({
 
       {/* Action Buttons */}
       <div className="mt-5 pt-3.5 border-t border-slate-100 dark:border-[var(--border)] flex items-center gap-2">
-        <Link
-          href={`/schemes/${scheme.id}`}
-          className="flex-1 text-center py-2 px-3 rounded-xl bg-gradient-to-r from-[#00F5A0] to-[#16A34A] text-slate-950 text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-sm"
+        <button
+          onClick={onViewDetails}
+          className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-[#00F5A0] to-[#16A34A] hover:brightness-105 text-slate-950 text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-sm cursor-pointer"
         >
-          <span>{t.viewDetails}</span>
+          <span>{language === "ta" ? "முழு விவரங்கள் பார்க்க" : "View Full Details"}</span>
           <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
+        </button>
         <Link
           href={`/scheme-assistant?scheme_id=${scheme.id}`}
-          className="py-2 px-3 rounded-xl border border-slate-200 dark:border-[var(--border)] text-slate-700 dark:text-emerald-200 hover:bg-slate-50 dark:hover:bg-[var(--surface-muted)] text-xs font-semibold transition-colors flex items-center gap-1 shrink-0"
+          className="py-2 px-2.5 rounded-xl border border-slate-200 dark:border-[var(--border)] text-slate-700 dark:text-emerald-200 hover:bg-slate-50 dark:hover:bg-[var(--surface-muted)] text-xs font-semibold transition-colors flex items-center gap-1 shrink-0"
+          title={language === "ta" ? "செயற்கை நுண்ணறிவு தகுதி சரிபார்ப்பு" : "Check AI Eligibility"}
         >
           <Sparkles className="w-3.5 h-3.5 text-[#00F5A0]" />
           <span>{language === "ta" ? "தகுதி" : "Check"}</span>
+        </Link>
+        <Link
+          href={`/schemes/${scheme.id}`}
+          className="p-2 rounded-xl border border-slate-200 dark:border-[var(--border)] text-slate-500 dark:text-emerald-300 hover:bg-slate-50 dark:hover:bg-[var(--surface-muted)] transition-colors shrink-0"
+          title={language === "ta" ? "தனிப் பக்கத்தில் திறக்கவும்" : "Open standalone page"}
+        >
+          <ExternalLink className="w-3.5 h-3.5" />
         </Link>
       </div>
     </div>

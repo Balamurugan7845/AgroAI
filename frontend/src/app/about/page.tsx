@@ -25,8 +25,8 @@ export default function AboutPage() {
   const { language } = useI18n();
 
   return (
-    <DashboardLayout requireAuth={false}>
-      <div className="max-w-6xl mx-auto space-y-12 pb-16">
+    <DashboardLayout requireAuth={false} showSidebar={false}>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-12">
         {/* Hero Section */}
         <div className="rounded-3xl bg-gradient-to-br from-emerald-900 via-teal-950 to-slate-950 text-white p-8 sm:p-12 relative overflow-hidden border border-emerald-800/40 shadow-2xl">
           <div className="absolute right-0 top-0 bottom-0 w-1/2 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-emerald-500/20 via-teal-500/5 to-transparent pointer-events-none" />

@@ -4,6 +4,15 @@ import path from "path";
 const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.resolve(__dirname, ".."),
+  async redirects() {
+    return [
+      {
+        source: "/schemes-gov",
+        destination: "/schemes",
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     const backendOrigin =
       process.env.BACKEND_INTERNAL_URL ||

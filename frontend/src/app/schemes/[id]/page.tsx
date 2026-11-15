@@ -242,7 +242,7 @@ function SchemeDetailContent() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-16">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
         {/* Navigation Breadcrumb & Back */}
         <div className="flex items-center justify-between">
           <Link
@@ -567,7 +567,7 @@ function SchemeDetailContent() {
 
 export default function SchemeDetailPage() {
   return (
-    <DashboardLayout requireAuth={false}>
+    <DashboardLayout requireAuth={false} showSidebar={true}>
       <Suspense
         fallback={
           <div className="py-24 flex flex-col items-center justify-center">
