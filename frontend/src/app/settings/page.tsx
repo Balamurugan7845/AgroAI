@@ -196,16 +196,17 @@ export default function SettingsPage() {
     setIsSaving(true);
 
     try {
+      // 1. Save all UI prefs to localStorage immediately (works even if API fails)
       localStorage.setItem("agroai_theme", theme);
       localStorage.setItem("agroai_accent", accent);
       localStorage.setItem("agroai_density", layoutDensity);
       localStorage.setItem("agroai_animations", String(animationsEnabled));
       localStorage.setItem("agroai_land_unit", landUnit);
       localStorage.setItem("agroai_ai_detail", aiDetail);
-      // Persist language choice so it survives page reload
       localStorage.setItem("agroai_lang", aiLang);
       setLanguage(aiLang);
 
+      // 2. Save UI preferences (theme, language, notifications) to backend
       await api.put("/settings", {
         theme,
         accentColor: accent,
@@ -219,6 +220,15 @@ export default function SettingsPage() {
         notifySchemes: notifications.governmentSchemeUpdates,
         aiResponseDetail: aiDetail,
         aiVoiceEnabled,
+      }).catch(() => {});
+
+      // 3. Save profile details (name, phone, district, farm info) to backend
+      await api.put("/settings/profile", {
+        fullName,
+        phoneNumber,
+        district,
+        landArea,
+        irrigationMethod,
       }).catch(() => {});
 
       setSaveSuccess(true);

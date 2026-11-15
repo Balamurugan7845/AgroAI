@@ -5,6 +5,7 @@ import { AuthRequest } from '../middleware/auth';
 export class SettingsController {
   /**
    * GET /api/v1/settings
+   * Returns UserPreference + User profile + FarmerProfile merged
    */
   static async getSettings(req: AuthRequest, res: Response) {
     const userId = req.user?.id;
@@ -24,7 +25,24 @@ export class SettingsController {
             },
           });
         }
-        return res.json(pref);
+
+        // Also fetch user profile + farmer profile for settings page display
+        const user = await prisma.user.findUnique({
+          where: { id: userId },
+          select: { fullName: true, phoneNumber: true, email: true },
+        });
+        const farmerProfile = await prisma.farmerProfile.findUnique({
+          where: { userId },
+          select: {
+            primaryDistrict: true,
+            totalLandAreaAcre: true,
+            primaryIrrigationMethod: true,
+            farmerIdCardNumber: true,
+            aadhaarNumberMasked: true,
+          },
+        });
+
+        return res.json({ ...pref, profile: user, farmerProfile });
       }
 
       const firstPref = await prisma.userPreference.findFirst();
@@ -33,6 +51,52 @@ export class SettingsController {
       res.status(404).json({ error: 'User preferences not found in database' });
     } catch (err: any) {
       res.status(500).json({ error: err.message || 'Failed to load user preferences from database' });
+    }
+  }
+
+  /**
+   * PUT /api/v1/settings/profile
+   * Update user profile + farmer profile details
+   */
+  static async updateProfile(req: AuthRequest, res: Response) {
+    const userId = req.user?.id;
+    if (!userId) return res.status(401).json({ error: 'Authentication required' });
+
+    const { fullName, phoneNumber, district, landArea, irrigationMethod, farmerIdCardNumber } = req.body;
+
+    try {
+      // Update User table
+      if (fullName || phoneNumber) {
+        const userUpdate: any = {};
+        if (fullName?.trim()) userUpdate.fullName = fullName.trim();
+        if (phoneNumber?.trim()) userUpdate.phoneNumber = phoneNumber.trim();
+        await prisma.user.update({ where: { id: userId }, data: userUpdate });
+      }
+
+      // Upsert FarmerProfile table
+      const farmerUpdate: any = {};
+      if (district) farmerUpdate.primaryDistrict = district;
+      if (landArea !== undefined && landArea !== '') farmerUpdate.totalLandAreaAcre = parseFloat(String(landArea)) || 0;
+      if (irrigationMethod) farmerUpdate.primaryIrrigationMethod = irrigationMethod;
+      if (farmerIdCardNumber) farmerUpdate.farmerIdCardNumber = farmerIdCardNumber;
+
+      if (Object.keys(farmerUpdate).length > 0) {
+        await prisma.farmerProfile.upsert({
+          where: { userId },
+          update: farmerUpdate,
+          create: {
+            userId,
+            primaryDistrict: district || 'Thanjavur',
+            totalLandAreaAcre: parseFloat(String(landArea)) || 0,
+            primaryIrrigationMethod: irrigationMethod || null,
+            farmerIdCardNumber: farmerIdCardNumber || null,
+          },
+        });
+      }
+
+      return res.json({ message: 'Profile updated successfully' });
+    } catch (err: any) {
+      res.status(400).json({ error: err.message || 'Failed to update profile' });
     }
   }
 
