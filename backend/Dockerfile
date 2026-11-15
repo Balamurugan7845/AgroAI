@@ -8,10 +8,10 @@ RUN apk add --no-cache openssl
 COPY package.json ./
 COPY prisma ./prisma/
 
-RUN npm install --include=dev
+RUN npm install
 
-# Generate Prisma Client (pinned to matching 5.14.0 version)
-RUN npx prisma@5.14.0 generate --schema=prisma/schema.prisma
+# Generate Prisma Client using locally installed binary
+RUN ./node_modules/.bin/prisma generate --schema=prisma/schema.prisma
 
 COPY . .
 RUN npm run build
