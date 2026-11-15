@@ -295,9 +295,11 @@ function SchemeDetailContent() {
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white leading-snug tracking-tight">
             {language === "ta" ? scheme.name_ta : scheme.name_en}
           </h1>
-          <p className="text-sm font-semibold text-emerald-700 dark:text-[#00F5A0] mt-1">
-            {language === "ta" ? scheme.name_en : scheme.name_ta}
-          </p>
+          {language === "ta" && scheme.name_en && scheme.name_en !== scheme.name_ta ? (
+            <p className="text-sm font-semibold text-emerald-700 dark:text-[#00F5A0] mt-1">
+              {scheme.name_en}
+            </p>
+          ) : null}
 
           <p className="text-xs text-slate-500 dark:text-emerald-200/70 mt-3 flex items-center gap-1.5">
             <Building2 className="w-4 h-4 shrink-0 text-slate-400 dark:text-[#00F5A0]" />

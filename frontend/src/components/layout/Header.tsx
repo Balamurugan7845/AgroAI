@@ -51,6 +51,7 @@ import {
 export const Header: React.FC = () => {
   const { user, logout } = useAuth();
   const { language, setLanguage, t } = useI18n();
+  const isTamil = language === "ta";
   const pathname = usePathname();
   const router = useRouter();
 
@@ -215,37 +216,37 @@ export const Header: React.FC = () => {
 
   const authNavCategories = [
     {
-      title: "Farm Operations",
+      title: isTamil ? "பண்ணை மேலாண்மை" : "Farm Operations",
       items: [
         { name: t.dashboard, href: "/dashboard", icon: LayoutDashboard },
-        { name: "Decision Center", href: "/decision-center", icon: BrainCircuit },
+        { name: isTamil ? "முடிவெடுக்கும் மையம்" : "Decision Center", href: "/decision-center", icon: BrainCircuit },
         { name: t.farms, href: "/farms", icon: MapPin },
-        { name: "Daily Farm Diary", href: "/diary", icon: BookOpen },
-        { name: "Input Inventory", href: "/inventory", icon: Boxes },
+        { name: isTamil ? "பண்ணை நாட்குறிப்பு" : "Daily Farm Diary", href: "/diary", icon: BookOpen },
+        { name: isTamil ? "உரங்கள் & இருப்பு" : "Input Inventory", href: "/inventory", icon: Boxes },
         { name: t.calendar, href: "/calendar", icon: CalendarDays },
         { name: t.expenses, href: "/expenses", icon: IndianRupee },
       ]
     },
     {
-      title: "AI & Decision Science",
+      title: isTamil ? "AI & வேளாண் அறிவியல்" : "AI & Decision Science",
       items: [
-        { name: "AI Predictions", href: "/predictions", icon: BrainCircuit },
-        { name: "Leaf Disease Detection", href: "/disease-detection", icon: Activity },
-        { name: "Crop Recommendation", href: "/crop-recommendation", icon: Sprout },
-        { name: "Soil Health Analysis", href: "/soil-analysis", icon: FlaskConical },
-        { name: "Weather Intelligence", href: "/weather", icon: CloudSun },
-        { name: "Water Management", href: "/water-management", icon: SlidersHorizontal },
+        { name: isTamil ? "AI கணிப்பு & பரிந்துரை" : "AI Predictions", href: "/predictions", icon: BrainCircuit },
+        { name: isTamil ? "இலை நோய் கண்டறிதல்" : "Leaf Disease Detection", href: "/disease-detection", icon: Activity },
+        { name: isTamil ? "பயிர் தேர்வுப் பரிந்துரை" : "Crop Recommendation", href: "/crop-recommendation", icon: Sprout },
+        { name: isTamil ? "மண் வளப் பரிசோதனை" : "Soil Health Analysis", href: "/soil-analysis", icon: FlaskConical },
+        { name: isTamil ? "வானிலை முன்னறிவிப்பு" : "Weather Intelligence", href: "/weather", icon: CloudSun },
+        { name: isTamil ? "பாசன நீர் மேலாண்மை" : "Water Management", href: "/water-management", icon: SlidersHorizontal },
       ]
     },
     {
-      title: "Farmer Services & Schemes",
+      title: isTamil ? "விவசாயிகள் சேவைகள் & திட்டங்கள்" : "Farmer Services & Schemes",
       items: [
-        { name: "Secure Document Vault", href: "/documents", icon: FolderLock },
-        { name: "Mandi Market Prices", href: "/market", icon: TrendingUp },
-        { name: "Government Schemes", href: "/schemes", icon: Landmark },
-        { name: "AI Scheme Assistant", href: "/scheme-assistant", icon: Sparkles },
-        { name: "Expert Consultation", href: "/experts", icon: Stethoscope },
-        { name: "AgroAI Voice Copilot", href: "/assistant", icon: BotMessageSquare },
+        { name: isTamil ? "பாதுகாப்பான ஆவணப் பெட்டகம்" : "Secure Document Vault", href: "/documents", icon: FolderLock },
+        { name: isTamil ? "மண்டி சந்தை விலைகள்" : "Mandi Market Prices", href: "/market", icon: TrendingUp },
+        { name: isTamil ? "அரசு வேளாண் திட்டங்கள்" : "Government Schemes", href: "/schemes", icon: Landmark },
+        { name: isTamil ? "திட்ட வழிகாட்டி AI" : "AI Scheme Assistant", href: "/scheme-assistant", icon: Sparkles },
+        { name: isTamil ? "நிபுணர் ஆலோசனை" : "Expert Consultation", href: "/experts", icon: Stethoscope },
+        { name: isTamil ? "வேளாண் குரல் உதவியாளர்" : "AgroAI Voice Copilot", href: "/assistant", icon: BotMessageSquare },
         { name: t.settings, href: "/settings", icon: SettingsIcon },
       ]
     }
@@ -253,37 +254,37 @@ export const Header: React.FC = () => {
 
   if (isAdmin || isStaff) {
     authNavCategories.push({
-      title: "Administration & Governance",
+      title: isTamil ? "நிர்வாகம் & ஆளுகை" : "Administration & Governance",
       items: [
-        { name: "Admin Dashboard", href: "/admin/dashboard", icon: ShieldAlert },
-        { name: "Page Limits & Screen Density", href: "/admin/settings", icon: SlidersHorizontal },
-        { name: "Website Customization CMS", href: "/admin/cms", icon: Palette },
-        { name: "Livestock Schemes & Governance", href: "/admin/livestock", icon: Building2 },
-        { name: "Dataset Management (Auto/Manual)", href: "/admin/datasets", icon: Boxes },
-        { name: "AI Assistant & RAG Setup", href: "/admin/assistant", icon: BotMessageSquare },
-        { name: "RBAC Permission Matrix", href: "/admin/roles", icon: ShieldCheck },
-        { name: "Schemes CMS", href: "/admin/schemes", icon: Landmark },
-        { name: "AI Models & Evaluation", href: "/admin/predictions", icon: BrainCircuit },
-        { name: "Audit Trail Logs", href: "/admin/audit-logs", icon: FileText },
-        { name: "User Management", href: "/admin/users", icon: ShieldCheck },
+        { name: isTamil ? "நிர்வாக பலகை" : "Admin Dashboard", href: "/admin/dashboard", icon: ShieldAlert },
+        { name: isTamil ? "தள அமைப்புகள் & வடிவமைப்பு" : "Page Limits & Screen Density", href: "/admin/settings", icon: SlidersHorizontal },
+        { name: isTamil ? "இணையதள தனிப்பயனாக்கம் (CMS)" : "Website Customization CMS", href: "/admin/cms", icon: Palette },
+        { name: isTamil ? "கால்நடை திட்டங்கள் & ஆளுகை" : "Livestock Schemes & Governance", href: "/admin/livestock", icon: Building2 },
+        { name: isTamil ? "தரவுத்தொகுப்பு மேலாண்மை" : "Dataset Management (Auto/Manual)", href: "/admin/datasets", icon: Boxes },
+        { name: isTamil ? "AI உதவியாளர் & RAG" : "AI Assistant & RAG Setup", href: "/admin/assistant", icon: BotMessageSquare },
+        { name: isTamil ? "அனுமதி மேலாண்மை (RBAC)" : "RBAC Permission Matrix", href: "/admin/roles", icon: ShieldCheck },
+        { name: isTamil ? "திட்டங்கள் CMS" : "Schemes CMS", href: "/admin/schemes", icon: Landmark },
+        { name: isTamil ? "AI மாதிரிகள் & மதிப்பீடு" : "AI Models & Evaluation", href: "/admin/predictions", icon: BrainCircuit },
+        { name: isTamil ? "தணிக்கை பதிவுகள்" : "Audit Trail Logs", href: "/admin/audit-logs", icon: FileText },
+        { name: isTamil ? "பயனர் மேலாண்மை" : "User Management", href: "/admin/users", icon: ShieldCheck },
       ]
     });
   }
 
   const guestNavCategories = [
     {
-      title: "Public Agricultural Portals",
+      title: isTamil ? "பொது வேளாண்மை தளங்கள்" : "Public Agricultural Portals",
       items: [
         { name: t.schemes, href: "/schemes", icon: Landmark },
         { name: t.schemeAssistant, href: "/scheme-assistant", icon: Sparkles },
-        { name: "Mandi Market Prices", href: "/market", icon: TrendingUp },
-        { name: "Expert Agronomists", href: "/experts", icon: Stethoscope },
+        { name: isTamil ? "மண்டி சந்தை விலைகள்" : "Mandi Market Prices", href: "/market", icon: TrendingUp },
+        { name: isTamil ? "வேளாண் நிபுணர்கள்" : "Expert Agronomists", href: "/experts", icon: Stethoscope },
         { name: t.assistant, href: "/assistant", icon: BotMessageSquare },
         { name: t.weather, href: "/weather", icon: CloudSun },
-        { name: "Alerts & Advisories", href: "/alerts", icon: Bell },
-        { name: "Platform Features", href: "/features", icon: BrainCircuit },
+        { name: isTamil ? "எச்சரிக்கைகள் & ஆலோசனைகள்" : "Alerts & Advisories", href: "/alerts", icon: Bell },
+        { name: isTamil ? "தளத்தின் சிறப்பம்சங்கள்" : "Platform Features", href: "/features", icon: BrainCircuit },
         { name: t.about, href: "/about", icon: Sprout },
-        { name: "Privacy Policy", href: "/privacy-policy", icon: ShieldCheck },
+        { name: isTamil ? "தனியுரிமைக் கொள்கை" : "Privacy Policy", href: "/privacy-policy", icon: ShieldCheck },
         { name: t.contact, href: "/contact", icon: PhoneCall },
       ]
     }
@@ -345,7 +346,9 @@ export const Header: React.FC = () => {
             className="hidden md:flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-[var(--surface-muted)]/70 hover:bg-[var(--surface-muted)] border border-[var(--border)] text-xs text-[var(--text-secondary)] transition-all cursor-pointer shadow-2xs max-w-sm w-full mx-3 lg:mx-4"
           >
             <Search className="w-3.5 h-3.5 text-[#168653] shrink-0" />
-            <span className="flex-1 text-left font-medium truncate">Search AgroAI pages, tools, schemes...</span>
+            <span className="flex-1 text-left font-medium truncate">
+              {isTamil ? "AgroAI பக்கங்கள், கருவிகள், திட்டங்களைத் தேடுங்கள்..." : "Search AgroAI pages, tools, schemes..."}
+            </span>
             <kbd className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-[var(--surface)] border border-[var(--border)] text-[var(--text-secondary)] shadow-2xs shrink-0">
               Ctrl K
             </kbd>
@@ -369,7 +372,7 @@ export const Header: React.FC = () => {
                 className="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#D6A84B]/15 border border-[#D6A84B]/30 text-[#D6A84B] dark:text-[#E3BC6A] text-xs font-semibold hover:bg-[#D6A84B]/25 transition-all shrink-0"
               >
                 <ShieldAlert className="w-3.5 h-3.5" />
-                <span>Admin Suite</span>
+                <span>{isTamil ? "நிர்வாக பலகை" : "Admin Suite"}</span>
               </Link>
             )}
 
@@ -391,10 +394,10 @@ export const Header: React.FC = () => {
                     <div className="px-4 pb-2 border-b border-[var(--border)] flex items-center justify-between">
                       <span className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
                         <Bell className="w-3.5 h-3.5 text-[#168653]" />
-                        Agricultural Alerts ({notifications.length})
+                        {isTamil ? `வேளாண் எச்சரிக்கைகள் (${notifications.length})` : `Agricultural Alerts (${notifications.length})`}
                       </span>
                       <span className="text-[10px] text-[#168653] font-semibold">
-                        Live Agrometeorology
+                        {isTamil ? "வானிலை தகவல்" : "Live Agrometeorology"}
                       </span>
                     </div>
 
@@ -430,13 +433,13 @@ export const Header: React.FC = () => {
                         onClick={() => setNotificationsOpen(false)}
                         className="text-[#168653] font-semibold hover:underline"
                       >
-                        All Advisories &rarr;
+                        {isTamil ? "அனைத்து ஆலோசனைகளும் →" : "All Advisories →"}
                       </Link>
                       <button
                         onClick={() => setNotificationsOpen(false)}
                         className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-[11px] cursor-pointer"
                       >
-                        Dismiss
+                        {isTamil ? "மூடு" : "Dismiss"}
                       </button>
                     </div>
                   </div>
@@ -444,18 +447,13 @@ export const Header: React.FC = () => {
               </div>
             )}
 
-            {/* Language Switcher - Compact single toggle on mobile/small-tablet, segmented switch on desktop */}
-            <button
-              onClick={() => setLanguage(language === "en" ? "ta" : "en")}
-              title={language === "en" ? "தமிழுக்கு மாற்றவும்" : "Switch to English"}
-              className="md:hidden px-2 py-1 rounded-lg border border-[var(--border)] font-bold text-[11px] text-[#168653] dark:text-[#00F5A0] bg-[var(--surface-muted)] shrink-0 transition-all active:scale-95 cursor-pointer"
-            >
-              {language === "en" ? "தமிழ்" : "EN"}
-            </button>
-
-            <div className="hidden md:flex items-center rounded-xl bg-[var(--surface-muted)] p-0.5 border border-[var(--border)] text-xs font-medium shrink-0">
+            {/* Unified Language Switcher (Segmented switch with active highlighting on all screens) */}
+            <div className="flex items-center rounded-xl bg-[var(--surface-muted)] p-0.5 border border-[var(--border)] text-xs font-medium shrink-0">
               <button
+                type="button"
                 onClick={() => setLanguage("en")}
+                aria-label="Switch language to English"
+                title="Switch language to English"
                 className={`px-2 py-1 rounded-lg text-[11px] transition-all cursor-pointer ${
                   language === "en"
                     ? "bg-[#168653] text-white shadow-xs font-bold"
@@ -465,7 +463,10 @@ export const Header: React.FC = () => {
                 EN
               </button>
               <button
+                type="button"
                 onClick={() => setLanguage("ta")}
+                aria-label="தமிழுக்கு மாற்றவும்"
+                title="தமிழுக்கு மாற்றவும்"
                 className={`px-2 py-1 rounded-lg text-[11px] transition-all cursor-pointer ${
                   language === "ta"
                     ? "bg-[#168653] text-white shadow-xs font-bold"
@@ -564,7 +565,7 @@ export const Header: React.FC = () => {
                         className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors group"
                       >
                         <LayoutDashboard className="w-4 h-4 text-[#168653] group-hover:scale-110 transition-transform" />
-                        <span>Farm Dashboard</span>
+                        <span>{isTamil ? "முகப்பு பலகை" : "Farm Dashboard"}</span>
                       </Link>
                       <Link
                         href="/farms"
@@ -572,7 +573,7 @@ export const Header: React.FC = () => {
                         className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors group"
                       >
                         <MapPin className="w-4 h-4 text-[#168653] group-hover:scale-110 transition-transform" />
-                        <span>My Registered Plots</span>
+                        <span>{isTamil ? "பதிவு செய்யப்பட்ட நிலங்கள்" : "My Registered Plots"}</span>
                       </Link>
                       <Link
                         href="/settings"
@@ -580,14 +581,14 @@ export const Header: React.FC = () => {
                         className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors group"
                       >
                         <SettingsIcon className="w-4 h-4 text-[#168653] group-hover:scale-110 transition-transform" />
-                        <span>Settings & Regional Preferences</span>
+                        <span>{isTamil ? "அமைப்புகள் & விருப்பங்கள்" : "Settings & Regional Preferences"}</span>
                       </Link>
 
                       {isStaff && (
                         <>
                           <div className="pt-2 pb-1 px-3">
                             <span className="text-[10px] font-black uppercase tracking-wider text-[var(--text-secondary)]">
-                              Platform Controls
+                              {isTamil ? "நிர்வாகக் கட்டுப்பாடு" : "Platform Controls"}
                             </span>
                           </div>
                           <Link
@@ -596,7 +597,7 @@ export const Header: React.FC = () => {
                             className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors group"
                           >
                             <SlidersHorizontal className="w-4 h-4 text-[#10B981] group-hover:scale-110 transition-transform" />
-                            <span>Page Limits &amp; Alignment</span>
+                            <span>{isTamil ? "தள அமைப்புகள்" : "Page Limits & Alignment"}</span>
                           </Link>
                           <Link
                             href="/admin/roles"
@@ -604,7 +605,7 @@ export const Header: React.FC = () => {
                             className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors group"
                           >
                             <ShieldCheck className="w-4 h-4 text-[#D6A84B] group-hover:scale-110 transition-transform" />
-                            <span>RBAC Roles & Permissions</span>
+                            <span>{isTamil ? "அனுமதி மேலாண்மை (RBAC)" : "RBAC Roles & Permissions"}</span>
                           </Link>
                           <Link
                             href="/admin/cms"
@@ -612,7 +613,7 @@ export const Header: React.FC = () => {
                             className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors group"
                           >
                             <Palette className="w-4 h-4 text-[#0EA5E9] group-hover:scale-110 transition-transform" />
-                            <span>Website CMS Customizer</span>
+                            <span>{isTamil ? "இணையதள தனிப்பயனாக்கம்" : "Website CMS Customizer"}</span>
                           </Link>
                           <Link
                             href="/admin/datasets"
@@ -620,7 +621,7 @@ export const Header: React.FC = () => {
                             className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-muted)] transition-colors group"
                           >
                             <Boxes className="w-4 h-4 text-[#168653] group-hover:scale-110 transition-transform" />
-                            <span>Dataset Ingestion (Auto/Manual)</span>
+                            <span>{isTamil ? "தரவுத்தொகுப்பு மேலாண்மை" : "Dataset Ingestion (Auto/Manual)"}</span>
                           </Link>
                         </>
                       )}
@@ -631,7 +632,7 @@ export const Header: React.FC = () => {
                       <div className="flex items-center justify-between mb-2 px-1">
                         <span className="text-[11px] font-bold text-[var(--text-secondary)] flex items-center gap-1.5">
                           <Palette className="w-3.5 h-3.5 text-[#168653]" />
-                          Theme / தோற்றம்
+                          {isTamil ? "தோற்றம்" : "Theme"}
                         </span>
                         <span className="text-[10px] font-semibold text-[#168653] uppercase">
                           {theme}
@@ -648,7 +649,7 @@ export const Header: React.FC = () => {
                           }`}
                         >
                           <Sun className={`w-3.5 h-3.5 ${theme === "light" ? "text-amber-500 fill-amber-500" : ""}`} />
-                          <span>Light</span>
+                          <span>{isTamil ? "பகல்" : "Light"}</span>
                         </button>
                         <button
                           type="button"
@@ -660,7 +661,7 @@ export const Header: React.FC = () => {
                           }`}
                         >
                           <Moon className={`w-3.5 h-3.5 ${theme === "dark" ? "text-[#00F5A0] fill-[#00F5A0]" : ""}`} />
-                          <span>Dark</span>
+                          <span>{isTamil ? "இரவு" : "Dark"}</span>
                         </button>
                         <button
                           type="button"
@@ -676,7 +677,7 @@ export const Header: React.FC = () => {
                           }`}
                         >
                           <Laptop className="w-3.5 h-3.5" />
-                          <span>Auto</span>
+                          <span>{isTamil ? "தானியங்கு" : "Auto"}</span>
                         </button>
                       </div>
                     </div>
@@ -690,10 +691,10 @@ export const Header: React.FC = () => {
                       >
                         <span className="flex items-center gap-2">
                           <LogOut className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-                          <span>{t.logout || "Log Out"}</span>
+                          <span>{t.logout || (isTamil ? "வெளியேறு" : "Log Out")}</span>
                         </span>
                         <span className="text-[10px] text-[var(--text-secondary)] group-hover:text-[#DC2626] font-medium">
-                          Safe Disconnect &rarr;
+                          {isTamil ? "பாதுகாப்பான வெளியேற்றம் →" : "Safe Disconnect →"}
                         </span>
                       </button>
                     </div>
@@ -771,7 +772,9 @@ export const Header: React.FC = () => {
 
             <div className="pt-3 border-t border-[var(--border)] space-y-3">
               <div className="flex items-center justify-between px-2">
-                <span className="text-xs font-bold text-[var(--text-secondary)]">Theme / தோற்றம்</span>
+                <span className="text-xs font-bold text-[var(--text-secondary)]">
+                  {isTamil ? "தோற்றம்" : "Theme"}
+                </span>
                 <button
                   type="button"
                   onClick={cycleTheme}
@@ -781,12 +784,12 @@ export const Header: React.FC = () => {
                   {theme === "dark" ? (
                     <>
                       <Sun className="w-4 h-4 text-amber-400 fill-amber-400" />
-                      <span>Light</span>
+                      <span>{isTamil ? "பகல்" : "Light"}</span>
                     </>
                   ) : (
                     <>
                       <Moon className="w-4 h-4 text-[#168653] fill-[#168653]" />
-                      <span>Dark</span>
+                      <span>{isTamil ? "இரவு" : "Dark"}</span>
                     </>
                   )}
                 </button>

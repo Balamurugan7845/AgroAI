@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth-context";
 import { apiRequest } from "@/lib/api-client";
@@ -11,11 +12,15 @@ import { ShieldCheck, AlertCircle, ArrowRight } from "lucide-react";
 export default function AuthCallbackPage() {
   const router = useRouter();
   const { login } = useAuth();
+  const loginRef = useRef(login);
+  const hasStartedRef = useRef(false);
+  loginRef.current = login;
   const [status, setStatus] = useState<"loading" | "success" | "mfa" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState<string>("");
 
   useEffect(() => {
-    let isMounted = true;
+    if (hasStartedRef.current) return;
+    hasStartedRef.current = true;
 
     async function handleOAuthExchange() {
       try {
@@ -23,16 +28,36 @@ export default function AuthCallbackPage() {
           throw new Error("Supabase authentication is not active in this environment.");
         }
 
-        // Get session from Supabase OAuth redirect
-        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        // PKCE redirects return a one-time authorization code. Exchange it before
+        // reading the session because URL detection is disabled on this client.
+        const callbackUrl = new URL(window.location.href);
+        const queryParams = callbackUrl.searchParams;
+        const hashParams = new URLSearchParams(callbackUrl.hash.slice(1));
+        const oauthError =
+          queryParams.get("error_description") ||
+          hashParams.get("error_description") ||
+          queryParams.get("error") ||
+          hashParams.get("error");
 
-        if (sessionError || !session?.user) {
-          // Check hash parameters for direct error or access token
-          const hash = window.location.hash;
-          if (hash.includes("error_description=")) {
-            const desc = decodeURIComponent(hash.split("error_description=")[1].split("&")[0]);
-            throw new Error(desc.replace(/\+/g, " "));
-          }
+        if (oauthError) {
+          throw new Error(oauthError);
+        }
+
+        const code = queryParams.get("code");
+        let session: Session | null = null;
+
+        if (code) {
+          const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+          if (error) throw error;
+          session = data.session;
+          window.history.replaceState({}, document.title, callbackUrl.pathname);
+        } else {
+          const { data, error } = await supabase.auth.getSession();
+          if (error) throw error;
+          session = data.session;
+        }
+
+        if (!session?.user) {
           throw new Error("No active Google OAuth session detected. Please try signing in again.");
         }
 
@@ -62,8 +87,6 @@ export default function AuthCallbackPage() {
           }),
         });
 
-        if (!isMounted) return;
-
         // Check if user has Two-Factor Authentication enabled
         if (backendResult?.mfa_required) {
           setStatus("mfa");
@@ -77,7 +100,7 @@ export default function AuthCallbackPage() {
 
         if (backendResult?.access_token && backendResult?.user) {
           setStatus("success");
-          login(backendResult.access_token, backendResult.user);
+          loginRef.current(backendResult.access_token, backendResult.user);
 
           const roleStr = String(backendResult.user.role || "").toLowerCase();
           const targetPath = roleStr.includes("admin") ? "/admin/dashboard" : "/dashboard";
@@ -90,18 +113,13 @@ export default function AuthCallbackPage() {
 
         throw new Error("Invalid response received from AgroAI authentication server.");
       } catch (err: any) {
-        if (!isMounted) return;
         setStatus("error");
         setErrorMessage(err?.message || "Google authentication failed. Please try again.");
       }
     }
 
     handleOAuthExchange();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [login, router]);
+  }, [router]);
 
   return (
     <div className="min-h-screen bg-[var(--background)] flex flex-col items-center justify-center p-4">

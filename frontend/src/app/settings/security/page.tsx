@@ -403,25 +403,22 @@ export default function SecuritySettingsPage() {
                   >
                     Disable 2FA
                   </button>
-                  <button
-                    type="button"
-                    onClick={handleStartEnrollment}
-                    disabled={enrollLoading}
-                    className="px-4 py-2 rounded-xl bg-[var(--surface-muted)] hover:bg-[var(--border)] text-xs font-bold text-[var(--text-primary)] transition-all cursor-pointer"
+                  <Link
+                    href="/settings/security/setup-authenticator"
+                    className="px-4 py-2 rounded-xl bg-[var(--surface-muted)] hover:bg-[var(--border)] text-xs font-bold text-[var(--text-primary)] transition-all flex items-center gap-1.5 cursor-pointer"
                   >
-                    Re-enroll Device
-                  </button>
+                    <Smartphone className="w-3.5 h-3.5 text-[#168653]" />
+                    <span>Re-enroll Device</span>
+                  </Link>
                 </>
               ) : (
-                <button
-                  type="button"
-                  onClick={handleStartEnrollment}
-                  disabled={enrollLoading}
+                <Link
+                  href="/settings/security/setup-authenticator"
                   className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#123B2A] to-[#168653] hover:from-[#168653] hover:to-[#10B981] text-white text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Smartphone className="w-3.5 h-3.5" />
-                  <span>Enable Authenticator App</span>
-                </button>
+                  <span>Set Up Authenticator App</span>
+                </Link>
               )}
             </div>
           </div>

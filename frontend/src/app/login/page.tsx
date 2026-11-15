@@ -24,7 +24,8 @@ import {
 export default function LoginPage() {
   const router = useRouter();
   const { user, login, logout } = useAuth();
-  const { t } = useI18n();
+  const { language, t } = useI18n();
+  const isTamil = language === "ta";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -147,17 +148,19 @@ export default function LoginPage() {
             </div>
 
             <h1 className="text-2xl font-black text-[var(--text-primary)] tracking-tight">
-              Sign In to AgroAI
+              {isTamil ? "AgroAI-ல் உள்நுழையவும்" : "Sign In to AgroAI"}
             </h1>
 
             <div className="relative mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#168653]/15 text-[#168653] dark:text-[#34D399] border border-[#168653]/30 overflow-hidden shadow-2xs">
               <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/20 dark:via-[#00F5A0]/20 to-transparent animate-verify-shimmer" />
               <ShieldCheck className="w-3 h-3 text-[#168653] dark:text-[#34D399] animate-verify-check shrink-0" />
-              <span>Secure Farmer & Staff Gateway</span>
+              <span>{isTamil ? "பாதுகாப்பான உழவர் & ஊழியர் நுழைவாயில்" : "Secure Farmer & Staff Gateway"}</span>
             </div>
 
             <p className="text-xs text-[var(--text-secondary)] mt-2 font-medium">
-              Access your personalized farm plans, crop profit optimizer, and AI guidance
+              {isTamil
+                ? "உங்கள் தனிப்பயனாக்கப்பட்ட சாகுபடி திட்டங்கள், பயிர் லாப கணிப்பான் மற்றும் AI வழிகாட்டல்களை அணுகவும்"
+                : "Access your personalized farm plans, crop profit optimizer, and AI guidance"}
             </p>
           </div>
 
@@ -196,7 +199,7 @@ export default function LoginPage() {
             {/* Email Address */}
             <div>
               <label className="block text-xs font-bold text-[var(--text-primary)] mb-1.5">
-                Email Address
+                {isTamil ? "மின்னஞ்சல் முகவரி" : "Email Address"}
               </label>
               <div className="relative group">
                 <Mail className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-3 pointer-events-none transition-colors group-focus-within:text-[#168653]" />
@@ -214,13 +217,13 @@ export default function LoginPage() {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="block text-xs font-bold text-[var(--text-primary)]">
-                  Password
+                  {isTamil ? "கடவுச்சொல்" : "Password"}
                 </label>
                 <Link
                   href="/forgot-password"
                   className="text-[11px] font-semibold text-[#168653] dark:text-[#34D399] hover:underline cursor-pointer pointer-events-auto z-30 relative"
                 >
-                  Forgot password?
+                  {isTamil ? "கடவுச்சொல் மறந்துவிட்டதா?" : "Forgot password?"}
                 </Link>
               </div>
               <div className="relative group">
@@ -252,7 +255,9 @@ export default function LoginPage() {
                   onChange={(e) => setRememberMe(e.target.checked)}
                   className="w-4 h-4 rounded border-[var(--border)] accent-[#168653] cursor-pointer"
                 />
-                <span className="font-semibold text-[11px]">Remember this device</span>
+                <span className="font-semibold text-[11px]">
+                  {isTamil ? "இந்த சாதனத்தை நினைவில் கொள்க" : "Remember this device"}
+                </span>
               </label>
             </div>
 
@@ -265,11 +270,11 @@ export default function LoginPage() {
               {loading ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Signing In...</span>
+                  <span>{isTamil ? "உள்நுழைகிறது..." : "Signing In..."}</span>
                 </>
               ) : (
                 <>
-                  <span>Sign In</span>
+                  <span>{isTamil ? "உள்நுழைக" : "Sign In"}</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </>
               )}
@@ -281,7 +286,7 @@ export default function LoginPage() {
             <div className="relative flex items-center justify-center my-3">
               <div className="border-t border-[var(--border)] w-full" />
               <span className="bg-[var(--surface)] px-3 text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                Or Continue With
+                {isTamil ? "அல்லது இதன் மூலம் தொடரவும்" : "Or Continue With"}
               </span>
               <div className="border-t border-[var(--border)] w-full" />
             </div>
@@ -314,7 +319,7 @@ export default function LoginPage() {
                   />
                 </svg>
               )}
-              <span>Continue with Google</span>
+              <span>{isTamil ? "Google கணக்கு மூலம் உள்நுழைக" : "Continue with Google"}</span>
             </button>
           </div>
 
@@ -323,9 +328,11 @@ export default function LoginPage() {
             <div className="flex items-center justify-between text-[11px] font-bold text-[var(--text-secondary)]">
               <span className="flex items-center gap-1.5 text-[#168653] dark:text-[#34D399]">
                 <Sparkles className="w-3.5 h-3.5" />
-                1-Click Quick Demo Sign In
+                {isTamil ? "1-கிளிக் மாதிரி உள்நுழைவு" : "1-Click Quick Demo Sign In"}
               </span>
-              <span className="text-[10px] text-[var(--text-secondary)]">All 6 Roles Ready</span>
+              <span className="text-[10px] text-[var(--text-secondary)]">
+                {isTamil ? "அனைத்து 6 பொறுப்புகள் தயார்" : "All 6 Roles Ready"}
+              </span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -405,12 +412,12 @@ export default function LoginPage() {
           </div>
 
           <div className="mt-5 pt-3 border-t border-[var(--border)] text-center text-xs text-[var(--text-secondary)] relative z-30 pointer-events-auto">
-            Don&apos;t have an account?{" "}
+            {isTamil ? "கணக்கு இல்லையா?" : "Don't have an account?"}{" "}
             <Link
               href="/register"
               className="font-bold text-[#168653] dark:text-[#34D399] hover:underline cursor-pointer pointer-events-auto inline-block z-30 relative"
             >
-              Register as Farmer
+              {isTamil ? "விவசாயியாக பதிவு செய்க" : "Register as Farmer"}
             </Link>
           </div>
         </div>

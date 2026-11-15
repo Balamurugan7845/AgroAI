@@ -21,6 +21,7 @@ import {
 
 export default function ContactPage() {
   const { language } = useI18n();
+  const isTamil = language === "ta";
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -43,13 +44,13 @@ export default function ContactPage() {
           <div className="relative z-10 max-w-2xl space-y-3">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-700/60 border border-emerald-400/30 text-xs font-semibold text-emerald-200">
               <Phone className="w-3.5 h-3.5 text-emerald-300" />
-              {language === "ta" ? "24x7 உழவர் உதவி மையம் & தொடர்புகள்" : "24x7 Farmer Helpline & Agricultural Directory"}
+              {isTamil ? "24x7 உழவர் உதவி மையம் & தொடர்புகள்" : "24x7 Farmer Helpline & Agricultural Directory"}
             </span>
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-              {language === "ta" ? "வேளாண் துறை தொடர்புகள் & உதவி" : "Agricultural Support & Contacts"}
+              {isTamil ? "வேளாண் துறை தொடர்புகள் & உதவி மையம்" : "Agricultural Support & Contacts"}
             </h1>
             <p className="text-xs sm:text-sm text-emerald-100/90 leading-relaxed">
-              {language === "ta"
+              {isTamil
                 ? "மத்திய, மாநில அரசு வேளாண் திட்டங்கள், கிசான் கால் சென்டர், உழவன் செயலி மற்றும் உள்ளூர் வேளாண்மை உதவி இயக்குநர் அலுவலக தகவல்கள்."
                 : "Official agricultural helplines, Uzhavan App support, TNAU extension centers, and Block Assistant Director of Agriculture contacts across Tamil Nadu."}
             </p>
@@ -65,14 +66,16 @@ export default function ContactPage() {
             </div>
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block">
-                Toll-Free Nationwide 24x7
+                {isTamil ? "நாடு தழுவிய இலவச உதவி 24x7" : "Toll-Free Nationwide 24x7"}
               </span>
               <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
-                Kisan Call Centre (KCC)
+                {isTamil ? "கிசான் கால் சென்டர் (KCC)" : "Kisan Call Centre (KCC)"}
               </h3>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Instant voice advisory in Tamil with agricultural scientists answering crop, pest, weather, and subsidy queries.
+              {isTamil
+                ? "பயிர் பாதுகாப்பு, பூச்சி மேலாண்மை, மானியங்கள் மற்றும் வானிலை சந்தேகங்களுக்கு வேளாண் விஞ்ஞானிகளிடம் தமிழில் நேரடி ஆலோசனை."
+                : "Instant voice advisory in Tamil with agricultural scientists answering crop, pest, weather, and subsidy queries."}
             </p>
             <a
               href="tel:18001801551"
@@ -90,14 +93,16 @@ export default function ContactPage() {
             </div>
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400 block">
-                Govt of Tamil Nadu App
+                {isTamil ? "தமிழ்நாடு அரசு அதிகாரப்பூர்வ செயலி" : "Govt of Tamil Nadu App"}
               </span>
               <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
-                Uzhavan (உழவன்) App
+                {isTamil ? "உழவன் செயலி" : "Uzhavan Mobile App"}
               </h3>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Official portal to register for seed booking, machinery subsidies, crop insurance claim tracking, and market commodity prices.
+              {isTamil
+                ? "விதை முன்பதிவு, வேளாண் இயந்திர மானியம், பயிர்க் காப்பீடு நிலை மற்றும் சந்தை விலை நிலவரங்களுக்கான அதிகாரப்பூர்வ செயலி."
+                : "Official portal to register for seed booking, machinery subsidies, crop insurance claim tracking, and market commodity prices."}
             </p>
             <a
               href="https://tnagrisnet.tn.gov.in"
@@ -117,14 +122,16 @@ export default function ContactPage() {
             </div>
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 block">
-                Agronomic Knowledge Base
+                {isTamil ? "வேளாண் ஆராய்ச்சி வழிகாட்டி" : "Agronomic Knowledge Base"}
               </span>
               <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
-                TNAU Extension Portal
+                {isTamil ? "தமிழ்நாடு வேளாண் பல்கலைக்கழகம் (TNAU)" : "TNAU Extension Portal"}
               </h3>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Tamil Nadu Agricultural University Coimbatore research center, daily weather advisories, organic inputs, and diagnostic kits.
+              {isTamil
+                ? "கோயம்புத்தூர் வேளாண் பல்கலைக்கழகத்தின் தினசரி வானிலை முன்னறிவிப்பு, இயற்கை இடுபொருட்கள் மற்றும் நோய் கண்டறியும் வழிகாட்டி."
+                : "Tamil Nadu Agricultural University Coimbatore research center, daily weather advisories, organic inputs, and diagnostic kits."}
             </p>
             <a
               href="https://agritech.tnau.ac.in"
@@ -145,38 +152,52 @@ export default function ContactPage() {
             <div className="space-y-1">
               <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <Building2 className="w-5 h-5 text-emerald-600" />
-                <span>Block Level Field Offices (வேளாண் அலுவலகங்கள்)</span>
+                <span>{isTamil ? "வட்டார வேளாண் அலுவலகங்கள்" : "Block Level Field Offices"}</span>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                In-person subsidy verification and physical document submission locations.
+                {isTamil
+                  ? "நேரடி மானிய சரிபார்ப்பு மற்றும் ஆவண சமர்ப்பிப்பு மையங்கள்."
+                  : "In-person subsidy verification and physical document submission locations."}
               </p>
             </div>
 
             <div className="space-y-3 text-xs">
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
                 <span className="font-bold text-slate-900 dark:text-slate-100 block">
-                  Office of the Assistant Director of Agriculture (ADA)
+                  {isTamil
+                    ? "வட்டார வேளாண்மை உதவி இயக்குநர் அலுவலகம் (ADA)"
+                    : "Office of the Assistant Director of Agriculture (ADA)"}
                 </span>
                 <p className="text-slate-600 dark:text-slate-400">
-                  Located in every taluk/block headquarters. Handles PM-KISAN physical e-KYC, Uzhavar Sandhai ID cards, and free soil sampling.
+                  {isTamil
+                    ? "ஒவ்வொரு தாலுகா/வட்டார தலைநகரிலும் இயங்குகிறது. பி.எம்-கிசான் e-KYC சரிபார்ப்பு, உழவர் சந்தை அடையாள அட்டை, மற்றும் இலவச மண் பரிசோதனை."
+                    : "Located in every taluk/block headquarters. Handles PM-KISAN physical e-KYC, Uzhavar Sandhai ID cards, and free soil sampling."}
                 </p>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
                 <span className="font-bold text-slate-900 dark:text-slate-100 block">
-                  Agricultural Engineering Department (AED / வேளாண் பொறியியல் துறை)
+                  {isTamil
+                    ? "வேளாண் பொறியியல் துறை (AED)"
+                    : "Agricultural Engineering Department (AED)"}
                 </span>
                 <p className="text-slate-600 dark:text-slate-400">
-                  District executive engineer offices for 70% Solar Powered Pumpset inspection and farm machinery subsidy disbursement.
+                  {isTamil
+                    ? "மாவட்ட உதவி பொறியாளர் அலுவலகங்கள்: 70% சூரிய சக்தி பம்புசெட் ஆய்வு, டிராக்டர் மற்றும் பண்ணை இயந்திர மானியங்கள்."
+                    : "District executive engineer offices for 70% Solar Powered Pumpset inspection and farm machinery subsidy disbursement."}
                 </p>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
                 <span className="font-bold text-slate-900 dark:text-slate-100 block">
-                  Horticulture & Plantation Crops Department (தோட்டக்கலை துறை)
+                  {isTamil
+                    ? "தோட்டக்கலை & தோட்டப்பயிர்கள் துறை"
+                    : "Department of Horticulture & Plantation Crops"}
                 </span>
                 <p className="text-slate-600 dark:text-slate-400">
-                  Subsidies for 100% drip irrigation kits, shade net houses, vegetable seed distribution, and fruit orchard establishment.
+                  {isTamil
+                    ? "100% சொட்டுநீர் பாசன மானியம், நிழல்வலை குடில், காய்கறி விதை தொகுப்பு மற்றும் பழத்தோட்டம் அமைத்தல் உதவிகள்."
+                    : "Subsidies for 100% drip irrigation kits, shade net houses, vegetable seed distribution, and fruit orchard establishment."}
                 </p>
               </div>
             </div>
@@ -187,10 +208,12 @@ export default function ContactPage() {
             <div className="space-y-1">
               <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <Mail className="w-5 h-5 text-emerald-600" />
-                <span>Platform Support & Feedback (கருத்துக்களம்)</span>
+                <span>{isTamil ? "தொடர்பு & உழவர் கருத்துக்களம்" : "Platform Support & Feedback"}</span>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Have a suggestion, question about an agricultural scheme, or need platform assistance?
+                {isTamil
+                  ? "வேளாண் திட்டங்கள் பற்றிய கேள்விகள் அல்லது தளம் குறித்த கருத்துக்கள் உள்ளதா? எங்களை தொடர்பு கொள்ளவும்."
+                  : "Have a suggestion, question about an agricultural scheme, or need platform assistance?"}
               </p>
             </div>
 
@@ -198,30 +221,32 @@ export default function ContactPage() {
               <div className="p-8 text-center bg-emerald-50 dark:bg-emerald-950/40 rounded-2xl border border-emerald-200 dark:border-emerald-800 space-y-2">
                 <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
                 <h3 className="text-sm font-bold text-emerald-900 dark:text-emerald-200">
-                  {language === "ta" ? "உங்கள் செய்தி பெறப்பட்டது!" : "Message Received!"}
+                  {isTamil ? "உங்கள் செய்தி பெறப்பட்டது!" : "Message Received!"}
                 </h3>
                 <p className="text-xs text-emerald-700 dark:text-emerald-300">
-                  Thank you for reaching out. Our agricultural team will review your inquiry.
+                  {isTamil
+                    ? "தொடர்புகொண்டமைக்கு நன்றி! எங்கள் வேளாண் ஆலோசனைக் குழு உங்கள் கோரிக்கையை விரைவில் பரிசீலிக்கும்."
+                    : "Thank you for reaching out. Our agricultural team will review your inquiry."}
                 </p>
                 <button
                   onClick={() => setSubmitted(false)}
-                  className="mt-3 text-xs font-semibold text-emerald-700 dark:text-emerald-400 underline"
+                  className="mt-3 text-xs font-semibold text-emerald-700 dark:text-emerald-400 underline cursor-pointer"
                 >
-                  Send another message
+                  {isTamil ? "மீண்டும் ஒரு செய்தி அனுப்ப" : "Send another message"}
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4 text-xs">
                 <div>
                   <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
-                    Farmer / User Name *
+                    {isTamil ? "விவசாயி / பயனர் பெயர் *" : "Farmer / User Name *"}
                   </label>
                   <input
                     type="text"
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="e.g. S. Murugesan"
+                    placeholder={isTamil ? "எ.கா. சு. முருகேசன்" : "e.g. S. Murugesan"}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   />
                 </div>
@@ -229,7 +254,7 @@ export default function ContactPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
-                      Phone Number *
+                      {isTamil ? "அலைபேசி எண் *" : "Phone Number *"}
                     </label>
                     <input
                       type="tel"
@@ -243,52 +268,52 @@ export default function ContactPage() {
 
                   <div>
                     <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
-                      District (மாவட்டம்)
+                      {isTamil ? "மாவட்டம்" : "District"}
                     </label>
                     <select
                       value={formData.district}
                       onChange={(e) => setFormData({ ...formData, district: e.target.value })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                     >
-                      <option value="Thanjavur">Thanjavur (தஞ்சாவூர்)</option>
-                      <option value="Coimbatore">Coimbatore (கோயம்புத்தூர்)</option>
-                      <option value="Madurai">Madurai (மதுரை)</option>
-                      <option value="Tiruchirappalli">Tiruchirappalli (திருச்சிராப்பள்ளி)</option>
-                      <option value="Salem">Salem (சேலம்)</option>
-                      <option value="Erode">Erode (ஈரோடு)</option>
-                      <option value="Tirunelveli">Tirunelveli (திருநெல்வேலி)</option>
-                      <option value="Other">Other Tamil Nadu District</option>
+                      <option value="Thanjavur">{isTamil ? "தஞ்சாவூர்" : "Thanjavur"}</option>
+                      <option value="Coimbatore">{isTamil ? "கோயம்புத்தூர்" : "Coimbatore"}</option>
+                      <option value="Madurai">{isTamil ? "மதுரை" : "Madurai"}</option>
+                      <option value="Tiruchirappalli">{isTamil ? "திருச்சிராப்பள்ளி" : "Tiruchirappalli"}</option>
+                      <option value="Salem">{isTamil ? "சேலம்" : "Salem"}</option>
+                      <option value="Erode">{isTamil ? "ஈரோடு" : "Erode"}</option>
+                      <option value="Tirunelveli">{isTamil ? "திருநெல்வேலி" : "Tirunelveli"}</option>
+                      <option value="Other">{isTamil ? "இதர தமிழ்நாடு மாவட்டம்" : "Other Tamil Nadu District"}</option>
                     </select>
                   </div>
                 </div>
 
                 <div>
                   <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
-                    Inquiry Category
+                    {isTamil ? "விசாரணை பிரிவு" : "Inquiry Category"}
                   </label>
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
                   >
-                    <option value="Scheme Inquiry">Government Scheme & Subsidies</option>
-                    <option value="Soil & Fertilizer">Soil Test & Crop Fertilizers</option>
-                    <option value="Irrigation">Drip Irrigation & Water Planning</option>
-                    <option value="Bug Report">Technical Issue / Bug Report</option>
-                    <option value="Feature Request">Platform Suggestion</option>
+                    <option value="Scheme Inquiry">{isTamil ? "அரசு நலத்திட்டங்கள் & மானியம்" : "Government Scheme & Subsidies"}</option>
+                    <option value="Soil & Fertilizer">{isTamil ? "மண் பரிசோதனை & உரம்" : "Soil Test & Crop Fertilizers"}</option>
+                    <option value="Irrigation">{isTamil ? "சொட்டுநீர் & பாசன மேலாண்மை" : "Drip Irrigation & Water Planning"}</option>
+                    <option value="Bug Report">{isTamil ? "தொழில்நுட்ப பிழை அறிக்கை" : "Technical Issue / Bug Report"}</option>
+                    <option value="Feature Request">{isTamil ? "தள பரிந்துரை & யோசனை" : "Platform Suggestion"}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1">
-                    Your Message / Question *
+                    {isTamil ? "உங்கள் செய்தி / கேள்விகள் *" : "Your Message / Question *"}
                   </label>
                   <textarea
                     required
                     rows={4}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder="Describe your farm question or feedback here..."
+                    placeholder={isTamil ? "உங்கள் பண்ணைக் கேள்விகள் அல்லது கருத்துக்களை இங்கு எழுதவும்..." : "Describe your farm question or feedback here..."}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 resize-none"
                   />
                 </div>
@@ -298,7 +323,7 @@ export default function ContactPage() {
                   className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
-                  <span>Submit Inquiry (சமர்ப்பிக்கவும்)</span>
+                  <span>{isTamil ? "கருத்தை சமர்ப்பிக்கவும்" : "Submit Inquiry"}</span>
                 </button>
               </form>
             )}

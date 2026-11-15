@@ -49,7 +49,7 @@ export default function PrivacyPolicyPage() {
           <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-900 dark:text-emerald-200 space-y-2">
             <div className="flex items-center gap-2 font-black text-xs sm:text-sm text-emerald-700 dark:text-[#00F5A0]">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>Zero-Commercialization Guarantee (பூஜ்ஜிய வணிக உத்தரவாதம்)</span>
+              <span>Zero-Commercialization Guarantee</span>
             </div>
             <p className="text-xs leading-relaxed">
               AgroAI never sells, rents, monetizes, or brokers farmer data, soil records, or harvest forecasts to commercial brokers, advertising networks, or predatory financial intermediaries.

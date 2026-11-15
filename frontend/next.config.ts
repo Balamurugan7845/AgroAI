@@ -11,6 +11,16 @@ const nextConfig: NextConfig = {
         destination: "/schemes",
         permanent: true,
       },
+      {
+        source: "/setup-authenticator",
+        destination: "/settings/security/setup-authenticator",
+        permanent: false,
+      },
+      {
+        source: "/settings/mfa",
+        destination: "/settings/security/setup-authenticator",
+        permanent: false,
+      },
     ];
   },
   async rewrites() {

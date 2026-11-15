@@ -11,7 +11,8 @@ try {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: true,
+        flowType: 'pkce',
+        detectSessionInUrl: false,
       },
     });
   }
@@ -33,7 +34,9 @@ export const isSupabaseConfigured = (): boolean => {
  * Initiates Google OAuth Sign-In or Sign-Up via Supabase
  */
 export const signInWithGoogle = async (redirectTo?: string) => {
-  const defaultOrigin = process.env.NEXT_PUBLIC_APP_URL || (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000');
+  const defaultOrigin = typeof window !== 'undefined'
+    ? window.location.origin
+    : process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
   const targetRedirect = redirectTo || `${defaultOrigin}/auth/callback`;
 
   if (!supabase) {

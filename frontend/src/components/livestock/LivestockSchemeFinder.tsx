@@ -412,7 +412,7 @@ export default function LivestockSchemeFinder() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
-                    Your District (மாவட்டம்)
+                    {isTamil ? "மாவட்டம்" : "Your District"}
                   </label>
                   <select
                     value={farmerDistrict}
@@ -427,7 +427,7 @@ export default function LivestockSchemeFinder() {
 
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
-                    Annual Family Income (ஆண்டு வருமானம் ₹)
+                    {isTamil ? "குடும்ப ஆண்டு வருமானம் (₹)" : "Annual Family Income (₹)"}
                   </label>
                   <input
                     type="number"
@@ -440,21 +440,21 @@ export default function LivestockSchemeFinder() {
 
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
-                    Applicant Gender (விண்ணப்பதாரர்)
+                    {isTamil ? "விண்ணப்பதாரர் பாலினம்" : "Applicant Gender"}
                   </label>
                   <select
                     value={farmerGender}
                     onChange={(e) => setFarmerGender(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
-                    <option value="Female">Female / Woman Beneficiary (SHG / Priority)</option>
-                    <option value="Male">Male Farmer</option>
+                    <option value="Female">{isTamil ? "பெண் பயனாளி (SHG / மகளிர் முன்னுரிமை)" : "Female / Woman Beneficiary (SHG / Priority)"}</option>
+                    <option value="Male">{isTamil ? "ஆண் விவசாயி" : "Male Farmer"}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
-                    Social Category (வகைப்பாடு)
+                    {isTamil ? "சமூகப் பிரிவு" : "Social Category"}
                   </label>
                   <select
                     value={farmerCategory}
@@ -464,20 +464,20 @@ export default function LivestockSchemeFinder() {
                     <option value="SC/ST">SC / ST</option>
                     <option value="MBC">MBC / DNC</option>
                     <option value="BC">BC</option>
-                    <option value="General">General / Others</option>
+                    <option value="General">{isTamil ? "பொது / இதர" : "General / Others"}</option>
                   </select>
                 </div>
 
                 <div>
                   <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1">
-                    Cultivable Landholding (நில உடமை - ஏக்கர்)
+                    {isTamil ? "விவசாய நில அளவு (ஏக்கர்)" : "Cultivable Landholding (Acres)"}
                   </label>
                   <input
                     type="number"
                     step="0.1"
                     value={farmerLand}
                     onChange={(e) => setFarmerLand(e.target.value)}
-                    placeholder="e.g. 0.5 (Less than 1 acre for free cow)"
+                    placeholder={isTamil ? "எ.கா: 0.5 (இலவச கறவை மாட்டிற்கு 1 ஏக்கருக்குள்)" : "e.g. 0.5 (Less than 1 acre for free cow)"}
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 </div>
@@ -491,7 +491,7 @@ export default function LivestockSchemeFinder() {
                     className="w-4 h-4 accent-emerald-600 rounded"
                   />
                   <label htmlFor="jobcard-chk" className="text-slate-700 dark:text-slate-300 font-medium">
-                    Possess MGNREGS 100-Day Job Card (மகாத்மா காந்தி வேலை அட்டை)
+                    {isTamil ? "100 நாள் வேலை அட்டை உள்ளது (MGNREGS)" : "Possess MGNREGS 100-Day Job Card"}
                   </label>
                 </div>
               </div>

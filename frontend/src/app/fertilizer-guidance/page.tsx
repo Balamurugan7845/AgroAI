@@ -75,6 +75,7 @@ interface CropCycle {
   cultivatedArea: number;
   areaUnit: string;
   plot: { name: string };
+  fertilizerApplications?: any[];
 }
 
 export default function FertilizerGuidancePage() {
@@ -196,12 +197,24 @@ export default function FertilizerGuidancePage() {
         setCropCycles(cyclesData.cycles);
         if (cyclesData.cycles.length > 0) {
           setSelectedCycleId(cyclesData.cycles[0].id);
+          if (cyclesData.cycles[0].fertilizerApplications) {
+            setRecentApplications(cyclesData.cycles[0].fertilizerApplications);
+          }
         }
       }
     } catch (e) {
       console.error(e);
     }
   };
+
+  useEffect(() => {
+    if (selectedCycleId && cropCycles.length > 0) {
+      const matched = cropCycles.find((c) => c.id === selectedCycleId);
+      if (matched?.fertilizerApplications) {
+        setRecentApplications(matched.fertilizerApplications);
+      }
+    }
+  }, [selectedCycleId, cropCycles]);
 
   const handleGenerateRecommendation = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();

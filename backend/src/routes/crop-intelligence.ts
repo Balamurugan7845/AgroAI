@@ -7,18 +7,31 @@ export const cropIntelligenceRouter = Router();
 cropIntelligenceRouter.use(authenticateToken);
 
 // 1. Crop Cycles & Timeline
+cropIntelligenceRouter.post('/', CropIntelligenceController.createCropCycle);
+cropIntelligenceRouter.get('/', CropIntelligenceController.getCropCycles);
 cropIntelligenceRouter.post('/cycles', CropIntelligenceController.createCropCycle);
 cropIntelligenceRouter.get('/cycles', CropIntelligenceController.getCropCycles);
 cropIntelligenceRouter.get('/cycles/:id', CropIntelligenceController.getCropCycleById);
 cropIntelligenceRouter.patch('/cycles/:id/stage', CropIntelligenceController.updateCropCycleStage);
 cropIntelligenceRouter.post('/cycles/:id/activities', CropIntelligenceController.addCropActivity);
 
-// 2. Fertilizer Management
+// 2. Fertilizer Management (Direct endpoints when mounted at /fertilizers & prefixed when mounted at /crop-intelligence)
+cropIntelligenceRouter.get('/catalogue', CropIntelligenceController.getFertilizerCatalogue);
 cropIntelligenceRouter.get('/fertilizers/catalogue', CropIntelligenceController.getFertilizerCatalogue);
+
+cropIntelligenceRouter.post('/inventory/purchase', CropIntelligenceController.recordFertilizerPurchase);
 cropIntelligenceRouter.post('/fertilizers/inventory/purchase', CropIntelligenceController.recordFertilizerPurchase);
+
+cropIntelligenceRouter.get('/inventory', CropIntelligenceController.getFertilizerInventory);
 cropIntelligenceRouter.get('/fertilizers/inventory', CropIntelligenceController.getFertilizerInventory);
+
+cropIntelligenceRouter.get('/inventory/alerts', CropIntelligenceController.getInventoryAlerts);
 cropIntelligenceRouter.get('/fertilizers/inventory/alerts', CropIntelligenceController.getInventoryAlerts);
+
+cropIntelligenceRouter.post('/application', CropIntelligenceController.recordFertilizerApplication);
 cropIntelligenceRouter.post('/fertilizers/application', CropIntelligenceController.recordFertilizerApplication);
+
+cropIntelligenceRouter.post('/recommendation', CropIntelligenceController.getFertilizerRecommendation);
 cropIntelligenceRouter.post('/fertilizers/recommendation', CropIntelligenceController.getFertilizerRecommendation);
 
 // 3. Crop Expenses & Budget

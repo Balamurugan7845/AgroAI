@@ -176,12 +176,48 @@ export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const saved = localStorage.getItem("agroai_lang") as Language;
     if (saved === "en" || saved === "ta") {
       setLanguageState(saved);
+      if (typeof document !== "undefined") {
+        document.documentElement.lang = saved;
+      }
+    } else if (typeof document !== "undefined") {
+      document.documentElement.lang = "en";
+      localStorage.setItem("agroai_lang", "en");
     }
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === "agroai_lang" && (e.newValue === "en" || e.newValue === "ta")) {
+        setLanguageState(e.newValue);
+        if (typeof document !== "undefined") {
+          document.documentElement.lang = e.newValue;
+        }
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
     localStorage.setItem("agroai_lang", lang);
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = lang;
+      window.dispatchEvent(new CustomEvent("agroai_lang_changed", { detail: lang }));
+    }
+
+    // Persist to user preferences in background if authenticated
+    try {
+      const token = typeof window !== "undefined" ? localStorage.getItem("agroai_token") : null;
+      if (token) {
+        fetch("/api/v1/settings", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ language: lang }),
+        }).catch(() => {});
+      }
+    } catch (_) {}
   };
 
   return (

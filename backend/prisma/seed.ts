@@ -28,6 +28,7 @@ import { seedMLModels } from './seeds/models.seed';
 import { seedDatasetRegistry } from './seeds/datasets.seed';
 import { seedCMS } from './seeds/cms.seed';
 import { seedLivestock } from './seeds/livestock.seed';
+import { seedFertilizerManagement } from './seeds/fertilizers.seed';
 
 const prisma = new PrismaClient();
 
@@ -104,8 +105,12 @@ export async function main() {
     await seedCMS(prisma);
 
     // 13. Livestock Herd Management, Benchmarks & Government Schemes
-    console.log('\n[13/13] Seeding Livestock Herd, Benchmarks & Applications...');
+    console.log('\n[13/14] Seeding Livestock Herd, Benchmarks & Applications...');
     await seedLivestock(prisma);
+
+    // 14. Fertilizer Management & Tracking Cockpit (Master Catalogue, Inventories, Applications)
+    console.log('\n[14/14] Seeding Fertilizer Management, Crop Cycles & Inventory Cockpit...');
+    await seedFertilizerManagement(prisma);
 
     const durationSec = ((Date.now() - startTime) / 1000).toFixed(2);
     console.log('\n================================================================');

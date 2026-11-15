@@ -65,6 +65,8 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{
+              var l=localStorage.getItem("agroai_lang");
+              if(l==="en"||l==="ta"){document.documentElement.lang=l;}else{document.documentElement.lang="en";}
               var t=localStorage.getItem("agroai_theme");
               var a=localStorage.getItem("agroai_accent")||"forest";
               document.documentElement.setAttribute("data-accent", a);

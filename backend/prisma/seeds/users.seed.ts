@@ -41,7 +41,7 @@ export const CORE_USERS = {
   farmer: {
     id: deterministicUUID('usr_farmer@agroai.org'),
     email: 'farmer@agroai.org',
-    name: 'Balamurugan Ramanathan',
+    name: 'Ramanathan',
   },
 };
 
@@ -345,6 +345,23 @@ export async function seedUsers(
         timezone: 'Asia/Kolkata',
         currency: 'INR',
         landUnit: 'acre',
+      },
+    });
+
+    // Initialize 2FA as disabled by default (enabled only if the user manually sets up Authenticator App)
+    await prisma.userSecuritySettings.upsert({
+      where: { userId: user.id },
+      update: {
+        twoFactorEnabled: false,
+        twoFactorMethod: 'NONE',
+      },
+      create: {
+        id: deterministicUUID(`sec_${user.id}`),
+        userId: user.id,
+        twoFactorEnabled: false,
+        twoFactorMethod: 'NONE',
+        requireMfaForSensitiveActions: false,
+        loginNotificationEmail: true,
       },
     });
 

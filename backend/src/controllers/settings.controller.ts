@@ -17,7 +17,7 @@ export class SettingsController {
               userId,
               theme: 'light',
               accentColor: 'forest',
-              language: 'ta',
+              language: 'en',
               notifyWeather: true,
               notifyMarketPrice: true,
               notifyGovSchemes: true,

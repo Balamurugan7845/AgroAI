@@ -820,9 +820,11 @@ export default function SchemesDirectoryPage() {
                   <h2 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white leading-snug">
                     {language === "ta" ? selectedSchemeForDetails.name_ta : selectedSchemeForDetails.name_en}
                   </h2>
-                  <p className="text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 font-medium">
-                    {language === "ta" ? selectedSchemeForDetails.name_en : selectedSchemeForDetails.name_ta}
-                  </p>
+                  {language === "ta" && selectedSchemeForDetails.name_en && selectedSchemeForDetails.name_en !== selectedSchemeForDetails.name_ta ? (
+                    <p className="text-xs sm:text-sm text-emerald-700 dark:text-emerald-400 font-medium">
+                      {selectedSchemeForDetails.name_en}
+                    </p>
+                  ) : null}
                 </div>
 
                 <button
@@ -1242,9 +1244,11 @@ function SchemeCard({
         >
           {language === "ta" ? scheme.name_ta : scheme.name_en}
         </h3>
-        <p className="text-xs text-emerald-800/80 dark:text-emerald-300/80 font-medium mt-1 truncate">
-          {language === "ta" ? scheme.name_en : scheme.name_ta}
-        </p>
+        {language === "ta" && scheme.name_en && scheme.name_en !== scheme.name_ta ? (
+          <p className="text-xs text-emerald-800/80 dark:text-emerald-300/80 font-medium mt-1 truncate">
+            {scheme.name_en}
+          </p>
+        ) : null}
 
         {/* Department Name */}
         <p className="text-[11px] text-slate-500 dark:text-emerald-200/60 mt-2 flex items-center gap-1.5">

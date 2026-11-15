@@ -147,10 +147,16 @@ export default function SettingsPage() {
         if (res) {
           if (res.theme) setTheme(res.theme);
           if (res.accentColor) setAccent(res.accentColor);
-          if (res.language) {
+          
+          // Never overwrite explicit user localStorage choice with stale database language
+          const savedLocalLang = typeof window !== "undefined" ? (localStorage.getItem("agroai_lang") as "en" | "ta" | null) : null;
+          if (savedLocalLang) {
+            setAiLang(savedLocalLang);
+          } else if (res.language) {
             setLanguage(res.language);
             setAiLang(res.language);
           }
+
           if (res.landUnit) setLandUnit(res.landUnit);
           if (res.aiResponseDetail) setAiDetail(res.aiResponseDetail);
         }
@@ -970,16 +976,14 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="flex justify-between items-center pt-2">
-              <label className="flex items-center gap-2 cursor-pointer font-semibold text-slate-700 dark:text-slate-300">
-                <input
-                  type="checkbox"
-                  checked={twoFactorEnabled}
-                  onChange={(e) => setTwoFactorEnabled(e.target.checked)}
-                  className="w-4 h-4 accent-[#168653] rounded"
-                />
-                <span>Enable SMS Two-Factor Authentication (2FA)</span>
-              </label>
+            <div className="flex flex-wrap justify-between items-center gap-3 pt-2">
+              <Link
+                href="/settings/security/setup-authenticator"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-[#168653] dark:text-[#00F5A0] font-bold text-xs transition-colors cursor-pointer"
+              >
+                <Smartphone className="w-3.5 h-3.5" />
+                <span>Set Up Authenticator App (Google / MS Authenticator)</span>
+              </Link>
 
               <button
                 type="submit"

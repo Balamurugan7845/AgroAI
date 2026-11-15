@@ -27,7 +27,8 @@ import {
 export default function RegisterPage() {
   const router = useRouter();
   const { login } = useAuth();
-  const { t } = useI18n();
+  const { language, t } = useI18n();
+  const isTamil = language === "ta";
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -140,18 +141,20 @@ export default function RegisterPage() {
 
             <div className="flex items-center justify-center gap-1.5 mb-1">
               <h1 className="text-2xl font-black text-[var(--text-primary)] tracking-tight">
-                Create Farmer Account
+                {isTamil ? "புதிய உழவர் கணக்கு பதிவு" : "Create Farmer Account"}
               </h1>
             </div>
 
             <div className="relative inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#168653]/15 text-[#168653] dark:text-[#34D399] border border-[#168653]/30 overflow-hidden shadow-2xs">
               <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/20 dark:via-[#00F5A0]/20 to-transparent animate-verify-shimmer" />
               <ShieldCheck className="w-3 h-3 text-[#168653] dark:text-[#34D399] animate-verify-check shrink-0" />
-              <span>Verified Agri Enrollment</span>
+              <span>{isTamil ? "அங்கீகரிக்கப்பட்ட உழவர் சேர்க்கை" : "Verified Agri Enrollment"}</span>
             </div>
 
             <p className="text-xs text-[var(--text-secondary)] mt-2 font-medium">
-              Join AgroAI for precision crop recommendation, profit intelligence & farm governance
+              {isTamil
+                ? "பயிர் ஆலோசனை, லாபக் கணிப்பு மற்றும் பண்ணை திட்டமிடலுக்கு AgroAI-ல் இணையுங்கள்"
+                : "Join AgroAI for precision crop recommendation, profit intelligence & farm governance"}
             </p>
           </div>
 
@@ -160,17 +163,19 @@ export default function RegisterPage() {
             <div className="flex items-center justify-between font-bold text-[var(--text-primary)] mb-1">
               <span className="flex items-center gap-1.5 text-xs text-[#168653] dark:text-[#34D399]">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                Existing Account?
+                {isTamil ? "ஏற்கனவே கணக்கு உள்ளதா?" : "Existing Account?"}
               </span>
               <Link
                 href="/login"
                 className="text-[#168653] dark:text-[#34D399] font-bold hover:underline inline-flex items-center gap-1"
               >
-                Sign In &rarr;
+                {isTamil ? "உள்நுழைக →" : "Sign In →"}
               </Link>
             </div>
             <p className="text-[11px] text-[var(--text-secondary)]">
-              Sign in with the email address and password associated with your AgroAI account.
+              {isTamil
+                ? "உங்கள் AgroAI மின்னஞ்சல் மற்றும் கடவுச்சொல்லைப் பயன்படுத்தி உள்நுழையவும்."
+                : "Sign in with the email address and password associated with your AgroAI account."}
             </p>
           </div>
 
@@ -350,7 +355,7 @@ export default function RegisterPage() {
               <label className="block text-xs font-bold text-[var(--text-primary)] mb-1.5 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <Languages className="w-3.5 h-3.5 text-[#168653]" />
-                  Preferred Language / விருப்பமான மொழி
+                  {isTamil ? "விருப்பமான மொழி" : "Preferred Language"}
                 </span>
               </label>
               <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[var(--surface-muted)] border border-[var(--border)] shadow-2xs">
@@ -376,7 +381,7 @@ export default function RegisterPage() {
                   }`}
                 >
                   <span>🇮🇳</span>
-                  <span>தமிழ் (Tamil)</span>
+                  <span>தமிழ்</span>
                 </button>
               </div>
             </div>
@@ -391,11 +396,11 @@ export default function RegisterPage() {
               {loading ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Enrolling Farmer...</span>
+                  <span>{isTamil ? "பதிவு செய்யப்படுகிறது..." : "Enrolling Farmer..."}</span>
                 </>
               ) : (
                 <>
-                  <span>Complete Farmer Registration</span>
+                  <span>{isTamil ? "உழவர் கணக்கு பதிவை முடிக்கவும்" : "Complete Farmer Registration"}</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </>
               )}
@@ -407,7 +412,7 @@ export default function RegisterPage() {
             <div className="relative flex items-center justify-center my-3">
               <div className="border-t border-[var(--border)] w-full" />
               <span className="bg-[var(--surface)] px-3 text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                Or Sign Up With
+                {isTamil ? "அல்லது இதன் மூலம் பதிவு செய்க" : "Or Sign Up With"}
               </span>
               <div className="border-t border-[var(--border)] w-full" />
             </div>
@@ -440,23 +445,27 @@ export default function RegisterPage() {
                   />
                 </svg>
               )}
-              <span>Sign up with Google</span>
+              <span>{isTamil ? "Google கணக்கு மூலம் பதிவு செய்க" : "Sign up with Google"}</span>
             </button>
           </div>
 
           {/* Privacy & Agronomy Security Guarantee */}
           <div className="mt-5 pt-4 border-t border-[var(--border)] flex items-center justify-center gap-2 text-[11px] text-[var(--text-secondary)]">
             <CheckCircle2 className="w-3.5 h-3.5 text-[#168653] shrink-0" />
-            <span>End-to-end encrypted farmer data & Patta privacy</span>
+            <span>
+              {isTamil
+                ? "பாதுகாக்கப்பட்ட உழவர் தரவு & பட்டா ஆவண தனியுரிமை"
+                : "End-to-end encrypted farmer data & Patta privacy"}
+            </span>
           </div>
 
           <div className="mt-3 text-center text-xs text-[var(--text-secondary)]">
-            Already registered?{" "}
+            {isTamil ? "ஏற்கனவே கணக்கு உள்ளதா?" : "Already registered?"}{" "}
             <a
               href="/login"
               className="font-bold text-[#168653] dark:text-[#34D399] hover:underline cursor-pointer"
             >
-              Sign In to AgroAI
+              {isTamil ? "உள்நுழைக" : "Sign In to AgroAI"}
             </a>
           </div>
         </div>

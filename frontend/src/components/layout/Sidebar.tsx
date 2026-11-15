@@ -41,9 +41,65 @@ import {
   Building2,
 } from "lucide-react";
 
+const SIDEBAR_TAMIL_TRANSLATIONS: Record<string, string> = {
+  "Dashboard": "முகப்பு பலகை",
+  "My Land & Farm Map": "நில வரைபடம் & சர்வே (GIS)",
+  "Livestock Management": "கால்நடை மேலாண்மை",
+  "My Farms": "எனது பண்ணைகள்",
+  "Plots": "நிலப் பிரிவுகள்",
+  "Crop Management": "பயிர் மேலாண்மை",
+  "Farm Diary": "பண்ணைக் குறிப்பேடு",
+  "Crop Calendar": "பயிர் நாட்காட்டி",
+  "Harvest Planning": "அறுவடை திட்டமிடல்",
+  "Crop Profit Optimizer": "பயிர் லாப மேம்படுத்தி",
+  "Crop Recommendation": "பயிர் பரிந்துரை",
+  "Soil Analysis": "மண் பரிசோதனை",
+  "Disease Detection": "இலை நோய் கண்டறிதல்",
+  "Yield Prediction": "மகசூல் கணிப்பு",
+  "Water Management": "பாசன நீர் மேலாண்மை",
+  "Fertilizer Guidance": "உர மேலாண்மை வழிகாட்டி",
+  "Decision Center": "முடிவெடுக்கும் மையம்",
+  "AI Farm Simulator": "பண்ணை உருவகப்படுத்தி",
+  "Market Intelligence": "மண்டி சந்தை நிலவரம்",
+  "Government Schemes": "அரசு வேளாண் திட்டங்கள்",
+  "Livestock Govt Schemes": "கால்நடை அரசு திட்டங்கள்",
+  "Document Vault": "ஆவண பெட்டகம் (Vault)",
+  "Experts": "நிபுணர் ஆலோசனை",
+  "Farmer Community": "விவசாயிகள் சமூகம்",
+  "Expenses": "செலவு & லாபக் கணக்கு",
+  "Inventory": "உரங்கள் & விதை இருப்பு",
+  "Reports": "பண்ணை அறிக்கைகள்",
+  "AI Agriculture Assistant": "வேளாண் குரல் AI",
+  "Notifications": "எச்சரிக்கைகள் & தகவல்கள்",
+  "Settings Center": "அமைப்புகள் மையம்",
+  "Admin Dashboard": "நிர்வாக முகப்பு பலகை",
+  "Page Limits & Alignment": "பக்க அளவுகள் & திரையமைப்பு",
+  "RBAC Roles & Permissions": "பொறுப்புகள் & அனுமதிகள்",
+  "User Management & Roles": "பயனர்கள் மேலாண்மை",
+  "Website CMS Customizer": "இணையதள CMS வடிவமைப்பு",
+  "Government Schemes CMS": "அரசு திட்டங்கள் CMS",
+  "Livestock Beneficiary Governance": "கால்நடை மானியங்கள் ஆளுகை",
+  "Dataset Ingestion (Auto/Manual)": "வேளாண் தரவு மேலாண்மை",
+  "AI Assistant & LLM Provider": "AI உதவியாளர் & LLM",
+  "AI Models & ML Ops": "AI மாதிரிகள் & ML Ops",
+  "System Audit Trail Logs": "கணினி தணிக்கை பதிவுகள்",
+  "User Management & Verification": "பயனர்கள் மேலாண்மை & சரிபார்ப்பு",
+};
+
+const GROUP_TAMIL_TITLES: Record<string, string> = {
+  "OVERVIEW": "கண்ணோட்டம்",
+  "FARM MANAGEMENT": "பண்ணை மேலாண்மை",
+  "AI AGRICULTURE": "AI வேளாண்மை",
+  "MARKET & SERVICES": "சந்தை & சேவைகள்",
+  "TOOLS": "பண்ணைக் கருவிகள்",
+  "SYSTEM & ACCESS": "கணக்கு & அமைப்புகள்",
+  "ROLES & PLATFORM GOVERNANCE": "நிர்வாகம் & ஆளுகை",
+};
+
 export const Sidebar: React.FC = () => {
   const pathname = usePathname();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const isTamil = language === "ta";
   const { user } = useAuth();
   const navScrollRef = useRef<HTMLDivElement>(null);
 
@@ -270,23 +326,25 @@ export const Sidebar: React.FC = () => {
           <div className="p-3 rounded-2xl bg-[#168653]/10 border border-[#168653]/25 text-xs shadow-xs mb-2">
             <span className="font-bold text-[#123B2A] dark:text-[#86B94A] flex items-center gap-1.5 mb-1">
               <UserCheck className="w-3.5 h-3.5 text-[#168653]" />
-              Farmer Portal
+              {isTamil ? "உழவர் தளம்" : "Farmer Portal"}
             </span>
             <p className="text-[11px] text-[var(--text-secondary)] mb-2.5 leading-relaxed">
-              Sign in to manage land plots, calculate crop water demand, and track government subsidies.
+              {isTamil
+                ? "நிலப் பதிவேடுகள், பாசன நீர் தேவை மற்றும் அரசு மானியங்களை கண்காணிக்க உள்நுழையவும்."
+                : "Sign in to manage land plots, calculate crop water demand, and track government subsidies."}
             </p>
             <div className="flex gap-2">
               <Link
                 href="/login"
                 className="flex-1 py-1 rounded-lg bg-[#168653] hover:bg-[#123B2A] text-white font-semibold text-center text-xs shadow-xs transition-colors"
               >
-                Sign In
+                {isTamil ? "உள்நுழைக" : "Sign In"}
               </Link>
               <Link
                 href="/register"
                 className="flex-1 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text-primary)] font-semibold text-center text-xs hover:border-[#168653] transition-colors"
               >
-                Register
+                {isTamil ? "பதிவு செய்க" : "Register"}
               </Link>
             </div>
           </div>
@@ -304,7 +362,7 @@ export const Sidebar: React.FC = () => {
                   onClick={() => toggleGroup(group.title)}
                   className="w-full flex items-center justify-between px-2 py-1 text-[10px] font-bold tracking-wider text-[var(--text-secondary)] hover:text-[#168653] dark:hover:text-[#00F5A0] hover:bg-[var(--surface-muted)]/60 rounded-md transition-colors cursor-pointer select-none group"
                 >
-                  <span className="uppercase">{group.title}</span>
+                  <span className="uppercase">{isTamil ? (GROUP_TAMIL_TITLES[group.title] || group.title) : group.title}</span>
                   <ChevronDown
                     className={`w-3 h-3 text-[var(--text-secondary)] transition-transform duration-200 ${
                       isGroupCollapsed ? "-rotate-90 opacity-60" : "rotate-0 opacity-100 text-[#168653] dark:text-[#00F5A0]"
@@ -323,13 +381,14 @@ export const Sidebar: React.FC = () => {
                         (pathname.startsWith(item.href + "/") || pathname === item.href));
 
                     const Icon = item.icon;
+                    const itemName = isTamil ? (SIDEBAR_TAMIL_TRANSLATIONS[item.name] || item.name) : item.name;
 
                     return (
                       <Link
                         key={item.href}
                         href={item.href}
                         scroll={false}
-                        title={isCollapsed ? item.name : undefined}
+                        title={isCollapsed ? itemName : undefined}
                         className={`group relative flex items-center ${
                           isCollapsed ? "justify-center p-2.5" : "justify-between px-2.5 py-1.5"
                         } rounded-xl text-xs font-medium transition-all ${
@@ -349,7 +408,7 @@ export const Sidebar: React.FC = () => {
                                 : "text-[var(--text-secondary)] group-hover:text-[#16A34A] dark:group-hover:text-[#00F5A0]"
                             }`}
                           />
-                          {!isCollapsed && <span className="truncate">{item.name}</span>}
+                          {!isCollapsed && <span className="truncate">{itemName}</span>}
                         </div>
 
                         {!isCollapsed && item.badge && (
@@ -395,7 +454,7 @@ export const Sidebar: React.FC = () => {
                     href="/settings"
                     className="hover:text-[#168653] dark:hover:text-[#00F5A0] transition-colors"
                   >
-                    Settings
+                    {isTamil ? "அமைப்புகள்" : "Settings"}
                   </Link>
                   {(isStaff || isAdmin) && (
                     <>
@@ -404,7 +463,7 @@ export const Sidebar: React.FC = () => {
                         href="/admin/roles"
                         className="text-[#168653] dark:text-[#00F5A0] font-semibold hover:underline"
                       >
-                        Roles &amp; RBAC
+                        {isTamil ? "பொறுப்புகள் & RBAC" : "Roles & RBAC"}
                       </Link>
                     </>
                   )}
@@ -434,7 +493,7 @@ export const Sidebar: React.FC = () => {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00F5A0] opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#168653] dark:bg-[#00F5A0]"></span>
               </span>
-              <span>Evergreen Live</span>
+              <span>{isTamil ? "நேரலை கண்காணிப்பு" : "Evergreen Live"}</span>
             </span>
             <span className="text-[8.5px] text-[var(--text-secondary)] truncate">
               FAO-56 &bull; STCR &bull; Mandi
@@ -450,7 +509,7 @@ export const Sidebar: React.FC = () => {
             href="/login"
             className="block w-full py-1.5 rounded-lg bg-[#168653] hover:bg-[#123B2A] text-white font-semibold text-xs shadow-xs transition-colors"
           >
-            Sign In to Farm Portal
+            {isTamil ? "உழவர் தளத்தில் உள்நுழைக" : "Sign In to Farm Portal"}
           </Link>
         </div>
       )}
