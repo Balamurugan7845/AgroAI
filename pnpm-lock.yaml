@@ -56,6 +56,9 @@ importers:
       multer:
         specifier: ^2.5.0
         version: 2.5.0
+      prisma:
+        specifier: ^5.14.0
+        version: 5.22.0
       qrcode:
         specifier: ^1.5.4
         version: 1.5.4
@@ -96,9 +99,6 @@ importers:
       '@types/ws':
         specifier: ^8.18.2
         version: 8.18.2
-      prisma:
-        specifier: ^5.14.0
-        version: 5.22.0
       tsx:
         specifier: ^4.19.0
         version: 4.23.15
