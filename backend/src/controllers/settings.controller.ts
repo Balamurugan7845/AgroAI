@@ -48,24 +48,49 @@ export class SettingsController {
     const data = req.body;
 
     try {
+      const updateData: Record<string, any> = {};
+      if (data.theme !== undefined) updateData.theme = data.theme;
+      if (data.accentColor !== undefined) updateData.accentColor = data.accentColor;
+      if (data.language !== undefined) updateData.language = data.language;
+      if (data.layoutDensity !== undefined) updateData.layoutDensity = data.layoutDensity;
+      if (data.enableAnimations !== undefined) updateData.enableAnimations = Boolean(data.enableAnimations);
+      if (data.landUnit !== undefined) updateData.landUnit = data.landUnit;
+      if (data.dateFormat !== undefined) updateData.dateFormat = data.dateFormat;
+      if (data.aiResponseDetail !== undefined) updateData.aiResponseDetail = data.aiResponseDetail;
+      if (data.aiVoiceEnabled !== undefined) updateData.aiVoiceEnabled = Boolean(data.aiVoiceEnabled);
+      if (data.notifyWeather !== undefined) updateData.notifyWeather = Boolean(data.notifyWeather);
+      if (data.notifyCropHealth !== undefined) updateData.notifyCropHealth = Boolean(data.notifyCropHealth);
+      if (data.notifyIrrigation !== undefined) updateData.notifyIrrigation = Boolean(data.notifyIrrigation);
+      if (data.notifyHarvest !== undefined) updateData.notifyHarvest = Boolean(data.notifyHarvest);
+      if (data.notifyMarketPrice !== undefined) updateData.notifyMarketPrice = Boolean(data.notifyMarketPrice);
+      if (data.notifyMandiPrices !== undefined) updateData.notifyMarketPrice = Boolean(data.notifyMandiPrices);
+      if (data.notifyGovSchemes !== undefined) updateData.notifyGovSchemes = Boolean(data.notifyGovSchemes);
+      if (data.notifySchemes !== undefined) updateData.notifyGovSchemes = Boolean(data.notifySchemes);
+      if (data.notifyDocExpiry !== undefined) updateData.notifyDocExpiry = Boolean(data.notifyDocExpiry);
+      if (data.notifyAiAdvice !== undefined) updateData.notifyAiAdvice = Boolean(data.notifyAiAdvice);
+
       const updated = await prisma.userPreference.upsert({
         where: { userId },
-        update: {
-          theme: data.theme,
-          accentColor: data.accentColor,
-          language: data.language,
-          notifyWeather: data.notifyWeather !== undefined ? Boolean(data.notifyWeather) : undefined,
-          notifyMarketPrice: data.notifyMarketPrice !== undefined ? Boolean(data.notifyMarketPrice) : undefined,
-          notifyGovSchemes: data.notifyGovSchemes !== undefined ? Boolean(data.notifyGovSchemes) : undefined,
-        },
+        update: updateData,
         create: {
           userId,
           theme: data.theme || 'light',
           accentColor: data.accentColor || 'forest',
-          language: data.language || 'ta',
+          language: data.language || 'en',
+          layoutDensity: data.layoutDensity || 'comfortable',
+          enableAnimations: Boolean(data.enableAnimations ?? true),
+          landUnit: data.landUnit || 'acre',
+          dateFormat: data.dateFormat || 'DD/MM/YYYY',
+          aiResponseDetail: data.aiResponseDetail || 'detailed',
+          aiVoiceEnabled: Boolean(data.aiVoiceEnabled ?? false),
           notifyWeather: Boolean(data.notifyWeather ?? true),
-          notifyMarketPrice: Boolean(data.notifyMarketPrice ?? true),
-          notifyGovSchemes: Boolean(data.notifyGovSchemes ?? true),
+          notifyCropHealth: Boolean(data.notifyCropHealth ?? true),
+          notifyIrrigation: Boolean(data.notifyIrrigation ?? true),
+          notifyHarvest: Boolean(data.notifyHarvest ?? true),
+          notifyMarketPrice: Boolean(data.notifyMandiPrices ?? data.notifyMarketPrice ?? true),
+          notifyGovSchemes: Boolean(data.notifySchemes ?? data.notifyGovSchemes ?? true),
+          notifyDocExpiry: Boolean(data.notifyDocExpiry ?? true),
+          notifyAiAdvice: Boolean(data.notifyAiAdvice ?? true),
         },
       });
 

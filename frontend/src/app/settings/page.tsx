@@ -196,6 +196,9 @@ export default function SettingsPage() {
       localStorage.setItem("agroai_animations", String(animationsEnabled));
       localStorage.setItem("agroai_land_unit", landUnit);
       localStorage.setItem("agroai_ai_detail", aiDetail);
+      // Persist language choice so it survives page reload
+      localStorage.setItem("agroai_lang", aiLang);
+      setLanguage(aiLang);
 
       await api.put("/settings", {
         theme,
