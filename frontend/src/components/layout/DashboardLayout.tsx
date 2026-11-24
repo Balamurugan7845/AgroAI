@@ -193,11 +193,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               {children}
             </div>
           ) : (
-            <div className="min-h-full flex flex-col justify-between w-full">
+            <div className="flex flex-col w-full">
               <div className="w-full animate-page-enter">
                 {children}
               </div>
-              <div className="shrink-0 pt-10 pb-4">
+              <div className="shrink-0 pt-6 pb-2">
                 <Footer variant="dashboard" />
               </div>
             </div>
