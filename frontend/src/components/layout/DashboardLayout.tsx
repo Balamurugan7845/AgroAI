@@ -69,7 +69,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         { name: "Home", href: "/dashboard", icon: LayoutDashboard },
         { name: "Schemes", href: "/schemes", icon: Landmark },
         { name: "Voice AI", href: "/assistant", icon: BotMessageSquare, isCenter: true },
-        { name: "Predictions", href: "/predictions", icon: BrainCircuit },
+        { name: "Predictions", href: "/yield-prediction", icon: BrainCircuit },
         isAdmin || isStaff
           ? { name: "Admin", href: "/admin/dashboard", icon: ShieldAlert }
           : { name: "Crops", href: "/crops", icon: Sprout },
