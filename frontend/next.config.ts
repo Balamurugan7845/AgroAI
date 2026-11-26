@@ -52,6 +52,9 @@ const nextConfig: NextConfig = {
     ],
   },
   devIndicators: false,
+  experimental: {
+    agentUpgrade: "security",
+  },
 };
 
 export default nextConfig;
