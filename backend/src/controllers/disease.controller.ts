@@ -42,7 +42,7 @@ export class DiseaseController {
       let cv2Quality = null;
       if (rawBuffer && rawBuffer.length > 0) {
         try {
-          cv2Quality = OpenCVImageProcessingService.analyzeImage(rawBuffer);
+          cv2Quality = await OpenCVImageProcessingService.analyzeImage(rawBuffer);
         } catch (cvErr) {
           logger.warn('[DiseaseController] OpenCV preprocessing fallback: ' + String(cvErr));
         }

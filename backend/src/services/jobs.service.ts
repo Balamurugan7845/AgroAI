@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { Queue, Worker } from 'bullmq';
 import { logger } from '../utils/logger';
 import { config } from '../config/env';
 import { DataSyncService } from './data-sync.service';
@@ -24,6 +25,53 @@ class JobQueueManager {
   private completedKeys = new Set<string>();
   private isProcessing = false;
   private intervalTimers: NodeJS.Timeout[] = [];
+  private bullQueue: Queue | null = null;
+  private bullWorker: Worker | null = null;
+
+  constructor() {
+    if (config.REDIS_URL && !config.isTest) {
+      try {
+        const redisUrl = new URL(config.REDIS_URL);
+        const connection = {
+          host: redisUrl.hostname,
+          port: Number(redisUrl.port) || 6379,
+          password: redisUrl.password || undefined,
+          username: redisUrl.username || undefined,
+          maxRetriesPerRequest: null as null,
+        };
+        this.bullQueue = new Queue('agroai-jobs', { connection });
+        this.bullWorker = new Worker(
+          'agroai-jobs',
+          async (bullJob) => {
+            const handler = this.handlers.get(bullJob.name);
+            if (!handler) {
+              throw new Error(`No handler registered for job type: ${bullJob.name}`);
+            }
+            const job: BackgroundJob = {
+              id: bullJob.id || crypto.randomUUID(),
+              type: bullJob.name,
+              data: bullJob.data,
+              attempts: bullJob.attemptsMade + 1,
+              maxAttempts: bullJob.opts.attempts || 3,
+              status: 'RUNNING',
+              createdAt: new Date(bullJob.timestamp),
+              updatedAt: new Date(),
+            };
+            await handler(job);
+          },
+          { connection, concurrency: 2 }
+        );
+        this.bullWorker.on('failed', (job, err) => {
+          logger.error(`[BullMQ] Job ${job?.name} (${job?.id}) failed: ${err.message}`);
+        });
+        logger.info('[JobQueue] BullMQ persistent Redis queue initialized.');
+      } catch (err: any) {
+        logger.warn(`[JobQueue] BullMQ init failed, falling back to in-memory queue: ${err.message}`);
+        this.bullQueue = null;
+        this.bullWorker = null;
+      }
+    }
+  }
 
   registerHandler<T>(type: string, handler: JobHandler<T>) {
     this.handlers.set(type, handler);
@@ -31,6 +79,18 @@ class JobQueueManager {
 
   async enqueue<T>(type: string, data: T, options?: { maxAttempts?: number; idempotencyKey?: string }): Promise<string> {
     const idempotencyKey = options?.idempotencyKey || `${type}:${crypto.randomUUID()}`;
+
+    if (this.bullQueue) {
+      const bullJob = await this.bullQueue.add(type, data, {
+        jobId: options?.idempotencyKey ? idempotencyKey.replace(/:/g, '_') : undefined,
+        attempts: options?.maxAttempts || 3,
+        backoff: { type: 'exponential', delay: 2000 },
+        removeOnComplete: 100,
+        removeOnFail: 200,
+      });
+      logger.info(`[BullMQ] Enqueued persistent job: ${type} (ID: ${bullJob.id})`);
+      return String(bullJob.id || idempotencyKey);
+    }
 
     // Skip duplicate jobs if idempotency key was already completed within the lifecycle
     if (this.completedKeys.has(idempotencyKey)) {

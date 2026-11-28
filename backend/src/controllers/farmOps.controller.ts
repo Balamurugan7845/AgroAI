@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { prisma } from '../config/db';
 import { AuthRequest } from '../middleware/auth';
-import { isPrivilegedRole } from '../utils/ownership';
+import { isPrivilegedRole, OwnershipVerifier, ResourceOwnershipError } from '../utils/ownership';
 
 export class FarmOpsController {
   /**
@@ -302,6 +302,96 @@ export class FarmOpsController {
       res.status(404).json({ error: 'Expense not found in database' });
     } catch (err: any) {
       res.status(400).json({ error: err.message || 'Failed to delete expense from database' });
+    }
+  }
+
+  /**
+   * GET /api/v1/harvest
+   */
+  static async getHarvestRecords(req: AuthRequest, res: Response) {
+    try {
+      const farms = await prisma.farm.findMany({
+        where: { userId: req.user!.id },
+        select: { id: true, name: true },
+      });
+      if (farms.length === 0) return res.json([]);
+
+      const farmIds = farms.map((f) => f.id);
+      const farmNameById = new Map(farms.map((f) => [f.id, f.name]));
+
+      const records = await prisma.harvestRecord.findMany({
+        where: { farmId: { in: farmIds } },
+        orderBy: { harvestDate: 'desc' },
+        take: 50,
+      });
+
+      return res.json(
+        records.map((r) => ({
+          ...r,
+          farmName: farmNameById.get(r.farmId) || 'Farm',
+        }))
+      );
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message || 'Failed to load harvest records' });
+    }
+  }
+
+  /**
+   * POST /api/v1/harvest
+   */
+  static async createHarvestRecord(req: AuthRequest, res: Response) {
+    try {
+      const { farmId, cropName, yieldKg, marketPricePerKg, qualityGrade, buyerName, harvestDate } = req.body;
+      if (!farmId || !cropName || !yieldKg || Number(yieldKg) <= 0) {
+        return res.status(400).json({ error: 'farmId, cropName, and positive yieldKg are required.' });
+      }
+
+      await OwnershipVerifier.verifyFarmOwnership(req, String(farmId));
+
+      const qtyKg = Number(yieldKg);
+      const pricePerKg = marketPricePerKg !== undefined && marketPricePerKg !== '' ? Number(marketPricePerKg) : null;
+      const totalRevenueInr = pricePerKg !== null ? Math.round(qtyKg * pricePerKg * 100) / 100 : null;
+
+      const created = await prisma.harvestRecord.create({
+        data: {
+          farmId: String(farmId),
+          cropName: String(cropName).trim(),
+          yieldKg: qtyKg,
+          marketPricePerKg: pricePerKg,
+          totalRevenueInr,
+          qualityGrade: qualityGrade ? String(qualityGrade).trim() : null,
+          buyerName: buyerName ? String(buyerName).trim() : null,
+          harvestDate: harvestDate ? new Date(harvestDate) : new Date(),
+        },
+      });
+
+      return res.status(201).json(created);
+    } catch (err: any) {
+      if (err instanceof ResourceOwnershipError) {
+        return res.status(err.statusCode).json({ error: err.message });
+      }
+      return res.status(400).json({ error: err.message || 'Failed to save harvest record' });
+    }
+  }
+
+  /**
+   * DELETE /api/v1/harvest/:id
+   */
+  static async deleteHarvestRecord(req: AuthRequest, res: Response) {
+    try {
+      const existing = await prisma.harvestRecord.findUnique({ where: { id: req.params.id } });
+      if (!existing) {
+        return res.status(404).json({ error: 'Harvest record not found' });
+      }
+      await OwnershipVerifier.verifyFarmOwnership(req, existing.farmId);
+
+      await prisma.harvestRecord.delete({ where: { id: existing.id } });
+      return res.json({ deleted: true, id: existing.id });
+    } catch (err: any) {
+      if (err instanceof ResourceOwnershipError) {
+        return res.status(err.statusCode).json({ error: err.message });
+      }
+      return res.status(400).json({ error: err.message || 'Failed to delete harvest record' });
     }
   }
 }

@@ -230,7 +230,7 @@ export const Header: React.FC = () => {
     {
       title: isTamil ? "AI & வேளாண் அறிவியல்" : "AI & Decision Science",
       items: [
-        { name: isTamil ? "AI கணிப்பு & பரிந்துரை" : "AI Predictions", href: "/yield-prediction", icon: BrainCircuit },
+        { name: isTamil ? "AI கணிப்பு & பரிந்துரை" : "AI Predictions", href: "/predictions", icon: BrainCircuit },
         { name: isTamil ? "இலை நோய் கண்டறிதல்" : "Leaf Disease Detection", href: "/disease-detection", icon: Activity },
         { name: isTamil ? "பயிர் தேர்வுப் பரிந்துரை" : "Crop Recommendation", href: "/crop-recommendation", icon: Sprout },
         { name: isTamil ? "மண் வளப் பரிசோதனை" : "Soil Health Analysis", href: "/soil-analysis", icon: FlaskConical },

@@ -27,6 +27,8 @@ import { landRecordsRouter } from './landRecords';
 import { livestockRouter } from './livestock';
 import { voiceRouter } from '../modules/voice/voice.routes';
 import { cropIntelligenceRouter } from './crop-intelligence';
+import { irrigationRouter } from './irrigation';
+import { harvestRouter } from './harvest';
 import { AdminController } from '../controllers/admin.controller';
 
 export const apiV1Router = Router();
@@ -75,6 +77,7 @@ apiV1Router.use('/fertilizers', cropIntelligenceRouter);
 apiV1Router.use('/crop-expenses', cropIntelligenceRouter);
 apiV1Router.use('/crop-budgets', cropIntelligenceRouter);
 apiV1Router.use('/crop-profit', cropIntelligenceRouter);
+apiV1Router.use('/irrigation', irrigationRouter);
 
 // Direct convenient aliases matching frontend client requests
 apiV1Router.use('/activities', farmOpsRouter);
@@ -84,7 +87,7 @@ apiV1Router.use('/diary', farmOpsRouter);
 apiV1Router.get('/system-settings/:key', AdminController.getSystemSetting);
 
 apiV1Router.use('/calendar', farmOpsRouter);
-apiV1Router.use('/harvest', farmOpsRouter);
+apiV1Router.use('/harvest', harvestRouter);
 apiV1Router.use('/expenses', farmOpsRouter);
 apiV1Router.use('/plans', farmOpsRouter);
 apiV1Router.use('/planning', farmOpsRouter);

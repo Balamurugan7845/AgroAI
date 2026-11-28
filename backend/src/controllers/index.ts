@@ -21,3 +21,4 @@ export * from './datasets.controller';
 export * from './cms.controller';
 export * from './documents.controller';
 export * from './experts.controller';
+export * from './irrigation.controller';

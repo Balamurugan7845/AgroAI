@@ -1,28 +1,111 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { api } from "@/lib/api-client";
+import { useAuth } from "@/lib/auth-context";
 import {
   CalendarDays,
-  LineChart,
-  Boxes,
-  Truck,
-  Users,
-  IndianRupee,
   ShieldCheck,
   CheckCircle2,
   Clock,
-  ArrowRight,
-  TrendingUp,
   Warehouse,
-  Sprout
+  Sprout,
+  Plus,
+  Trash2,
 } from "lucide-react";
 
+interface HarvestRecordItem {
+  id: string;
+  farmId: string;
+  farmName?: string;
+  harvestDate: string;
+  cropName: string;
+  yieldKg: number;
+  marketPricePerKg?: number | null;
+  totalRevenueInr?: number | null;
+  qualityGrade?: string | null;
+  buyerName?: string | null;
+}
+
+interface FarmOption {
+  id: string;
+  name: string;
+  totalArea: number;
+}
+
 export default function HarvestPlanningPage() {
+  const { user, token, isLoading: authLoading } = useAuth();
   const [selectedCrop, setSelectedCrop] = useState("Kuruvai Ponni Paddy");
   const [plotArea, setPlotArea] = useState(5.5);
   const [expectedYieldPerAcre, setExpectedYieldPerAcre] = useState(26); // quintals
   const [targetMandiRate, setTargetMandiRate] = useState(2450); // INR/quintal
+
+  const [farms, setFarms] = useState<FarmOption[]>([]);
+  const [selectedFarmId, setSelectedFarmId] = useState("");
+  const [records, setRecords] = useState<HarvestRecordItem[]>([]);
+  const [qualityGrade, setQualityGrade] = useState("Grade A");
+  const [buyerName, setBuyerName] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
+
+  const loadHarvestData = async () => {
+    if (!token) return;
+    try {
+      const [farmList, harvestList] = await Promise.all([
+        api.get<FarmOption[]>("/farms").catch(() => []),
+        api.get<HarvestRecordItem[]>("/harvest").catch(() => []),
+      ]);
+      if (Array.isArray(farmList) && farmList.length > 0) {
+        setFarms(farmList);
+        if (!selectedFarmId) setSelectedFarmId(farmList[0].id);
+      }
+      if (Array.isArray(harvestList)) {
+        setRecords(harvestList);
+      }
+    } catch (err) {
+      console.warn("Failed to load harvest records:", err);
+    }
+  };
+
+  useEffect(() => {
+    if (!authLoading && user && token) {
+      loadHarvestData();
+    }
+  }, [authLoading, user, token]);
+
+  const handleSaveHarvest = async () => {
+    if (!selectedFarmId || !token) return;
+    setSaving(true);
+    setSaveMessage(null);
+    try {
+      await api.post("/harvest", {
+        farmId: selectedFarmId,
+        cropName: selectedCrop,
+        yieldKg: Math.round(plotArea * expectedYieldPerAcre * 100),
+        marketPricePerKg: Number((targetMandiRate / 100).toFixed(2)),
+        qualityGrade,
+        buyerName: buyerName.trim() || undefined,
+      });
+      setBuyerName("");
+      setSaveMessage("Harvest record saved to your farm ledger.");
+      await loadHarvestData();
+    } catch (err: any) {
+      setSaveMessage(err?.message || "Failed to save harvest record.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteHarvest = async (id: string) => {
+    if (!token) return;
+    try {
+      await api.delete(`/harvest/${id}`);
+      setRecords((prev) => prev.filter((r) => r.id !== id));
+    } catch (err) {
+      console.warn("Failed to delete harvest record:", err);
+    }
+  };
 
   const totalYieldQuintals = Number((plotArea * expectedYieldPerAcre).toFixed(1));
   const grossRevenue = Math.round(totalYieldQuintals * targetMandiRate);
@@ -223,6 +306,91 @@ export default function HarvestPlanningPage() {
             </div>
           </div>
         </div>
+
+        {/* Recorded Harvest Ledger (Authenticated) */}
+        {user && (
+          <div className="p-6 rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[var(--border)]">
+              <div>
+                <h2 className="text-sm font-bold text-[var(--text-primary)]">Recorded Farm Harvests ({records.length})</h2>
+                <p className="text-[11px] text-[var(--text-secondary)]">
+                  Save your current harvest estimate above directly to your farm ledger.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                {farms.length > 0 && (
+                  <select
+                    value={selectedFarmId}
+                    onChange={(e) => setSelectedFarmId(e.target.value)}
+                    className="px-3 py-1.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]"
+                  >
+                    {farms.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <input
+                  type="text"
+                  placeholder="Grade (e.g. Grade A)"
+                  value={qualityGrade}
+                  onChange={(e) => setQualityGrade(e.target.value)}
+                  className="px-3 py-1.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] w-32"
+                />
+                <input
+                  type="text"
+                  placeholder="Buyer / DPC"
+                  value={buyerName}
+                  onChange={(e) => setBuyerName(e.target.value)}
+                  className="px-3 py-1.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] w-36"
+                />
+                <button
+                  onClick={handleSaveHarvest}
+                  disabled={saving || !selectedFarmId}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#168653] hover:bg-[#126f44] text-white font-bold disabled:opacity-50"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  {saving ? "Saving..." : "Log Harvest"}
+                </button>
+              </div>
+            </div>
+
+            {saveMessage && <p className="text-xs text-[#168653] font-medium">{saveMessage}</p>}
+
+            {records.length === 0 ? (
+              <p className="text-xs text-[var(--text-secondary)]">No harvest records logged yet.</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {records.map((rec) => (
+                  <div
+                    key={rec.id}
+                    className="flex items-center justify-between p-3.5 rounded-xl bg-[var(--surface-muted)]/50 border border-[var(--border)]"
+                  >
+                    <div>
+                      <div className="text-xs font-bold text-[var(--text-primary)]">
+                        {rec.cropName} — {rec.yieldKg.toLocaleString()} kg
+                        {rec.qualityGrade ? ` (${rec.qualityGrade})` : ""}
+                      </div>
+                      <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                        {new Date(rec.harvestDate).toLocaleDateString()} • {rec.farmName || "Farm"}
+                        {rec.totalRevenueInr ? ` • ₹${rec.totalRevenueInr.toLocaleString()}` : ""}
+                        {rec.buyerName ? ` • ${rec.buyerName}` : ""}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => handleDeleteHarvest(rec.id)}
+                      className="p-1.5 text-[var(--text-secondary)] hover:text-red-500"
+                      title="Delete harvest record"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </DashboardLayout>
   );

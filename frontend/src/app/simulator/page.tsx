@@ -138,7 +138,7 @@ const defaultSimulationResult: SimulationResponse = {
 
 export default function WhatIfSimulatorPage() {
   const { language, t } = useI18n();
-  const { user } = useAuth();
+  const { user, token, isLoading: authLoading } = useAuth();
   const isTamil = language === "ta";
 
   // Simulation Controls
@@ -153,10 +153,12 @@ export default function WhatIfSimulatorPage() {
   const [result, setResult] = useState<SimulationResponse | null>(defaultSimulationResult);
 
   useEffect(() => {
+    if (authLoading || !user || !token) return;
     runSimulation();
-  }, [baseCrop, landArea, waterDelta, fertMultiplier, tempDelta, altCrop]);
+  }, [authLoading, user, token, baseCrop, landArea, waterDelta, fertMultiplier, tempDelta, altCrop]);
 
   const runSimulation = async () => {
+    if (!token) return;
     setLoading(true);
     try {
       const data = await api.post<SimulationResponse>("/api/v1/simulator/simulate", {
@@ -169,7 +171,12 @@ export default function WhatIfSimulatorPage() {
       });
       setResult(data);
     } catch (err) {
-      console.error("Simulation failed", err);
+      const msg = err instanceof Error ? err.message : String(err);
+      if (msg.toLowerCase().includes("unauthorized")) {
+        console.warn("Simulation skipped: user session is not authorized.");
+      } else {
+        console.error("Simulation failed", err);
+      }
     } finally {
       setLoading(false);
     }

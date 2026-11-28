@@ -69,7 +69,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         { name: "Home", href: "/dashboard", icon: LayoutDashboard },
         { name: "Schemes", href: "/schemes", icon: Landmark },
         { name: "Voice AI", href: "/assistant", icon: BotMessageSquare, isCenter: true },
-        { name: "Predictions", href: "/yield-prediction", icon: BrainCircuit },
+        { name: "Predictions", href: "/predictions", icon: BrainCircuit },
         isAdmin || isStaff
           ? { name: "Admin", href: "/admin/dashboard", icon: ShieldAlert }
           : { name: "Crops", href: "/crops", icon: Sprout },
@@ -193,11 +193,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               {children}
             </div>
           ) : (
-            <div className="flex flex-col w-full">
+            <div className="min-h-full flex flex-col justify-between w-full">
               <div className="w-full animate-page-enter">
                 {children}
               </div>
-              <div className="shrink-0 pt-6 pb-2">
+              <div className="shrink-0 pt-10 pb-4">
                 <Footer variant="dashboard" />
               </div>
             </div>

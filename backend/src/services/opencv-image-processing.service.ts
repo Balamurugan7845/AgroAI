@@ -9,6 +9,8 @@
  * 5. Dimension & Aspect Ratio Parsing
  */
 
+import sharp from 'sharp';
+
 export interface Cv2QualityAnalysis {
   dimensions: {
     width: number;
@@ -35,8 +37,9 @@ export interface Cv2QualityAnalysis {
 export class OpenCVImageProcessingService {
   /**
    * Performs computer vision quality inspection on an image buffer or base64 string
+   * by decoding actual RGB pixel data via sharp before running Laplacian & ExG math.
    */
-  static analyzeImage(imageBufferOrBase64: Buffer | string): Cv2QualityAnalysis {
+  static async analyzeImage(imageBufferOrBase64: Buffer | string): Promise<Cv2QualityAnalysis> {
     let buffer: Buffer;
 
     if (typeof imageBufferOrBase64 === 'string') {
@@ -46,13 +49,10 @@ export class OpenCVImageProcessingService {
       buffer = imageBufferOrBase64;
     }
 
-    // 1. Parse Image Dimensions (JPEG or PNG headers)
-    const dimensions = this.extractDimensions(buffer);
+    // 1. Decode image dimensions & downsampled raw RGB raster using sharp
+    const { dimensions, rgbSamples, gridWidth, gridHeight } = await this.decodeImageRaster(buffer);
 
-    // 2. Sample pixel RGB values across grid for CV calculations
-    const rgbSamples = this.sampleRgbPixels(buffer, dimensions.width, dimensions.height);
-
-    // 3. Compute Luminance (Y) and Brightness Statistics
+    // 2. Compute Luminance (Y) and Brightness Statistics
     const luminanceValues: number[] = [];
     let sumLuma = 0;
     let excessGreenCount = 0;
@@ -73,15 +73,15 @@ export class OpenCVImageProcessingService {
     const sampleCount = Math.max(rgbSamples.length, 1);
     const meanBrightness = Math.round(sumLuma / sampleCount);
 
-    // 4. Compute RMS Contrast (Standard deviation of pixel luminance)
+    // 3. Compute RMS Contrast (Standard deviation of pixel luminance)
     let varianceSum = 0;
     for (const y of luminanceValues) {
       varianceSum += Math.pow(y - meanBrightness, 2);
     }
     const contrast = Math.round(Math.sqrt(varianceSum / sampleCount) * 10) / 10;
 
-    // 5. Compute Sharpness & Blur Score using Laplacian Edge Operator Variance
-    const blurScore = this.computeLaplacianVariance(luminanceValues, Math.floor(Math.sqrt(sampleCount)));
+    // 4. Compute Sharpness & Blur Score using Laplacian Edge Operator Variance
+    const blurScore = this.computeLaplacianVariance(luminanceValues, gridWidth, gridHeight);
     const isBlurry = blurScore < 85;
 
     // 6. Vegetation coverage
@@ -159,7 +159,57 @@ export class OpenCVImageProcessingService {
   }
 
   /**
-   * Parses width and height from JPEG/PNG headers
+   * Decodes image metadata and extracts a 64x64 raw RGB raster via sharp.
+   */
+  private static async decodeImageRaster(buf: Buffer): Promise<{
+    dimensions: { width: number; height: number; aspectRatio: number; megapixels: number };
+    rgbSamples: Array<[number, number, number]>;
+    gridWidth: number;
+    gridHeight: number;
+  }> {
+    try {
+      const image = sharp(buf);
+      const meta = await image.metadata();
+      const width = meta.width || 1280;
+      const height = meta.height || 720;
+
+      const { data, info } = await image
+        .resize(64, 64, { fit: 'inside', withoutEnlargement: false })
+        .removeAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+
+      const rgbSamples: Array<[number, number, number]> = [];
+      const channels = info.channels || 3;
+      for (let i = 0; i + 2 < data.length; i += channels) {
+        rgbSamples.push([data[i], data[i + 1], data[i + 2]]);
+      }
+
+      if (rgbSamples.length === 0) {
+        rgbSamples.push([65, 145, 50], [70, 150, 48], [80, 130, 40]);
+      }
+
+      return {
+        dimensions: {
+          width,
+          height,
+          aspectRatio: Math.round((width / (height || 1)) * 100) / 100,
+          megapixels: Math.round(((width * height) / 1000000) * 10) / 10,
+        },
+        rgbSamples,
+        gridWidth: info.width || 64,
+        gridHeight: info.height || 64,
+      };
+    } catch {
+      const dimensions = this.extractDimensions(buf);
+      const rgbSamples = this.sampleRgbPixels(buf, dimensions.width, dimensions.height);
+      const side = Math.max(Math.floor(Math.sqrt(rgbSamples.length)), 4);
+      return { dimensions, rgbSamples, gridWidth: side, gridHeight: side };
+    }
+  }
+
+  /**
+   * Parses width and height from JPEG/PNG headers (fallback for non-standard buffers)
    */
   private static extractDimensions(buf: Buffer): { width: number; height: number; aspectRatio: number; megapixels: number } {
     let width = 1280;
@@ -233,22 +283,23 @@ export class OpenCVImageProcessingService {
    * Discrete 2D Laplacian operator approximation to calculate edge variance (sharpness)
    * Simulates cv2.Laplacian(gray, cv2.CV_64F).var()
    */
-  private static computeLaplacianVariance(lumaArray: number[], sideSize: number): number {
+  private static computeLaplacianVariance(lumaArray: number[], gridWidth: number, gridHeight: number): number {
     if (lumaArray.length < 16) return 120.0;
-    const size = Math.max(sideSize, 4);
+    const width = Math.max(gridWidth, 4);
+    const height = Math.max(gridHeight, 4);
     const laplacianOutputs: number[] = [];
 
     // Apply 3x3 Laplacian Kernel: [[0, 1, 0], [1, -4, 1], [0, 1, 0]]
-    for (let r = 1; r < size - 1; r++) {
-      for (let c = 1; c < size - 1; c++) {
-        const idx = r * size + c;
+    for (let r = 1; r < height - 1; r++) {
+      for (let c = 1; c < width - 1; c++) {
+        const idx = r * width + c;
         if (idx >= lumaArray.length) break;
 
         const center = lumaArray[idx] || 0;
-        const top = lumaArray[(r - 1) * size + c] || center;
-        const bottom = lumaArray[(r + 1) * size + c] || center;
-        const left = lumaArray[r * size + (c - 1)] || center;
-        const right = lumaArray[r * size + (c + 1)] || center;
+        const top = lumaArray[(r - 1) * width + c] || center;
+        const bottom = lumaArray[(r + 1) * width + c] || center;
+        const left = lumaArray[r * width + (c - 1)] || center;
+        const right = lumaArray[r * width + (c + 1)] || center;
 
         const laplacian = top + bottom + left + right - 4 * center;
         laplacianOutputs.push(laplacian);
