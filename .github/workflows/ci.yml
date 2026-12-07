@@ -41,3 +41,5 @@ jobs:
         env:
           NODE_ENV: test
           JWT_SECRET: ci-test-jwt-secret-minimum-32-characters
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/agroai_test
+          ELEVENLABS_API_KEY: test-elevenlabs-key-for-ci
