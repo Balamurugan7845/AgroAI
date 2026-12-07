@@ -2,31 +2,43 @@
   "name": "agroai-master",
   "version": "1.0.0",
   "private": true,
-  "description": "AgroAI — AI-Powered Smart Agriculture & Farm Management SaaS Platform",
+  "description": "AgroAI — AI-Powered Smart Agriculture & Farm Decision Support Monorepo",
   "scripts": {
-    "dev": "pnpm --parallel --filter @agroai/web --filter @agroai/api dev",
+    "dev": "turbo run dev --parallel",
     "dev:frontend": "pnpm --filter @agroai/web dev",
+    "dev:web": "pnpm --filter @agroai/web dev",
     "dev:backend": "pnpm --filter @agroai/api dev",
-    "build": "pnpm --recursive run build",
+    "dev:api": "pnpm --filter @agroai/api dev",
+    "build": "turbo run build",
     "build:frontend": "pnpm --filter @agroai/web build",
+    "build:web": "pnpm --filter @agroai/web build",
     "build:backend": "pnpm --filter @agroai/api build",
-    "lint": "pnpm --recursive run lint",
-    "typecheck": "pnpm --recursive run typecheck",
-    "test": "pnpm --filter @agroai/api test",
-    "prisma:generate": "prisma generate --schema=backend/prisma/schema.prisma",
-    "prisma:push": "prisma db push --schema=backend/prisma/schema.prisma",
-    "prisma:seed": "tsx backend/prisma/seed.ts",
-    "db:backup": "pnpm --filter @agroai/api db:backup",
-    "db:clear": "pnpm --filter @agroai/api db:clear",
-    "db:seed": "pnpm --filter @agroai/api db:seed",
-    "db:check": "pnpm --filter @agroai/api db:check",
-    "db:all": "pnpm --filter @agroai/api db:all",
-    "db:reset": "pnpm --filter @agroai/api db:reset"
+    "build:api": "pnpm --filter @agroai/api build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "clean": "turbo run clean",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,js,json,md}\" \"packages/**/*.{ts,tsx,json,md}\" \"prisma/**/*.ts\"",
+    "db:generate": "pnpm --filter @agroai/api run prisma:generate",
+    "db:migrate": "prisma migrate dev --schema=prisma/schema.prisma",
+    "db:push": "prisma db push --schema=prisma/schema.prisma",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:studio": "prisma studio --schema=prisma/schema.prisma",
+    "db:backup": "tsx prisma/db-ops.ts backup",
+    "db:clear": "tsx prisma/db-ops.ts clear",
+    "db:check": "tsx prisma/db-ops.ts check",
+    "db:all": "tsx prisma/db-ops.ts all",
+    "db:reset": "tsx prisma/db-ops.ts all",
+    "prisma:generate": "pnpm --filter @agroai/api run prisma:generate",
+    "prisma:push": "prisma db push --schema=prisma/schema.prisma",
+    "prisma:seed": "tsx prisma/seed.ts"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",
+    "prettier": "^3.4.2",
     "prisma": "^5.14.0",
     "tsx": "^4.19.0",
+    "turbo": "^2.3.3",
     "typescript": "^5.4.5"
   },
   "packageManager": "pnpm@10.15.0",
@@ -35,7 +47,11 @@
       "@prisma/client",
       "@prisma/engines",
       "esbuild",
-      "prisma"
+      "prisma",
+      "sharp"
     ]
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0"
   }
 }

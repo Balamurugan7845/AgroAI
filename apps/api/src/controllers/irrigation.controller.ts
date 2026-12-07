@@ -1,31 +1,12 @@
 import { Response } from 'express';
-import { z } from 'zod';
+import {
+  irrigationAdvisoryQuerySchema,
+  createIrrigationRecordSchema,
+} from '@agroai/validation';
 import { prisma } from '../config/db';
 import { AuthRequest } from '../middleware/auth';
 import { AgronomicCalculators } from '../ml';
 import { OwnershipVerifier, ResourceOwnershipError } from '../utils/ownership';
-
-const advisoryQuerySchema = z.object({
-  farmId: z.string().uuid().optional(),
-  crop: z.string().default('paddy'),
-  stage: z.enum(['initial', 'vegetative', 'mid_season', 'late_season', 'harvest']).default('mid_season'),
-  areaAcres: z.coerce.number().positive().max(10000).default(2.5),
-  irrigationMethod: z.enum(['drip', 'sprinkler', 'awd', 'flood']).default('awd'),
-  soilMoisturePct: z.coerce.number().min(0).max(100).default(32),
-  tempMaxC: z.coerce.number().min(-5).max(55).optional(),
-  tempMinC: z.coerce.number().min(-10).max(45).optional(),
-});
-
-const createIrrigationRecordSchema = z.object({
-  farmId: z.string().uuid(),
-  waterVolumeLitres: z.coerce.number().positive().max(10_000_000),
-  durationHours: z.coerce.number().positive().max(168),
-  method: z.string().min(2).max(100),
-  soilMoistureBefore: z.coerce.number().min(0).max(100).optional(),
-  soilMoistureAfter: z.coerce.number().min(0).max(100).optional(),
-  notes: z.string().max(1000).optional(),
-  irrigationDate: z.string().datetime().optional(),
-});
 
 const IRRIGATION_EFFICIENCY_MAP: Record<string, number> = {
   drip: 0.9,
@@ -50,7 +31,7 @@ export class IrrigationController {
    */
   static async getAdvisory(req: AuthRequest, res: Response) {
     try {
-      const parsed = advisoryQuerySchema.safeParse(req.query);
+      const parsed = irrigationAdvisoryQuerySchema.safeParse(req.query);
       if (!parsed.success) {
         return res.status(400).json({ error: 'Invalid advisory parameters', details: parsed.error.flatten() });
       }

@@ -7,9 +7,12 @@
     "build": "next build && node postbuild.js",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "clean": "node -e \"require('fs').rmSync('.next', { recursive: true, force: true })\""
   },
   "dependencies": {
+    "@agroai/types": "workspace:*",
+    "@agroai/utils": "workspace:*",
     "@supabase/supabase-js": "^2.119.0",
     "@tanstack/react-query": "^5.104.5",
     "@types/leaflet": "^1.9.22",

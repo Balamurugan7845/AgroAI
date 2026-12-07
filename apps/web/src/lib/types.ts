@@ -1,18 +1,6 @@
-export interface User {
-  id: number | string;
-  email: string;
-  full_name?: string;
-  fullName?: string;
-  phone_number?: string;
-  phoneNumber?: string;
-  role: "farmer" | "expert" | "admin" | "super_admin" | "content_manager" | string;
-  preferred_language?: "en" | "ta";
-  preferredLanguage?: "en" | "ta";
-  is_active?: boolean;
-  isActive?: boolean;
-  created_at?: string;
-  createdAt?: string;
-}
+import type { SharedUserContract } from "@agroai/types";
+
+export type User = SharedUserContract;
 
 export interface Farm {
   id: number;

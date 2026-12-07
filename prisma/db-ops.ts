@@ -2,10 +2,13 @@ import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
 
-// Ensure backend .env is loaded
+import { PrismaClient } from '@prisma/client';
+
+// Load API .env or root .env
+dotenv.config({ path: path.join(__dirname, '../apps/api/.env') });
 dotenv.config({ path: path.join(__dirname, '../.env') });
 
-import { prisma } from '../src/config/db';
+const prisma = new PrismaClient();
 
 const BACKUP_DIR = path.join(__dirname, 'backups');
 

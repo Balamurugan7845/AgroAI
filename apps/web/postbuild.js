@@ -2,11 +2,13 @@ const fs = require('fs');
 const path = require('path');
 
 const standaloneDir = path.join(__dirname, '.next', 'standalone');
-const nestedFrontend = path.join(standaloneDir, 'frontend');
+const nestedWeb = fs.existsSync(path.join(standaloneDir, 'apps', 'web'))
+  ? path.join(standaloneDir, 'apps', 'web')
+  : path.join(standaloneDir, 'frontend');
 
 try {
-  if (fs.existsSync(nestedFrontend)) {
-    const nestedNext = path.join(nestedFrontend, '.next');
+  if (fs.existsSync(nestedWeb)) {
+    const nestedNext = path.join(nestedWeb, '.next');
     const targetNext = path.join(standaloneDir, '.next');
 
     if (fs.existsSync(nestedNext) && !fs.existsSync(targetNext)) {
@@ -14,7 +16,7 @@ try {
       fs.cpSync(nestedNext, targetNext, { recursive: true });
     }
 
-    const nestedServerJs = path.join(nestedFrontend, 'server.js');
+    const nestedServerJs = path.join(nestedWeb, 'server.js');
     const targetServerJs = path.join(standaloneDir, 'server.js');
     if (fs.existsSync(nestedServerJs) && !fs.existsSync(targetServerJs)) {
       fs.copyFileSync(nestedServerJs, targetServerJs);

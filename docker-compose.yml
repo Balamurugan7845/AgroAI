@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # Optional local PostgreSQL database for standalone offline deployment
   db:
@@ -7,9 +5,9 @@ services:
     container_name: agroai-db
     restart: always
     environment:
-      POSTGRES_USER: agroai_user
-      POSTGRES_PASSWORD: agroai_password
-      POSTGRES_DB: agroai_db
+      POSTGRES_USER: ${POSTGRES_USER:-agroai_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agroai_password}
+      POSTGRES_DB: ${POSTGRES_DB:-agroai_db}
     ports:
       - "5432:5432"
     volumes:
@@ -20,11 +18,11 @@ services:
       timeout: 5s
       retries: 5
 
-  backend:
+  api:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: agroai-backend
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: agroai-api
     restart: always
     ports:
       - "5000:5000"
@@ -32,28 +30,35 @@ services:
       - NODE_ENV=production
       - PORT=5000
       - DATABASE_URL=${DATABASE_URL:-postgresql://agroai_user:agroai_password@db:5432/agroai_db?schema=public}
+      - REDIS_URL=${REDIS_URL:-}
       - JWT_SECRET=${JWT_SECRET:-agroai-jwt-super-secret-key-change-in-production}
-      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
       - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
-      - ELEVENLABS_API_KEY=${ELEVENLABS_API_KEY}
+      - ELEVENLABS_API_KEY=${ELEVENLABS_API_KEY:-}
       - WEATHER_API_KEY=${WEATHER_API_KEY:-}
-      - CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
-  frontend:
+  web:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: agroai-frontend
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: agroai-web
     restart: always
     ports:
       - "3000:3000"
     environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:5000/api/v1
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:5000/api/v1}
     depends_on:
-      - backend
+      api:
+        condition: service_healthy
 
 volumes:
   postgres_data:

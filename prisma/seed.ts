@@ -2,7 +2,8 @@ import { PrismaClient } from '@prisma/client';
 import dotenv from 'dotenv';
 import path from 'path';
 
-// Ensure backend .env is loaded
+// Load API .env or root .env
+dotenv.config({ path: path.join(__dirname, '../apps/api/.env') });
 dotenv.config({ path: path.join(__dirname, '../.env') });
 
 import { seedRoles } from './seeds/roles.seed';

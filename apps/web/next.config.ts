@@ -3,7 +3,7 @@ import path from "path";
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  outputFileTracingRoot: path.resolve(__dirname, ".."),
+  outputFileTracingRoot: path.resolve(__dirname, "../.."),
   async redirects() {
     return [
       {
@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
     ];
   },
   turbopack: {
-    root: path.resolve(__dirname, ".."),
+    root: path.resolve(__dirname, "../.."),
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
