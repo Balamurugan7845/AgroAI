@@ -14,7 +14,9 @@ export default function AuthCallbackPage() {
   const { login } = useAuth();
   const loginRef = useRef(login);
   const hasStartedRef = useRef(false);
-  loginRef.current = login;
+  useEffect(() => {
+    loginRef.current = login;
+  }, [login]);
   const [status, setStatus] = useState<"loading" | "success" | "mfa" | "error">("loading");
   const [errorMessage, setErrorMessage] = useState<string>("");
 
